@@ -7,11 +7,14 @@ exports.marcarRodadaFechadaNoCanal = marcarRodadaFechadaNoCanal;
 const builders_1 = require("../embeds/builders");
 const configService_1 = require("./configService");
 const rodadaService_1 = require("./rodadaService");
+const emojisTimes_1 = require("./emojisTimes");
 async function publicarEmbedRodada(client, rodada, partidas, config, canalId) {
     const channel = await client.channels.fetch(canalId);
     if (!channel?.isSendable()) {
         throw new Error('Canal de palpites do Brasileirão inválido. Configure com `/config canal-palpites`.');
     }
+    // Escudos dos times viram emojis do aplicativo (criados uma vez; se falhar, sai ⚽).
+    await (0, emojisTimes_1.garantirEmojisTimes)(client, partidas);
     const cargoId = configService_1.configService.getCargoPalpitesId(config);
     const content = (0, builders_1.buildMensagemAberturaRodada)(rodada, partidas.length, config, cargoId);
     const embedBatches = (0, builders_1.packEmbedsForDiscordMessages)((0, builders_1.buildRodadaEmbeds)(rodada, partidas, config));

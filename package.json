@@ -27,6 +27,7 @@
     "@fastify/cors": "^9.0.1",
     "@noble/curves": "^1.9.7",
     "@noble/hashes": "^1.8.0",
+    "@resvg/resvg-js": "^2.6.2",
     "better-sqlite3": "^12.1.0",
     "discord.js": "^14.18.0",
     "dotenv": "^16.4.7",

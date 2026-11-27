@@ -23,6 +23,7 @@ exports.buildResultadoRodadaPublicacao = buildResultadoRodadaPublicacao;
 const discord_js_1 = require("discord.js");
 const theme_1 = require("./theme");
 const helpers_1 = require("../utils/helpers");
+const emojisTimes_1 = require("../services/emojisTimes");
 const RANKING_PAGE_SIZE = 10;
 exports.RANKING_PAGE_SIZE = RANKING_PAGE_SIZE;
 /** Margem abaixo do limite de 4096 caracteres da description de cada embed */
@@ -63,7 +64,12 @@ function buildRodadaIntro(partidas, config, _rodada) {
 }
 function buildPartidaLinhaCompact(partida) {
     const hora = (0, helpers_1.formatDiscordTimestamp)(partida.data_realizacao_iso, 't');
-    return `⚽ ${partida.time_mandante} **X** ${partida.time_visitante} · ${hora}`;
+    const em = (0, emojisTimes_1.emojiDoTime)(partida.time_mandante);
+    const ev = (0, emojisTimes_1.emojiDoTime)(partida.time_visitante);
+    // Com escudos: "🔴 Internacional X Bragantino 🐂 · 18:30". Sem: o ⚽ de sempre na frente.
+    if (em === emojisTimes_1.EMOJI_PADRAO && ev === emojisTimes_1.EMOJI_PADRAO)
+        return `⚽ ${partida.time_mandante} **X** ${partida.time_visitante} · ${hora}`;
+    return `${em} ${partida.time_mandante} **X** ${partida.time_visitante} ${ev} · ${hora}`;
 }
 /** Agrupa jogos por dia para leitura mais fácil em rodadas longas. */
 function buildRodadaJogosLinhas(partidas) {
@@ -273,7 +279,7 @@ function buildMeusPalpitesEmbed(palpites, partidas, config, username, extra = {}
         const partida = partidaMap.get(palpite.partida_id);
         if (!partida)
             return null;
-        const linhas = [`⚽ **${partida.time_mandante} X ${partida.time_visitante}**`];
+        const linhas = [`${(0, emojisTimes_1.emojiDoTime)(partida.time_mandante)} **${partida.time_mandante} X ${partida.time_visitante}** ${(0, emojisTimes_1.emojiDoTime)(partida.time_visitante)}`.replace(/ ⚽$/, '')];
         let palpiteTxt = `> Palpite · \`${palpite.palpite_mandante} X ${palpite.palpite_visitante}\``;
         if (partida.processada && partida.status === 'finalizado') {
             const pts = palpite.pontos ?? 0;

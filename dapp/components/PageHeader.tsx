@@ -19,6 +19,8 @@ const ConnectButton = dynamic(
 
 const NAV = [
   { href: "/", label: "Início" },
+  // Site de palpites é um export estático em public/palpites: link comum, sem o roteador do Next.
+  { href: "/palpites", label: "Palpites", estatico: true },
   { href: "/quiz", label: "Quiz" },
 ] as const;
 
@@ -98,6 +100,13 @@ export function PageHeader({ showWallet }: PageHeaderProps) {
                 item.href === "/"
                   ? pathname === "/"
                   : pathname.startsWith(item.href);
+              if ("estatico" in item) {
+                return (
+                  <a key={item.href} href={item.href} className="nav-link">
+                    {item.label}
+                  </a>
+                );
+              }
               return (
                 <Link
                   key={item.href}

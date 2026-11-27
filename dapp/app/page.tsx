@@ -4,6 +4,21 @@ import { SiteMain } from "@/components/SiteMain";
 
 const PORTALS = [
   {
+    id: "palpites",
+    href: "/palpites",
+    estatico: true,
+    emoji: "⚽",
+    tag: "Aberto",
+    title: "Palpites",
+    subtitle: "Brasileirão: Grátis, Pimentinhas e CHZ",
+    desc: "Crave o placar dos jogos da rodada com a sua conta do Discord. Vale aqui e no bot.",
+    cta: "Palpitar agora",
+    accent: "from-amber-500/20 via-emerald-900/10 to-transparent",
+    border: "border-amber-400/30 hover:border-amber-300/50",
+    glow: "shadow-amber-500/15",
+    delay: 1,
+  },
+  {
     id: "quiz",
     href: "/quiz",
     emoji: "🧠",
@@ -15,7 +30,7 @@ const PORTALS = [
     accent: "from-purple-600/25 via-violet-900/10 to-transparent",
     border: "border-purple-500/30 hover:border-purple-400/50",
     glow: "shadow-purple-500/15",
-    delay: 1,
+    delay: 2,
   },
 ] as const;
 
@@ -36,7 +51,7 @@ export default function HomePage() {
           </h1>
 
           <p className="mx-auto mt-5 max-w-xl text-base text-zinc-400 sm:text-lg">
-            Entre no painel para gerenciar as perguntas do quiz no Discord.
+            Palpite nos jogos do Brasileirão ou entre no painel do quiz.
           </p>
         </section>
 
@@ -55,8 +70,24 @@ export default function HomePage() {
   );
 }
 
-function PortalCard({
-  href,
+function PortalCard(props: (typeof PORTALS)[number]) {
+  const classe = `portal-card glass-panel-strong card-hover animate-fade-up animate-fade-up-delay-${props.delay} group flex flex-col rounded-3xl border bg-gradient-to-br ${props.accent} ${props.border} p-6 shadow-lg ${props.glow} transition sm:p-8`;
+  // Palpites é um export estático (public/palpites): link comum, sem o roteador do Next.
+  if ("estatico" in props) {
+    return (
+      <a href={props.href} className={classe}>
+        <PortalConteudo {...props} />
+      </a>
+    );
+  }
+  return (
+    <Link href={props.href} className={classe}>
+      <PortalConteudo {...props} />
+    </Link>
+  );
+}
+
+function PortalConteudo({
   emoji,
   tag,
   title,
@@ -69,10 +100,7 @@ function PortalCard({
   delay,
 }: (typeof PORTALS)[number]) {
   return (
-    <Link
-      href={href}
-      className={`portal-card glass-panel-strong card-hover animate-fade-up animate-fade-up-delay-${delay} group flex flex-col rounded-3xl border bg-gradient-to-br ${accent} ${border} p-6 shadow-lg ${glow} transition sm:p-8`}
-    >
+    <>
       <div className="flex items-start justify-between gap-3">
         <span className="text-4xl transition group-hover:scale-110">{emoji}</span>
         <span className="rounded-full border border-white/10 bg-black/40 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-zinc-400">
@@ -87,6 +115,6 @@ function PortalCard({
       <span className="btn-primary mt-6 inline-flex w-full justify-center sm:w-auto">
         {cta} →
       </span>
-    </Link>
+    </>
   );
 }

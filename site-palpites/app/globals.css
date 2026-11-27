@@ -1,0 +1,165 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Palpito · "jogo noturno"
+ * Gramado sob refletores + o âmbar dos placares eletrônicos de estádio.
+ * Base: verde-campo quase preto. Texto: giz das linhas do campo.
+ * Um só destaque forte (âmbar do placar); as cores dos modos aparecem só
+ * onde o modo está em jogo.
+ */
+@theme {
+  --color-campo-950: #05110c;
+  --color-campo-900: #0a1c15;
+  --color-campo-850: #0e241b;
+  --color-campo-800: #122c21;
+  --color-campo-700: #1b3b2d;
+  --color-linha: rgba(242, 239, 230, 0.11);
+
+  --color-giz: #f2efe6;
+  --color-giz-2: #c0cac3;
+  --color-giz-3: #8a9a90;
+
+  --color-placar: #f7b731;
+  --color-placar-fraco: rgba(247, 183, 49, 0.14);
+
+  --color-chz: #e8384a;
+  --color-pimenta: #ff7a2f;
+  --color-gratis: #f2efe6;
+  --color-ok: #5fd38d;
+
+  --font-titulo: var(--font-titulo-face), "Arial Narrow", system-ui, sans-serif;
+  --font-led: var(--font-led-face), ui-monospace, monospace;
+
+  --animate-acender: acender 0.9s steps(6, end) both;
+  @keyframes acender {
+    0% { opacity: 0; }
+    30% { opacity: 0.9; }
+    45% { opacity: 0.2; }
+    100% { opacity: 1; }
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-texto-face), system-ui, "Segoe UI", sans-serif;
+  --font-heading: var(--font-titulo-face), "Arial Narrow", system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root,
+.dark {
+  color-scheme: dark;
+  --radius: 0.5rem;
+  --background: #05110c;
+  --foreground: #f2efe6;
+  --card: #0d2219;
+  --card-foreground: #f2efe6;
+  --popover: #122c21;
+  --popover-foreground: #f2efe6;
+  --primary: #f7b731;
+  --primary-foreground: #05110c;
+  --secondary: #1b3b2d;
+  --secondary-foreground: #f2efe6;
+  --muted: #122c21;
+  --muted-foreground: #b9c4bc;
+  --accent: #1b3b2d;
+  --accent-foreground: #f2efe6;
+  --destructive: #e8384a;
+  --border: rgba(242, 239, 230, 0.1);
+  --input: rgba(242, 239, 230, 0.16);
+  --ring: #f7b731;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    @apply font-sans;
+  }
+  body {
+    @apply bg-campo-950 text-giz antialiased;
+    min-height: 100dvh;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  ::selection {
+    background: rgba(247, 183, 49, 0.35);
+  }
+  :focus-visible {
+    outline: 2px solid #f7b731;
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
+/* Linhas do gramado (faixas de corte de grama + linha de meio-campo). */
+@utility gramado {
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0 120px, transparent 120px 240px);
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility gutter {
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+
+/* Brilho de LED nos números do placar. */
+@utility led {
+  font-family: var(--font-led);
+  color: var(--color-placar);
+  text-shadow: 0 0 18px rgba(247, 183, 49, 0.45), 0 0 2px rgba(247, 183, 49, 0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-acender {
+    animation: none !important;
+  }
+}

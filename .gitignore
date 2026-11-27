@@ -1,5 +1,4 @@
 node_modules/
-dist/
 data/
 .env
 .env.local
@@ -9,3 +8,9 @@ data/
 dapp/.next/
 dapp/out/
 squarecloud-deploy.zip
+site-palpites/node_modules/
+site-palpites/.next/
+site-palpites/out/
+site-palpites/next-env.d.ts
+*.tsbuildinfo
+.env.backup

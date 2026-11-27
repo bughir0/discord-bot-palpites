@@ -1,0 +1,594 @@
+<title>Palpito</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: barra do usuário → placar da rodada + seletor de modo → lista de jogos por dia (palpitar inline) → meus palpites → regras. */
+:root{
+  --bg:#F6F4FA; --surface:#FFFFFF; --surface-2:#F0EDF7; --ink:#1C1730; --muted:#5E5873; --line:#E2DDEE;
+  --brand:#5B4B8A; --brand-ink:#FFFFFF; --gold:#A8894A; --gold-soft:#F1EAD8;
+  --chz:#C4314B; --pim:#1F8A4C; --free:#4F5BD5; --ok:#1F8A4C; --err:#C4314B;
+  --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121019; --surface:#1B1826; --surface-2:#242033; --ink:#ECE9F5; --muted:#A49FB8; --line:#2E2A3D;
+  --brand:#8E7CD0; --brand-ink:#120F1C; --gold:#D4C5A0; --gold-soft:#2A2519;
+  --chz:#E8566F; --pim:#3DBE72; --free:#7C86F0; --ok:#3DBE72; --err:#E8566F; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121019; --surface:#1B1826; --surface-2:#242033; --ink:#ECE9F5; --muted:#A49FB8; --line:#2E2A3D;
+  --brand:#8E7CD0; --brand-ink:#120F1C; --gold:#D4C5A0; --gold-soft:#2A2519;
+  --chz:#E8566F; --pim:#3DBE72; --free:#7C86F0; --ok:#3DBE72; --err:#E8566F; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1000px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.05;margin:0;letter-spacing:.01em}
+h2{font-size:clamp(1.9rem,4vw,2.5rem);text-transform:uppercase}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+a{color:var(--brand)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+.eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.muted{color:var(--muted)}
+[hidden]{display:none!important}
+
+/* Topbar */
+.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:1rem;border-bottom:1px solid var(--line)}
+.logo{font-family:var(--f-display);font-weight:800;font-size:1.6rem;text-transform:uppercase;color:var(--brand);text-decoration:none;letter-spacing:.02em}
+.user{display:flex;align-items:center;gap:.6rem;min-width:0}
+.user img{width:32px;height:32px;border-radius:50%;background:var(--surface-2)}
+.user .name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:16ch}
+.btn{border:0;border-radius:8px;padding:.6rem 1rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.45rem;white-space:nowrap}
+.btn-discord{background:#5865F2;color:#fff}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--muted);padding:.4rem .7rem;font-size:.85rem}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+
+.banner{margin-top:1rem;padding:.75rem 1rem;border-radius:10px;background:var(--gold-soft);font-size:.92rem}
+
+/* Hero da rodada */
+.round{padding-block:2rem 1.5rem;display:grid;grid-template-columns:1fr auto;gap:1.5rem;align-items:end}
+.round h1{font-size:clamp(2.8rem,8vw,4.75rem);text-transform:uppercase;font-weight:800}
+.round h1 span{color:var(--brand)}
+.wallets{display:flex;gap:.6rem;flex-wrap:wrap}
+.wallet{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.55rem .85rem;display:grid;gap:.1rem;min-width:0}
+.wallet small{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.wallet b{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:1.1rem}
+
+/* Seletor de modo */
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.mode{background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:.85rem 1rem;text-align:left;cursor:pointer;display:grid;gap:.2rem;min-width:0}
+.mode .t{font-family:var(--f-display);font-weight:700;font-size:1.25rem;text-transform:uppercase;line-height:1.1}
+.mode .d{font-size:.82rem;color:var(--muted)}
+.mode[aria-pressed="true"].chz{border-color:var(--chz);background:color-mix(in srgb,var(--chz) 8%,var(--surface))}
+.mode[aria-pressed="true"].pim{border-color:var(--pim);background:color-mix(in srgb,var(--pim) 8%,var(--surface))}
+.mode[aria-pressed="true"].free{border-color:var(--free);background:color-mix(in srgb,var(--free) 8%,var(--surface))}
+.mode-help{margin-top:.75rem;font-size:.92rem;color:var(--muted)}
+.mode-help b{color:var(--ink)}
+
+/* Jogos */
+.games{padding-block:1.5rem 3rem;display:grid;gap:1.25rem}
+.day{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:.5rem}
+.game{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1rem;display:grid;grid-template-columns:1fr auto;gap:.9rem 1.25rem;align-items:center}
+.match{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.75rem;min-width:0}
+.team{display:flex;align-items:center;gap:.5rem;min-width:0;font-weight:600}
+.team.home{justify-content:flex-end;text-align:right}
+.team span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.team img{width:28px;height:28px;object-fit:contain;flex:none}
+.score{display:flex;align-items:center;gap:.35rem}
+.score input{width:3rem;height:2.75rem;text-align:center;font-family:var(--f-mono);font-weight:700;font-size:1.25rem;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);font-variant-numeric:tabular-nums}
+.score .x{font-family:var(--f-display);font-weight:700;color:var(--muted)}
+.meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.4rem 1rem;font-size:.82rem;color:var(--muted);font-family:var(--f-mono)}
+.act{display:flex;align-items:center;gap:.5rem;justify-content:flex-end;flex-wrap:wrap}
+.val{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);overflow:hidden}
+.val input{width:6.5rem;border:0;background:transparent;padding:.55rem .6rem;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.val span{padding:0 .6rem;font-size:.78rem;color:var(--muted);font-family:var(--f-mono)}
+.send{color:#fff}
+.send.chz{background:var(--chz)} .send.pim{background:var(--pim)} .send.free{background:var(--free)}
+.state{grid-column:1/-1;font-size:.85rem;display:flex;flex-wrap:wrap;gap:.4rem}
+.chip{display:inline-flex;align-items:center;gap:.3rem;border-radius:999px;padding:.15rem .6rem;font-size:.78rem;font-family:var(--f-mono);background:var(--surface-2);color:var(--muted)}
+.chip.on{color:var(--ink)}
+.closed{opacity:.6}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:2rem;text-align:center;display:grid;gap:.5rem;justify-items:center}
+
+/* Meus palpites */
+section{padding-block:2.5rem;border-top:1px solid var(--line)}
+.sec-head{display:grid;gap:.5rem;margin-bottom:1.25rem;max-width:62ch}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.75rem 1rem;border-bottom:1px solid var(--line);font-size:.92rem}
+th{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500}
+tr:last-child td{border-bottom:0}
+td.num{font-family:var(--f-mono);font-weight:700}
+
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.rule{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1.1rem;display:grid;gap:.5rem;align-content:start;min-width:0}
+.rule.chz{border-top:4px solid var(--chz)} .rule.pim{border-top:4px solid var(--pim)} .rule.free{border-top:4px solid var(--free)}
+.rule h3{font-size:1.3rem;text-transform:uppercase}
+.rule ul{margin:0;padding-left:1.1rem;color:var(--muted);display:grid;gap:.25rem;font-size:.92rem}
+.rule code{font-family:var(--f-mono);color:var(--brand)}
+
+.wallet-list{display:grid;gap:.5rem;margin-bottom:1rem}
+.wallet-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem}
+.wallet-row code{font-family:var(--f-mono);font-size:.85rem;word-break:break-all;flex:1;min-width:0}
+.wallet-row .chip.ok{color:var(--ok)}
+.wallet-actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.btn-brand{background:var(--brand);color:var(--brand-ink)}
+.subnav{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;padding-block:.75rem;font-size:.9rem}
+.subnav a{color:var(--muted);text-decoration:none;font-weight:500}
+.subnav a:hover{color:var(--brand)}
+.howto{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.howto-col{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1.1rem;display:grid;gap:.6rem;align-content:start;min-width:0}
+.howto-col h3{font-size:1.3rem;text-transform:uppercase}
+.howto-col ol{margin:0;padding-left:1.2rem;display:grid;gap:.4rem;font-size:.93rem}
+.howto-col dl{margin:0;display:grid;gap:.25rem;font-size:.93rem}
+.howto-col dt{font-weight:600}
+.howto-col dd{margin:0 0 .4rem;color:var(--muted)}
+.howto-col .warn{font-size:.85rem;background:var(--gold-soft);border-radius:8px;padding:.5rem .7rem}
+code{font-family:var(--f-mono);font-size:.9em;color:var(--brand)}
+@media (max-width:760px){ .howto{grid-template-columns:1fr} }
+footer{padding-block:2rem 3rem;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:min(92vw,520px);padding:.8rem 1.1rem;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:500;box-shadow:0 12px 30px -12px rgba(0,0,0,.5);z-index:20}
+.toast.err{background:var(--err);color:#fff}
+
+@media (max-width:760px){
+  .round{grid-template-columns:1fr}
+  .modes{grid-template-columns:1fr}
+  .game{grid-template-columns:1fr}
+  .act{justify-content:stretch}
+  .act .val{flex:1} .act .val input{width:100%}
+  .rules{grid-template-columns:1fr}
+}
+@media (max-width:420px){ .team img{display:none} .score input{width:2.6rem} }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="#">Palpito</a>
+    <div class="user" id="userBox">
+      <button class="btn btn-discord" id="loginBtn" type="button">Entrar com Discord</button>
+    </div>
+  </header>
+  <nav class="subnav" aria-label="Seções">
+    <a href="#games">Palpitar</a><a href="#meus">Meus palpites</a><a href="#carteira">Minha carteira</a><a href="#como">Como funciona</a>
+  </nav>
+  <div class="banner" id="banner" hidden></div>
+
+  <div class="round">
+    <div>
+      <span class="eyebrow" id="roundEyebrow">Brasileirão Série A</span>
+      <h1 id="roundTitle">Palpites <span>da rodada</span></h1>
+    </div>
+    <div class="wallets" id="wallets" hidden>
+      <div class="wallet"><small>CHZ / Fan Token</small><b id="wChz">—</b></div>
+      <div class="wallet"><small>Pimentinhas</small><b id="wPts">—</b></div>
+    </div>
+  </div>
+
+  <div class="modes" role="group" aria-label="Modo de palpite">
+    <button class="mode chz" type="button" data-mode="chz" aria-pressed="false"><span class="t">💰 Palpito CHZ/Fan Token</span><span class="d">Usa o saldo da carteira</span></button>
+    <button class="mode pim" type="button" data-mode="pimentinhas" aria-pressed="false"><span class="t">🌶️ Palpito Pimentinhas</span><span class="d">Pontos com multiplicador</span></button>
+    <button class="mode free" type="button" data-mode="gratis" aria-pressed="true"><span class="t">⚽ Palpito Grátis</span><span class="d">Sem custo, vale ranking</span></button>
+  </div>
+  <p class="mode-help" id="modeHelp"></p>
+
+  <div class="games" id="games" style="scroll-margin-top:1rem"></div>
+
+  <section id="meus">
+    <div class="sec-head">
+      <span class="eyebrow">Meus palpites</span>
+      <h2>O que você já cravou</h2>
+    </div>
+    <div id="meusBox"></div>
+  </section>
+
+  <section id="carteira">
+    <div class="sec-head">
+      <span class="eyebrow">Minha carteira</span>
+      <h2>Carteira CHZ verificada</h2>
+      <p class="muted">Para depositar e sacar CHZ, prove que a carteira é sua assinando uma mensagem. A assinatura não move fundos nem autoriza transações. Use a MetaMask (no computador ou no navegador do app MetaMask no celular). Endereços de corretora ou do app Socios não funcionam.</p>
+    </div>
+    <div id="carteiraBox"></div>
+  </section>
+
+  <section id="como">
+    <div class="sec-head">
+      <span class="eyebrow">Como funciona</span>
+      <h2>Do palpite ao prêmio</h2>
+      <p class="muted">No Discord, <code>/ajuda</code> mostra este mesmo passo a passo.</p>
+    </div>
+    <div class="howto">
+      <div class="howto-col">
+        <h3>⚽ Palpitar</h3>
+        <ol>
+          <li><b>Escolha o modo</b> no topo: CHZ/Fan Token, Pimentinhas ou Grátis.</li>
+          <li><b>Digite o placar</b> do jogo e toque em Palpitar.</li>
+          <li><b>Edite</b> quando quiser até o apito. Com aposta paga, o placar fica travado.</li>
+          <li><b>Resultado</b> sai sozinho no fim do jogo e aparece em Meus palpites.</li>
+        </ol>
+      </div>
+      <div class="howto-col">
+        <h3>💰 CHZ/Fan Token</h3>
+        <ol>
+          <li><b>Verifique a carteira</b> em Minha carteira (assinatura, sem mover fundos).</li>
+          <li><b>Deposite</b> pelo painel CHZ no Discord, enviando da carteira verificada.</li>
+          <li><b>Aposte</b> aqui ou no botão da rodada.</li>
+          <li><b>Saque</b> pelo botão Sacar do painel: a equipe paga na carteira verificada.</li>
+        </ol>
+        <p class="warn">Não envie CHZ de corretora nem do app Socios: o bot não consegue saber que é seu.</p>
+      </div>
+      <div class="howto-col">
+        <h3>❓ Dúvidas comuns</h3>
+        <dl>
+          <dt>Jogo adiado?</dt><dd>As apostas daquele jogo voltam para você automaticamente.</dd>
+          <dt>Jogo remarcado?</dt><dd>O horário de fechamento acompanha a nova data.</dd>
+          <dt>Depósito não caiu?</dt><dd>Use Confirmar depósito no painel com o hash, ou abra um ticket.</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="regras">
+    <div class="sec-head">
+      <span class="eyebrow">Regras</span>
+      <h2>Quanto vale cada acerto</h2>
+      <p class="muted">Cada jogo fecha no horário do apito. Os resultados são conferidos automaticamente e publicados no canal de resultados do Discord. Site e bot usam a mesma conta: o que você palpitar aqui aparece em <b>Meus palpites</b> no Discord.</p>
+    </div>
+    <div class="rules">
+      <div class="rule chz"><h3>💰 CHZ/Fan Token</h3><ul><li>Valor entre o mínimo e o máximo da carteira</li><li>Exato paga <b id="rChzE">3×</b> · vencedor <b id="rChzV">2×</b></li><li>Uma aposta por jogo · <code>/chz depositar</code> para ter saldo</li></ul></div>
+      <div class="rule pim"><h3>🌶️ Pimentinhas</h3><ul><li>Você escolhe quantos pontos colocar</li><li>Exato paga <b id="rPimE">3×</b> · vencedor <b id="rPimV">2×</b> · erro perde os pontos</li><li>Uma prediction por jogo</li></ul></div>
+      <div class="rule free"><h3>⚽ Grátis</h3><ul><li>Placar exato <b id="rFreeE">3 pts</b></li><li>Vencedor ou empate <b id="rFreeV">1 pt</b></li><li>Pode editar até o jogo começar</li></ul></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Palpito · palpites do Brasileirão no Discord e na web</span>
+    <a href="https://www.sapiensinteticos.com/" target="_blank" rel="noopener">sapiensinteticos.com</a>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function(){
+  'use strict';
+  var TOKEN_KEY = 'palpito.token';
+  var STATE_KEY = 'palpito.oauthState';
+  var MODE_KEY = 'palpito.mode';
+  var MODE_INFO = {
+    chz: { label: 'Palpito CHZ/Fan Token', cls: 'chz', emoji: '💰' },
+    pimentinhas: { label: 'Palpito Pimentinhas', cls: 'pim', emoji: '🌶️' },
+    gratis: { label: 'Palpito Grátis', cls: 'free', emoji: '⚽' }
+  };
+  var state = { mode: 'gratis', data: null, clientId: null, demo: false, busy: false };
+
+  function store(k, v){ try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e){ return null; } }
+  function sstore(k, v){ try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch(e){ return null; } }
+  function $(id){ return document.getElementById(id); }
+  function h(tag, attrs){
+    var el = document.createElement(tag);
+    if (attrs) for (var k in attrs){
+      if (k === 'text') el.textContent = attrs[k];
+      else if (k === 'class') el.className = attrs[k];
+      else if (k.slice(0,2) === 'on') el.addEventListener(k.slice(2), attrs[k]);
+      else if (attrs[k] !== null && attrs[k] !== undefined && attrs[k] !== false) el.setAttribute(k, attrs[k]);
+    }
+    for (var i = 2; i < arguments.length; i++){
+      var c = arguments[i]; if (c == null || c === false) continue;
+      el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    }
+    return el;
+  }
+  var toastTimer;
+  function toast(msg, isErr){
+    var t = $('toast'); t.textContent = msg; t.className = 'toast' + (isErr ? ' err' : ''); t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.hidden = true; }, 4200);
+  }
+  function fmtDay(iso){ try { return new Date(iso).toLocaleDateString('pt-BR', { weekday:'long', day:'2-digit', month:'long' }); } catch(e){ return ''; } }
+  function fmtTime(iso){ try { return new Date(iso).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' }); } catch(e){ return ''; } }
+
+  /* ---------- Token / login ---------- */
+  function getToken(){
+    var raw = store(TOKEN_KEY); if (!raw) return null;
+    try { var t = JSON.parse(raw); if (t.exp > Date.now()) return t.token; } catch(e){}
+    store(TOKEN_KEY, null); return null;
+  }
+  function readTokenFromHash(){
+    if (!location.hash || location.hash.indexOf('access_token=') === -1) return;
+    var p = new URLSearchParams(location.hash.slice(1));
+    var expected = sstore(STATE_KEY); sstore(STATE_KEY, null);
+    history.replaceState(null, '', location.pathname + location.search);
+    if (!expected || p.get('state') !== expected){ toast('Login cancelado: confira se abriu o link certo e tente de novo.', true); return; }
+    var exp = Date.now() + Math.max(60, Number(p.get('expires_in') || 3600) - 60) * 1000;
+    store(TOKEN_KEY, JSON.stringify({ token: p.get('access_token'), exp: exp }));
+  }
+  function login(){
+    if (state.demo){ toast('Prévia: o login funciona no site do bot.', true); return; }
+    if (!state.clientId){ toast('Não foi possível carregar o login. Recarregue a página.', true); return; }
+    var arr = new Uint8Array(16); crypto.getRandomValues(arr);
+    var st = Array.prototype.map.call(arr, function(b){ return ('0' + b.toString(16)).slice(-2); }).join('');
+    sstore(STATE_KEY, st);
+    var redirect = location.origin + location.pathname;
+    location.href = 'https://discord.com/oauth2/authorize?' + new URLSearchParams({
+      client_id: state.clientId, response_type: 'token', scope: 'identify', redirect_uri: redirect, state: st
+    }).toString();
+  }
+  function logout(){ store(TOKEN_KEY, null); state.data = null; render(); }
+
+  /* ---------- API ---------- */
+  function api(path, opts){
+    var token = getToken();
+    opts = opts || {};
+    opts.headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {}, token ? { Authorization: 'Bearer ' + token } : {});
+    return fetch(path, opts).then(function(r){
+      return r.json().catch(function(){ return { ok:false, message:'Resposta inválida do servidor.' }; }).then(function(body){
+        if (!r.ok || !body.ok){
+          if (r.status === 401) store(TOKEN_KEY, null);
+          var err = new Error(body.message || 'Algo deu errado. Tente de novo.'); err.status = r.status; throw err;
+        }
+        return body;
+      });
+    });
+  }
+  function carregar(){
+    if (state.demo){ render(); return; }
+    if (!getToken()){ state.data = null; render(); return; }
+    api('/api/palpites/estado').then(function(d){ state.data = d; render(); carregarCarteiras(); irParaAba(); })
+      .catch(function(e){ state.data = null; render(); toast(e.message, true); });
+  }
+  function enviar(partida, mandante, visitante, valor, btn){
+    if (state.busy) return;
+    if (state.demo){
+      aplicarDemo(partida, mandante, visitante, valor);
+      toast(MODE_INFO[state.mode].emoji + ' Palpite registrado (prévia): ' + partida.mandante + ' ' + mandante + ' × ' + visitante + ' ' + partida.visitante);
+      return;
+    }
+    state.busy = true; btn.disabled = true; btn.textContent = 'Enviando…';
+    api('/api/palpites', { method:'POST', body: JSON.stringify({
+      modo: state.mode, rodadaId: state.data.rodada.id, partidaId: partida.partidaId, mandante: mandante, visitante: visitante, valor: valor
+    })}).then(function(d){
+      state.data = d; render();
+      toast(MODE_INFO[state.mode].emoji + ' Palpite registrado: ' + partida.mandante + ' ' + mandante + ' × ' + visitante + ' ' + partida.visitante);
+    }).catch(function(e){ toast(e.message, true); btn.disabled = false; btn.textContent = 'Palpitar'; })
+      .then(function(){ state.busy = false; });
+  }
+
+  /* ---------- Render ---------- */
+  function modoBloqueado(p){
+    if (!p.aberta) return 'Encerrado';
+    if (state.mode === 'pimentinhas' && p.palpite && p.palpite.aposta > 0 && p.palpite.apostaStatus === 'pending') return 'Prediction feita';
+    if (state.mode === 'chz' && p.chzBet) return 'Aposta CHZ feita';
+    return null;
+  }
+  function renderUser(){
+    var box = $('userBox'); box.textContent = '';
+    var d = state.data;
+    if (d && d.user){
+      if (d.user.avatar) box.appendChild(h('img', { src: d.user.avatar, alt: '' }));
+      box.appendChild(h('span', { class:'name', text: d.user.displayName }));
+      if (!state.demo) box.appendChild(h('button', { class:'btn btn-ghost', type:'button', onclick: logout }, 'Sair'));
+    } else {
+      box.appendChild(h('button', { class:'btn btn-discord', type:'button', onclick: login }, 'Entrar com Discord'));
+    }
+  }
+  function renderHeader(){
+    var d = state.data;
+    $('wallets').hidden = !d;
+    if (d){
+      $('wChz').textContent = d.chz.enabled ? d.chz.saldo + ' CHZ' : 'desativado';
+      $('wPts').textContent = d.saldoPts + ' pts';
+      $('rChzE').textContent = d.chz.multExato + '×'; $('rChzV').textContent = d.chz.multVencedor + '×';
+      $('rPimE').textContent = d.regras.multExato + '×'; $('rPimV').textContent = d.regras.multVencedor + '×';
+      $('rFreeE').textContent = d.regras.pontosExato + ' pts'; $('rFreeV').textContent = d.regras.pontosVencedor + ' pt';
+    }
+    var t = $('roundTitle'); t.textContent = '';
+    if (d && d.rodada){ t.appendChild(document.createTextNode(d.rodada.numero + 'ª ')); t.appendChild(h('span', { text:'rodada' })); }
+    else { t.appendChild(document.createTextNode('Palpites ')); t.appendChild(h('span', { text:'da rodada' })); }
+    document.querySelectorAll('.mode').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode)); });
+    var help = $('modeHelp'); help.textContent = '';
+    if (state.mode === 'chz'){
+      help.appendChild(h('b', { text:'CHZ/Fan Token: ' }));
+      help.appendChild(document.createTextNode(d ? (d.chz.enabled ? ('aposta de ' + d.chz.min + ' a ' + d.chz.max + ' CHZ. Exato paga ' + d.chz.multExato + '×, vencedor ' + d.chz.multVencedor + '×. Sem saldo? Use /chz depositar no Discord.') : 'as apostas em CHZ estão desativadas no momento.') : 'aposta com o saldo em CHZ da carteira vinculada ao seu Discord.'));
+    } else if (state.mode === 'pimentinhas'){
+      help.appendChild(h('b', { text:'Pimentinhas: ' }));
+      help.appendChild(document.createTextNode('coloque pontos no palpite. Exato paga ' + (d ? d.regras.multExato : 3) + '×, vencedor ' + (d ? d.regras.multVencedor : 2) + '×, erro perde os pontos.'));
+    } else {
+      help.appendChild(h('b', { text:'Grátis: ' }));
+      help.appendChild(document.createTextNode('crave o placar sem gastar nada. Dá para editar até o jogo começar.'));
+    }
+  }
+  function renderGames(){
+    var box = $('games'); box.textContent = '';
+    var d = state.data;
+    if (!d){
+      box.appendChild(h('div', { class:'empty' },
+        h('h3', { text:'Entre para palpitar' }),
+        h('p', { class:'muted', text:'Use sua conta do Discord. Você precisa estar no servidor da comunidade.' }),
+        h('button', { class:'btn btn-discord', type:'button', onclick: login }, 'Entrar com Discord')));
+      return;
+    }
+    if (!d.rodada || !d.partidas.length){
+      box.appendChild(h('div', { class:'empty' }, h('h3', { text:'Nenhuma rodada aberta' }), h('p', { class:'muted', text:'Quando a próxima rodada abrir no Discord, os jogos aparecem aqui.' })));
+      return;
+    }
+    var info = MODE_INFO[state.mode];
+    var lastDay = '';
+    d.partidas.forEach(function(p){
+      var day = (p.dataIso || '').slice(0,10);
+      if (day !== lastDay){ box.appendChild(h('div', { class:'day', text: fmtDay(p.dataIso) })); lastDay = day; }
+      var bloqueio = modoBloqueado(p);
+      var pal = p.palpite;
+      var pre = state.mode === 'chz' && p.chzBet && pal ? pal : (pal || null);
+      var inM = h('input', { type:'number', inputmode:'numeric', min:'0', max:'20', id:'m-' + p.partidaId, 'aria-label':'Gols ' + p.mandante, value: pre ? String(pre.mandante) : '' });
+      var inV = h('input', { type:'number', inputmode:'numeric', min:'0', max:'20', id:'v-' + p.partidaId, 'aria-label':'Gols ' + p.visitante, value: pre ? String(pre.visitante) : '' });
+      if (bloqueio){ inM.disabled = true; inV.disabled = true; }
+      function escudo(url){ if (!url) return null; var i = h('img', { src:url, alt:'', loading:'lazy' }); i.onerror = function(){ i.remove(); }; return i; }
+      var match = h('div', { class:'match' },
+        h('div', { class:'team home' }, h('span', { text:p.mandante }), escudo(p.escudoMandante)),
+        h('div', { class:'score' }, inM, h('span', { class:'x', text:'×' }), inV),
+        h('div', { class:'team' }, escudo(p.escudoVisitante), h('span', { text:p.visitante })));
+      var act = h('div', { class:'act' });
+      var valInput = null;
+      if (!bloqueio && state.mode !== 'gratis'){
+        valInput = h('input', { type:'text', inputmode:'decimal', id:'val-' + p.partidaId, 'aria-label': state.mode === 'chz' ? 'Valor em CHZ' : 'Pimentinhas', placeholder: state.mode === 'chz' ? ('mín ' + d.chz.min) : ('saldo ' + d.saldoPts) });
+        act.appendChild(h('label', { class:'val' }, valInput, h('span', { text: state.mode === 'chz' ? 'CHZ' : 'pts' })));
+      }
+      var btn = h('button', { class:'btn send ' + info.cls, type:'button' }, bloqueio || (state.mode === 'gratis' && pal ? 'Atualizar' : 'Palpitar'));
+      if (bloqueio || (state.mode === 'chz' && !d.chz.enabled)) btn.disabled = true;
+      btn.addEventListener('click', function(){
+        var m = inM.value.trim(), v = inV.value.trim();
+        if (m === '' || v === '' || !/^\d{1,2}$/.test(m) || !/^\d{1,2}$/.test(v) || +m > 20 || +v > 20){ toast('Placar inválido. Use números de 0 a 20.', true); return; }
+        var valor = valInput ? valInput.value.trim().replace(',', '.') : undefined;
+        if (valInput && !valor){ toast(state.mode === 'chz' ? 'Informe o valor em CHZ.' : 'Informe quantas pimentinhas quer colocar.', true); valInput.focus(); return; }
+        enviar(p, +m, +v, valor, btn);
+      });
+      act.appendChild(btn);
+      var chips = h('div', { class:'state' });
+      if (pal) chips.appendChild(h('span', { class:'chip on', text:'⚽ ' + pal.mandante + '×' + pal.visitante }));
+      if (pal && pal.aposta > 0) chips.appendChild(h('span', { class:'chip on', text:'🌶️ ' + pal.aposta + ' pts' }));
+      if (p.chzBet) chips.appendChild(h('span', { class:'chip on', text:'💰 ' + p.chzBet.valor + ' CHZ' }));
+      var meta = h('div', { class:'meta' }, h('span', { text:'⏱ ' + fmtTime(p.dataIso) }), p.estadio ? h('span', { text:'🏟 ' + p.estadio }) : null);
+      var card = h('article', { class:'game' + (p.aberta ? '' : ' closed') }, match, act, meta);
+      if (chips.childNodes.length) card.appendChild(chips);
+      box.appendChild(card);
+    });
+  }
+  function renderMeus(){
+    var box = $('meusBox'); box.textContent = '';
+    var d = state.data;
+    var feitos = d ? d.partidas.filter(function(p){ return p.palpite || p.chzBet; }) : [];
+    if (!feitos.length){ box.appendChild(h('p', { class:'muted', text: d ? 'Você ainda não palpitou nesta rodada.' : 'Entre com o Discord para ver seus palpites.' })); return; }
+    var tbody = h('tbody');
+    feitos.forEach(function(p){
+      tbody.appendChild(h('tr', null,
+        h('td', { text: p.mandante + ' × ' + p.visitante }),
+        h('td', { class:'num', text: p.palpite ? p.palpite.mandante + ' × ' + p.palpite.visitante : '—' }),
+        h('td', { class:'num', text: p.palpite && p.palpite.aposta > 0 ? p.palpite.aposta + ' pts' : '—' }),
+        h('td', { class:'num', text: p.chzBet ? p.chzBet.valor + ' CHZ' : '—' }),
+        h('td', { text: p.aberta ? 'Aberto' : 'Encerrado' })));
+    });
+    box.appendChild(h('div', { class:'table-wrap' }, h('table', null,
+      h('thead', null, h('tr', null, h('th', { text:'Jogo' }), h('th', { text:'Placar' }), h('th', { text:'Pimentinhas' }), h('th', { text:'CHZ/Fan Token' }), h('th', { text:'Status' }))),
+      tbody)));
+  }
+  function renderCarteira(){
+    var box = $('carteiraBox'); box.textContent = '';
+    if (!state.data){ box.appendChild(h('p', { class:'muted', text:'Entre com o Discord para ver e verificar sua carteira.' })); return; }
+    var lista = state.carteiras || [];
+    if (lista.length){
+      var ul = h('div', { class:'wallet-list' });
+      lista.forEach(function(w){
+        var rm = h('button', { class:'btn btn-ghost', type:'button' }, 'Remover');
+        rm.addEventListener('click', function(){ removerCarteira(w.address, rm); });
+        ul.appendChild(h('div', { class:'wallet-row' },
+          h('code', { text: w.address }),
+          h('span', { class:'chip ' + (w.verifiedAt ? 'ok on' : ''), text: w.verifiedAt ? '✅ verificada' : '⏳ não verificada' }),
+          rm));
+      });
+      box.appendChild(ul);
+    } else {
+      box.appendChild(h('p', { class:'muted', text:'Nenhuma carteira no seu perfil ainda.' }));
+    }
+    var btn = h('button', { class:'btn btn-brand', type:'button' }, '🔐 Conectar e verificar carteira');
+    btn.addEventListener('click', function(){ verificarCarteira(btn); });
+    box.appendChild(h('div', { class:'wallet-actions' }, btn,
+      h('span', { class:'muted', text: window.ethereum ? 'A MetaMask vai pedir para conectar e depois para assinar.' : 'Nenhuma carteira encontrada neste navegador: instale a MetaMask ou abra o site pelo navegador do app MetaMask.' })));
+  }
+  function toHexUtf8(str){
+    var bytes = new TextEncoder().encode(str), out = '0x';
+    for (var i = 0; i < bytes.length; i++) out += ('0' + bytes[i].toString(16)).slice(-2);
+    return out;
+  }
+  function carregarCarteiras(){
+    if (state.demo || !getToken()) return;
+    api('/api/carteira').then(function(d){ state.carteiras = d.carteiras; renderCarteira(); }).catch(function(){});
+  }
+  function verificarCarteira(btn){
+    if (state.demo){ toast('Prévia: a verificação funciona no site do bot.', true); return; }
+    if (!window.ethereum){ toast('Instale a MetaMask ou abra este site no navegador do app MetaMask.', true); return; }
+    var conta;
+    btn.disabled = true; btn.textContent = 'Aguardando a carteira…';
+    window.ethereum.request({ method:'eth_requestAccounts' })
+      .then(function(contas){
+        conta = String(contas && contas[0] || '').toLowerCase();
+        if (!conta) throw new Error('Nenhuma conta selecionada na carteira.');
+        return api('/api/carteira/desafio', { method:'POST', body: JSON.stringify({ address: conta }) });
+      })
+      .then(function(d){
+        btn.textContent = 'Assine a mensagem…';
+        return window.ethereum.request({ method:'personal_sign', params:[toHexUtf8(d.message), conta] });
+      })
+      .then(function(assinatura){
+        return api('/api/carteira/verificar', { method:'POST', body: JSON.stringify({ address: conta, signature: assinatura }) });
+      })
+      .then(function(d){ state.carteiras = d.carteiras; renderCarteira(); toast('✅ Carteira verificada. Depósitos dela agora caem no seu saldo.'); })
+      .catch(function(e){
+        var msg = e && e.code === 4001 ? 'Você cancelou na carteira. Nada foi alterado.' : (e && e.message) || 'Não deu para verificar. Tente de novo.';
+        toast(msg, true); renderCarteira();
+      });
+  }
+  function removerCarteira(addr, btn){
+    if (state.demo) return;
+    if (btn.dataset.confirmar !== '1'){ btn.dataset.confirmar = '1'; btn.textContent = 'Confirmar remoção'; return; }
+    btn.disabled = true;
+    api('/api/carteira/remover', { method:'POST', body: JSON.stringify({ address: addr }) })
+      .then(function(d){ state.carteiras = d.carteiras; renderCarteira(); toast('Carteira removida do seu perfil.'); })
+      .catch(function(e){ toast(e.message, true); renderCarteira(); });
+  }
+  function render(){ renderUser(); renderHeader(); renderGames(); renderMeus(); renderCarteira(); }
+
+  /* ---------- Prévia (sem API) ---------- */
+  function demoData(){
+    var base = new Date(); base.setDate(base.getDate() + 1); base.setHours(16, 30, 0, 0);
+    function at(dayOff, hh, mm){ var x = new Date(base); x.setDate(x.getDate() + dayOff); x.setHours(hh, mm, 0, 0); return x.toISOString(); }
+    return { ok:true, user:{ id:'0', username:'exemplo', displayName:'Torcedor (exemplo)', avatar:null },
+      regras:{ pontosExato:3, pontosVencedor:1, multExato:3, multVencedor:2, apostaMin:1, apostaMax:10000 },
+      saldoPts:120, chz:{ enabled:true, saldo:'25.0', saldoLabel:'25.0 CHZ', min:'1', max:'100', multExato:3, multVencedor:2 },
+      rodada:{ id:1, numero:36 },
+      partidas:[
+        { partidaId:1, mandante:'Palmeiras', visitante:'Flamengo', dataIso:at(0,16,30), estadio:'Allianz Parque', aberta:true, palpite:{ mandante:2, visitante:1, aposta:0, apostaStatus:null }, chzBet:null },
+        { partidaId:2, mandante:'Bahia', visitante:'Coritiba', dataIso:at(0,17,30), estadio:'Arena Fonte Nova', aberta:true, palpite:null, chzBet:null },
+        { partidaId:3, mandante:'Fluminense', visitante:'Mirassol', dataIso:at(1,18,30), estadio:'Maracanã', aberta:true, palpite:null, chzBet:null },
+        { partidaId:4, mandante:'Internacional', visitante:'Vitória', dataIso:at(2,19,30), estadio:'Beira-Rio', aberta:true, palpite:null, chzBet:null }
+      ] };
+  }
+  function aplicarDemo(p, m, v, valor){
+    var alvo = state.data.partidas.filter(function(x){ return x.partidaId === p.partidaId; })[0];
+    if (state.mode === 'chz'){ alvo.chzBet = { valor: valor }; if (!alvo.palpite) alvo.palpite = { mandante:m, visitante:v, aposta:0 }; }
+    else if (state.mode === 'pimentinhas'){ alvo.palpite = { mandante:m, visitante:v, aposta: parseInt(valor, 10) || 0, apostaStatus:'pending' }; state.data.saldoPts = Math.max(0, state.data.saldoPts - (parseInt(valor, 10) || 0)); }
+    else { alvo.palpite = Object.assign({}, alvo.palpite || { aposta:0 }, { mandante:m, visitante:v }); }
+    render();
+  }
+
+  var ABA_KEY = 'palpito.aba';
+  function irParaAba(){
+    var aba = sstore(ABA_KEY); if (!aba) return;
+    sstore(ABA_KEY, null);
+    var alvo = document.getElementById(aba); if (alvo) alvo.scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+  /* ---------- Boot ---------- */
+  try { var abaUrl = new URLSearchParams(location.search).get('aba'); if (abaUrl === 'carteira') sstore(ABA_KEY, 'carteira'); } catch(e){}
+  var saved = store(MODE_KEY); if (saved && MODE_INFO[saved]) state.mode = saved;
+  document.querySelectorAll('.mode').forEach(function(b){
+    b.addEventListener('click', function(){ state.mode = b.dataset.mode; store(MODE_KEY, state.mode); render(); });
+  });
+  readTokenFromHash();
+  render();
+  fetch('/api/palpites/config').then(function(r){ if (!r.ok) throw new Error(); return r.json(); })
+    .then(function(c){ state.clientId = c.clientId; carregar(); })
+    .catch(function(){
+      state.demo = true; state.data = demoData();
+      state.carteiras = [{ address:'0x2c7536e3605d9c16a7a3d7b1898e529396a65c23', verifiedAt:'2026-11-24' }];
+      var b = $('banner'); b.hidden = false;
+      b.textContent = 'Prévia com dados de exemplo. No site do bot você entra com o Discord e os palpites valem de verdade.';
+      render();
+    });
+})();
+</script>

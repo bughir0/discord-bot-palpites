@@ -15,21 +15,21 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "tsc",
     "start": "node dist/index.js",
-    "dev": "tsx watch src/index.ts",
-    "register": "tsx src/register-commands.ts",
-    "migrate:legacy": "tsx scripts/migrate-legacy-data.ts",
-    "audit:migration": "tsx scripts/audit-migration.ts",
+    "dev": "node --watch dist/index.js",
+    "register": "node dist/register-commands.js",
+    "register:guild": "node dist/register-commands.js --guild",
     "expose-api": "powershell -ExecutionPolicy Bypass -File ./scripts/expose-bot-api.ps1",
-    "squarecloud:zip": "powershell -ExecutionPolicy Bypass -File ./scripts/build-squarecloud-zip.ps1"
+    "squarecloud:zip": "powershell -ExecutionPolicy Bypass -File ./scripts/build-squarecloud-zip.ps1",
+    "build:palpites": "node scripts/build-palpites.mjs"
   },
   "dependencies": {
     "@fastify/cors": "^9.0.1",
+    "@noble/curves": "^1.9.7",
+    "@noble/hashes": "^1.8.0",
     "better-sqlite3": "^12.1.0",
     "discord.js": "^14.18.0",
     "dotenv": "^16.4.7",
-    "ethers": "^6.16.0",
     "fastify": "^4.29.1",
     "googleapis": "^144.0.0",
     "node-cron": "^3.0.3"
@@ -41,5 +41,8 @@
     "pg": "^8.22.0",
     "tsx": "^4.19.3",
     "typescript": "^5.8.2"
+  },
+  "allowScripts": {
+    "better-sqlite3": true
   }
 }

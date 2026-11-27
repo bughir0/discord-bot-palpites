@@ -15,6 +15,10 @@ const optionalStub = path.join(__dirname, "lib/stubs/empty.js");
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Site de palpites: export estático em public/palpites (gerado por `npm run build:palpites` na raiz).
+  async rewrites() {
+    return [{ source: "/palpites", destination: "/palpites/index.html" }];
+  },
   async redirects() {
     return [
       {

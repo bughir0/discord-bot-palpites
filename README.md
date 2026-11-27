@@ -4,6 +4,22 @@ Bot Discord + site para palpites da Copa, quiz ao vivo, eventos, pontos, loja e 
 
 Integração com a [API Futebol](https://api-futebol.com.br/documentacao) para rodadas e resultados.
 
+## Estrutura do repositório
+
+| Pasta | O que é | Onde roda |
+|---|---|---|
+| `dist/` | O bot (JavaScript pronto, é o código que está no ar) | Square Cloud |
+| `web/` | Páginas servidas pelo próprio bot (`web/site` = cópia do site de palpites) | Square Cloud |
+| `site-palpites/` | Código do site de palpites (Next.js 15, Tailwind 4, Motion) | — |
+| `dapp/` | Site do Vercel (quiz, admin, bolão). Serve o site de palpites em `/palpites` a partir de `dapp/public/palpites` | Vercel |
+| `docs/` | Tutoriais para membros e mods | — |
+
+**Mudou o site de palpites?** Rode `npm run build:palpites` na raiz: ele compila `site-palpites/` e copia para `web/site` e `dapp/public/palpites`. Depois faça commit; o Vercel publica sozinho.
+
+**Atualizar o bot na Square Cloud:** `npm run squarecloud:zip` e envie o zip pelo **Commit** do app que já existe (app novo começa com banco vazio).
+
+O login do site usa o Discord (OAuth2, só `identify`, sem Client Secret). Cadastre em **OAuth2 → Redirects** do aplicativo: `https://palpito-discord.vercel.app/palpites`.
+
 ## Funcionalidades
 
 - 🏆 Abrir rodada com embed bonito e botões interativos
@@ -48,11 +64,10 @@ npm run register
 ## Executar
 
 ```bash
-# Desenvolvimento (hot reload)
+# Desenvolvimento (reinicia ao salvar)
 npm run dev
 
 # Produção
-npm run build
 npm start
 ```
 

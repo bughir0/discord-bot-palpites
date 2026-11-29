@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { verifySession } from "@/lib/auth/session";
 
 function botApiBase(): string {
   return (
@@ -20,10 +21,18 @@ async function proxy(
     cache: "no-store",
   };
 
+  const headers: Record<string, string> = {};
   const contentType = req.headers.get("content-type");
-  if (contentType) {
-    init.headers = { "content-type": contentType };
+  if (contentType) headers["content-type"] = contentType;
+
+  // O bot exige saber quem está logado nas rotas do quiz: repassa a sessão do painel
+  // (o cookie é verificado aqui, com AUTH_SECRET; o bot confere se a sessão ainda vale).
+  const sessao = await verifySession(req.cookies.get("co_admin_session")?.value);
+  if (sessao) {
+    headers["x-site-session-id"] = sessao.sessionId;
+    headers["x-site-user-id"] = sessao.sub;
   }
+  init.headers = headers;
 
   if (req.method !== "GET" && req.method !== "HEAD") {
     init.body = await req.text();

@@ -1693,13 +1693,10 @@
     display: none;
   }
 
+  /* No celular os nomes continuam visíveis (sem ícones), só mais compactos. */
   .dock-link {
-    font-size: 0;
-    padding: 0.45rem;
-  }
-
-  .dock-link-icon {
-    font-size: 1rem;
+    font-size: 0.8rem;
+    padding: 0.45rem 0.6rem;
   }
 
   .viewport {

@@ -56,8 +56,8 @@ export function Web3Providers({ children }: { children: ReactNode }) {
       <QueryClientProvider client={queryClient}>
         <RainbowKitProvider
           theme={darkTheme({
-            accentColor: "#DC0728",
-            accentColorForeground: "white",
+            accentColor: "#F7B731",
+            accentColorForeground: "#05110C",
             borderRadius: "medium",
           })}
         >

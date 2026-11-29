@@ -1,4 +1,3 @@
-import { Big_Shoulders_Display, Instrument_Sans } from "next/font/google";
 import { Led } from "@/components/home/Led";
 import { Contagem } from "@/components/home/Contagem";
 import { Escudo } from "@/components/home/Escudo";
@@ -6,8 +5,6 @@ import { Passos } from "@/components/home/Passos";
 import { carregarPublico, diaCurto, diaLongo, hora, type JogoPublico, type Publico } from "@/lib/publico";
 
 /* Home do Palpito: "jogo noturno", o mesmo visual do site de palpites (gramado à noite + LED de placar). */
-const titulo = Big_Shoulders_Display({ subsets: ["latin"], weight: ["700", "800", "900"], variable: "--fonte-titulo" });
-const texto = Instrument_Sans({ subsets: ["latin"], variable: "--fonte-texto" });
 
 export const revalidate = 60;
 
@@ -16,7 +13,7 @@ export default async function HomePage() {
   const proximo = dados?.partidas.find((p) => p.aberta) ?? null;
 
   return (
-    <div className={`${titulo.variable} ${texto.variable} home relative z-10 min-h-screen bg-[#05110C] font-[family-name:var(--fonte-texto)] text-[#F2EFE6]`}>
+    <div className={`home relative z-10 min-h-screen bg-[#05110C] font-[family-name:var(--fonte-texto)] text-[#F2EFE6]`}>
       <Topo />
       <main>
         <Hero dados={dados} proximo={proximo} />

@@ -73,7 +73,7 @@ export default function VincularWalletPage() {
       </p>
 
       <div className="rounded-xl border border-zinc-900 bg-zinc-950/60 p-5">
-        <p className="mb-2 text-xs uppercase tracking-wider text-zinc-500">
+        <p className="mb-2 text-xs text-zinc-500">
           Mensagem que sera assinada
         </p>
         <pre className="whitespace-pre-wrap rounded bg-black/40 p-3 text-xs text-zinc-300">
@@ -88,7 +88,7 @@ export default function VincularWalletPage() {
           <button
             onClick={handleVincular}
             disabled={assinando || enviando}
-            className="w-full rounded-lg bg-chiliz px-4 py-3 font-semibold text-white shadow shadow-chiliz/30 hover:brightness-110 disabled:opacity-50"
+            className="w-full rounded-lg bg-placar px-4 py-3 font-semibold text-campo-950 shadow-[0_0_32px_-10px_rgba(247,183,49,0.55)] hover:bg-[#ffc94d] disabled:opacity-50"
           >
             {assinando
               ? "Assine no MetaMask..."
@@ -126,7 +126,7 @@ function Frame({ children }: { children: React.ReactNode }) {
     <>
       <PageHeader />
       <SiteMain narrow className="pb-16">
-        <div className="glass-panel-strong animate-fade-up rounded-3xl p-6 sm:p-8">
+        <div className="glass-panel-strong animate-fade-up rounded-2xl p-6 sm:p-8">
           {children}
         </div>
       </SiteMain>

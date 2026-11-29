@@ -94,13 +94,13 @@ export default function ContaPage() {
     <>
       <PageHeader />
       <SiteMain narrow className="py-10 pb-20">
-        <section className="glass-panel-strong rounded-3xl p-8 sm:p-10">
+        <section className="glass-panel-strong rounded-2xl p-8 sm:p-10">
           <h1 className="text-3xl font-black">Minha conta</h1>
           <p className="mt-2 text-zinc-400">
             Usuário: <span className="text-zinc-200">{username}</span>
           </p>
 
-          <h2 className="mt-8 text-lg font-bold">Alterar senha</h2>
+          <h2 className="mt-8 text-2xl font-extrabold">Alterar senha</h2>
           <p className="mt-1 text-sm text-zinc-500">
             Após alterar a senha, você será desconectado e precisará entrar novamente.
           </p>
@@ -118,19 +118,19 @@ export default function ContaPage() {
 
           <form onSubmit={(e) => void onSubmit(e)} className="mt-6 max-w-sm space-y-4">
             <label className="block">
-              <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              <span className="mb-1.5 block text-sm font-medium text-zinc-400">
                 Senha atual
               </span>
               <input
                 type="password"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm outline-none focus:border-chiliz/50"
+                className="campo-texto px-4 py-3"
                 required
               />
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              <span className="mb-1.5 block text-sm font-medium text-zinc-400">
                 Nova senha
               </span>
               <input
@@ -138,12 +138,12 @@ export default function ContaPage() {
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 minLength={8}
-                className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm outline-none focus:border-chiliz/50"
+                className="campo-texto px-4 py-3"
                 required
               />
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              <span className="mb-1.5 block text-sm font-medium text-zinc-400">
                 Confirmar nova senha
               </span>
               <input
@@ -151,7 +151,7 @@ export default function ContaPage() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 minLength={8}
-                className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm outline-none focus:border-chiliz/50"
+                className="campo-texto px-4 py-3"
                 required
               />
             </label>

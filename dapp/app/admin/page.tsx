@@ -304,25 +304,25 @@ export default function AdminPage() {
           ) : null}
 
           <section className="glass-panel-strong mb-8 rounded-2xl p-6">
-            <h2 className="text-lg font-bold">Novo usuário</h2>
+            <h2 className="text-2xl font-extrabold">Novo usuário</h2>
             <form
               onSubmit={(e) => void onCreate(e)}
               className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
             >
               <label className="block sm:col-span-1">
-                <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                <span className="mb-1 block text-sm font-medium text-zinc-400">
                   Usuário
                 </span>
                 <input
                   type="text"
                   value={newUsername}
                   onChange={(e) => setNewUsername(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-sm outline-none focus:border-chiliz/50"
+                  className="campo-texto"
                   required
                 />
               </label>
               <label className="block sm:col-span-1">
-                <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                <span className="mb-1 block text-sm font-medium text-zinc-400">
                   Senha
                 </span>
                 <input
@@ -330,18 +330,18 @@ export default function AdminPage() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   minLength={8}
-                  className="w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-sm outline-none focus:border-chiliz/50"
+                  className="campo-texto"
                   required
                 />
               </label>
               <label className="block sm:col-span-1">
-                <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                <span className="mb-1 block text-sm font-medium text-zinc-400">
                   Cargo
                 </span>
                 <select
                   value={newRole}
                   onChange={(e) => setNewRole(e.target.value as SiteAdminRole)}
-                  className="w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-sm outline-none focus:border-chiliz/50"
+                  className="campo-texto"
                 >
                   {ROLE_OPTIONS.map((o) => (
                     <option key={o.value} value={o.value}>
@@ -360,7 +360,7 @@ export default function AdminPage() {
 
           <section className="glass-panel rounded-2xl">
             <div className="border-b border-white/5 px-6 py-4">
-              <h2 className="text-lg font-bold">Usuários cadastrados</h2>
+              <h2 className="text-2xl font-extrabold">Usuários cadastrados</h2>
               <p className="mt-1 text-xs text-zinc-500">
                 Use <strong className="text-zinc-400">Gerenciar</strong> em cada linha para mudar senha,
                 desativar ou reativar. Sua própria senha: link <strong className="text-zinc-400">Conta</strong> no topo.
@@ -375,7 +375,7 @@ export default function AdminPage() {
               <div className="overflow-x-auto pb-2">
                 <table className="w-full min-w-[960px] text-left text-sm">
                   <thead>
-                    <tr className="border-b border-white/5 text-xs uppercase tracking-wider text-zinc-500">
+                    <tr className="border-b border-white/5 text-xs text-zinc-500">
                       <th className="px-6 py-3 font-semibold">Usuário</th>
                       <th className="px-4 py-3 font-semibold">Cargo</th>
                       <th className="px-4 py-3 font-semibold">Status</th>
@@ -414,7 +414,7 @@ export default function AdminPage() {
                             {fmtIp(u.lastLoginIp)}
                           </td>
                           <td className="px-4 py-4 text-zinc-400">{u.activeSessions}</td>
-                          <td className="sticky right-0 min-w-[11rem] bg-[#0a0a0e] px-4 py-4 shadow-[-8px_0_12px_rgba(0,0,0,0.35)]">
+                          <td className="sticky right-0 min-w-[11rem] bg-campo-900 px-4 py-4 shadow-[-8px_0_12px_rgba(0,0,0,0.35)]">
                             <div className="flex justify-end">
                               <button
                                 type="button"
@@ -430,13 +430,13 @@ export default function AdminPage() {
                         {expandedId === u.id ? (
                           <tr className="border-b border-white/5 bg-black/20">
                             <td colSpan={7} className="px-6 py-4">
-                              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                              <p className="mb-2 text-sm font-medium text-zinc-400">
                                 Último navegador
                               </p>
                               <p className="mb-4 break-all font-mono text-xs text-zinc-400">
                                 {u.lastLoginUserAgent ?? "—"}
                               </p>
-                              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                              <p className="mb-2 text-sm font-medium text-zinc-400">
                                 Histórico de logins
                               </p>
                               {(logins[u.id] ?? []).length === 0 ? (
@@ -494,7 +494,7 @@ export default function AdminPage() {
                 onClick={() => setMenu(null)}
               />
               <div
-                className="fixed z-[201] w-60 rounded-xl border border-white/10 bg-[#121218] py-1 shadow-2xl"
+                className="fixed z-[201] w-60 rounded-xl border border-white/10 bg-campo-800 py-1 shadow-2xl"
                 style={{ top: menu.top, left: menu.left }}
               >
                 <p className="border-b border-white/5 px-4 py-2 text-xs font-semibold text-zinc-400">

@@ -83,15 +83,15 @@ function LoginContent() {
     <>
       <PageHeader />
       <SiteMain narrow className="flex min-h-[calc(100vh-4rem)] flex-col justify-center pb-20 pt-10">
-        <section className="glass-panel-strong animate-fade-up rounded-3xl p-8 sm:p-10">
-          <div className="badge-pill mx-auto mb-5 w-fit">
+        <section className="glass-panel-strong animate-fade-up rounded-2xl p-8 sm:p-10">
+          <div className="badge-pill mx-auto mb-5 flex w-fit">
             <span className="badge-pill-dot" />
-            Área restrita
+            Só para a equipe
           </div>
 
-          <h1 className="text-center text-3xl font-black sm:text-4xl">Painel do Quiz</h1>
+          <h1 className="text-center text-4xl font-black sm:text-5xl">Área da equipe</h1>
           <p className="mx-auto mt-4 max-w-md text-center text-zinc-400">
-            Acesso apenas para administradores. Use o usuário e senha configurados no servidor.
+            Painel do quiz ao vivo e administração. Entre com o usuário e a senha que a equipe te passou.
           </p>
 
           {error ? (
@@ -102,7 +102,7 @@ function LoginContent() {
 
           <form onSubmit={(e) => void onSubmit(e)} className="mx-auto mt-8 max-w-sm space-y-4">
             <label className="block">
-              <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              <span className="mb-1.5 block text-sm font-medium text-zinc-400">
                 Usuário
               </span>
               <input
@@ -111,12 +111,12 @@ function LoginContent() {
                 autoComplete="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white outline-none focus:border-chiliz/50"
+                className="campo-texto px-4 py-3"
                 required
               />
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              <span className="mb-1.5 block text-sm font-medium text-zinc-400">
                 Senha
               </span>
               <input
@@ -125,7 +125,7 @@ function LoginContent() {
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white outline-none focus:border-chiliz/50"
+                className="campo-texto px-4 py-3"
                 required
               />
             </label>
@@ -136,7 +136,7 @@ function LoginContent() {
 
           <div className="mt-6 text-center">
             <Link href="/" className="btn-secondary inline-flex">
-              Voltar ao hub
+              Voltar ao início
             </Link>
           </div>
         </section>

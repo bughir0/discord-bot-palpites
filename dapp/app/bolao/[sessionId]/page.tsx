@@ -112,7 +112,7 @@ export default function BolaoPage() {
     <Frame>
       <SessionInfo data={data} entrada={entrada} />
 
-      <h2 className="mt-8 mb-3 text-sm font-semibold uppercase tracking-wider text-zinc-500">
+      <h2 className="mt-8 mb-3 font-sans text-sm font-semibold text-zinc-400">
         Seus palpites
       </h2>
       <ul className="divide-y divide-zinc-900 rounded-xl border border-zinc-900 bg-zinc-950/60">
@@ -165,7 +165,7 @@ export default function BolaoPage() {
               aguardandoConfirmacao ||
               enviandoBackend
             }
-            className="w-full rounded-lg bg-chiliz px-4 py-3 font-semibold text-white shadow shadow-chiliz/30 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full rounded-lg bg-placar px-4 py-3 font-semibold text-campo-950 shadow-[0_0_32px_-10px_rgba(247,183,49,0.55)] transition hover:bg-[#ffc94d] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isEnviandoTransferencia
               ? "Confirme a transferência..."
@@ -199,7 +199,7 @@ function SessionInfo({
 }) {
   return (
     <div className="space-y-2">
-      <p className="text-xs uppercase tracking-wider text-zinc-500">
+      <p className="text-xs text-zinc-500">
         Rodada {data.numeroRodada} · {data.discordUsername}
       </p>
       <h1 className="text-3xl font-bold">
@@ -288,7 +288,7 @@ function Frame({ children }: { children: React.ReactNode }) {
     <>
       <PageHeader />
       <SiteMain narrow className="pb-16">
-        <div className="glass-panel-strong animate-fade-up rounded-3xl p-6 sm:p-8">
+        <div className="glass-panel-strong animate-fade-up rounded-2xl p-6 sm:p-8">
           {children}
         </div>
       </SiteMain>

@@ -17,7 +17,7 @@ export default function ContaDesativadaPage() {
     <>
       <PageHeader />
       <SiteMain narrow className="flex min-h-[calc(100vh-4rem)] flex-col justify-center pb-20 pt-10">
-        <section className="glass-panel-strong animate-fade-up rounded-3xl p-8 text-center sm:p-10">
+        <section className="glass-panel-strong animate-fade-up rounded-2xl p-8 text-center sm:p-10">
           <div className="mx-auto mb-5 flex size-14 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-950/30 text-2xl">
             ⚠
           </div>

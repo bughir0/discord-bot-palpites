@@ -82,18 +82,16 @@ export function PageHeader({ showWallet }: PageHeaderProps) {
       : NAV;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/5 bg-black/50">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-6">
-          <Link href="/" className="group flex items-center gap-2">
+    <header className="sticky top-0 z-50 border-b border-white/[0.06] bg-campo-950/80 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+        <div className="flex items-center gap-8">
+          <Link href="/" className="group flex items-center gap-2.5" aria-label="Palpito, início">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/palpito-icone.svg" alt="" className="size-8 rounded-full" />
-            <span className="text-base font-bold tracking-tight">
-              Palpi<span className="text-chiliz">to</span>
-            </span>
+            <span className="font-titulo text-2xl font-black leading-none tracking-tight">palpito</span>
           </Link>
 
-          <nav className="hidden items-center gap-5 sm:flex">
+          <nav className="hidden items-center gap-6 sm:flex" aria-label="Páginas">
             {navItems.map((item) => {
               const active =
                 item.href === "/"
@@ -122,20 +120,20 @@ export function PageHeader({ showWallet }: PageHeaderProps) {
         <div className="flex items-center gap-3">
           {user ? (
             <div className="hidden items-center gap-2 sm:flex">
-              <span className="text-xs text-zinc-400">{user.username}</span>
+              <span className="text-sm text-zinc-300">{user.username}</span>
               <span className="role-badge">
                 {user.roleLabel ?? ROLE_LABELS[user.role]}
               </span>
               <Link
                 href="/conta"
-                className="rounded-lg border border-white/10 px-2.5 py-1 text-xs text-zinc-300 transition hover:border-white/20 hover:text-white"
+                className="rounded-md px-3 py-1.5 text-sm text-zinc-300 ring-1 ring-white/10 transition hover:text-white hover:ring-white/25"
               >
                 Conta
               </Link>
               <button
                 type="button"
                 onClick={() => void logout()}
-                className="rounded-lg border border-white/10 px-2.5 py-1 text-xs text-zinc-300 transition hover:border-white/20 hover:text-white"
+                className="rounded-md px-3 py-1.5 text-sm text-zinc-300 ring-1 ring-white/10 transition hover:text-white hover:ring-white/25"
               >
                 Sair
               </button>
@@ -145,7 +143,7 @@ export function PageHeader({ showWallet }: PageHeaderProps) {
             pathname.startsWith("/conta") ? (
             <Link
               href="/login"
-              className="hidden rounded-lg border border-white/10 px-2.5 py-1 text-xs text-zinc-300 sm:inline-block hover:border-white/20 hover:text-white"
+              className="hidden rounded-md bg-placar px-4 py-2 text-sm font-semibold text-campo-950 transition hover:bg-[#ffc94d] sm:inline-block"
             >
               Entrar
             </Link>

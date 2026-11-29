@@ -86,9 +86,8 @@ export function PageHeader({ showWallet }: PageHeaderProps) {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex items-center gap-6">
           <Link href="/" className="group flex items-center gap-2">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-chiliz to-chiliz-gold text-sm font-black text-white shadow-lg shadow-chiliz/30">
-              P
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/palpito-icone.svg" alt="" className="size-8 rounded-full" />
             <span className="text-base font-bold tracking-tight">
               Palpi<span className="text-chiliz">to</span>
             </span>

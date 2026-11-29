@@ -1,120 +1,367 @@
-import Link from "next/link";
-import { PageHeader } from "@/components/PageHeader";
-import { SiteMain } from "@/components/SiteMain";
+import { Big_Shoulders_Display, Instrument_Sans } from "next/font/google";
+import { Led } from "@/components/home/Led";
+import { Contagem } from "@/components/home/Contagem";
+import { Escudo } from "@/components/home/Escudo";
+import { Passos } from "@/components/home/Passos";
+import { carregarPublico, diaCurto, diaLongo, hora, type JogoPublico, type Publico } from "@/lib/publico";
 
-const PORTALS = [
-  {
-    id: "palpites",
-    href: "/palpites",
-    estatico: true,
-    emoji: "⚽",
-    tag: "Aberto",
-    title: "Palpites",
-    subtitle: "Brasileirão: Grátis, Pimentinhas e CHZ",
-    desc: "Crave o placar dos jogos da rodada com a sua conta do Discord. Vale aqui e no bot.",
-    cta: "Palpitar agora",
-    accent: "from-amber-500/20 via-emerald-900/10 to-transparent",
-    border: "border-amber-400/30 hover:border-amber-300/50",
-    glow: "shadow-amber-500/15",
-    delay: 1,
-  },
-  {
-    id: "quiz",
-    href: "/quiz",
-    emoji: "🧠",
-    tag: "Admin",
-    title: "Quiz",
-    subtitle: "Painel de perguntas ao vivo",
-    desc: "Área restrita a administradores. Entre com usuário e senha para gerenciar quizzes.",
-    cta: "Entrar no quiz",
-    accent: "from-purple-600/25 via-violet-900/10 to-transparent",
-    border: "border-purple-500/30 hover:border-purple-400/50",
-    glow: "shadow-purple-500/15",
-    delay: 2,
-  },
-] as const;
+/* Home do Palpito: "jogo noturno", o mesmo visual do site de palpites (gramado à noite + LED de placar). */
+const titulo = Big_Shoulders_Display({ subsets: ["latin"], weight: ["700", "800", "900"], variable: "--fonte-titulo" });
+const texto = Instrument_Sans({ subsets: ["latin"], variable: "--fonte-texto" });
 
-export default function HomePage() {
+export const revalidate = 60;
+
+export default async function HomePage() {
+  const dados = await carregarPublico();
+  const proximo = dados?.partidas.find((p) => p.aberta) ?? null;
+
   return (
-    <>
-      <PageHeader />
-      <SiteMain className="flex min-h-[calc(100vh-4rem)] flex-col justify-center pb-20 pt-10 sm:pt-14">
-        <section className="animate-fade-up mb-12 text-center">
-          <div className="badge-pill mx-auto mb-5">
-            <span className="badge-pill-dot" />
-            Palpito · Discord + Web
+    <div className={`${titulo.variable} ${texto.variable} home relative z-10 min-h-screen bg-[#05110C] font-[family-name:var(--fonte-texto)] text-[#F2EFE6]`}>
+      <Topo />
+      <main>
+        <Hero dados={dados} proximo={proximo} />
+        {dados && dados.partidas.length > 0 && <Faixa jogos={dados.partidas} />}
+        <Modos dados={dados} />
+        <section id="como-funciona" className="border-t border-white/[0.08] py-24">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+            <Titulo sub="Do login ao prêmio em três passos.">Como funciona</Titulo>
+            <div className="mt-14">
+              <Passos />
+            </div>
           </div>
-
-          <h1 className="mx-auto flex max-w-3xl flex-col items-center gap-1 overflow-visible text-center text-4xl font-black leading-[1.15] tracking-tight sm:text-5xl lg:text-6xl">
-            <span>Escolha onde você quer</span>
-            <span className="glow-text-animated">jogar hoje</span>
-          </h1>
-
-          <p className="mx-auto mt-5 max-w-xl text-base text-zinc-400 sm:text-lg">
-            Palpite nos jogos do Brasileirão ou entre no painel do quiz.
-          </p>
         </section>
-
-        <section className="mx-auto grid w-full max-w-4xl gap-5 sm:gap-6 md:grid-cols-2">
-          {PORTALS.map((portal) => (
-            <PortalCard key={portal.id} {...portal} />
-          ))}
-        </section>
-
-        <p className="animate-fade-up animate-fade-up-delay-3 mx-auto mt-10 max-w-lg text-center text-sm text-zinc-500">
-          O quiz roda no bot do Discord. Abra o painel pelo site ou use o comando{" "}
-          <span className="text-zinc-400">/quiz</span> no servidor.
-        </p>
-      </SiteMain>
-    </>
+        {dados && dados.partidas.length > 0 && <Rodada dados={dados} />}
+        <Discord />
+        <Equipe />
+      </main>
+      <Rodape />
+    </div>
   );
 }
 
-function PortalCard(props: (typeof PORTALS)[number]) {
-  const classe = `portal-card glass-panel-strong card-hover animate-fade-up animate-fade-up-delay-${props.delay} group flex flex-col rounded-3xl border bg-gradient-to-br ${props.accent} ${props.border} p-6 shadow-lg ${props.glow} transition sm:p-8`;
-  // Palpites é um export estático (public/palpites): link comum, sem o roteador do Next.
-  if ("estatico" in props) {
-    return (
-      <a href={props.href} className={classe}>
-        <PortalConteudo {...props} />
-      </a>
-    );
-  }
+/* ------------------------------------------------------------------ topo */
+function Topo() {
   return (
-    <Link href={props.href} className={classe}>
-      <PortalConteudo {...props} />
-    </Link>
-  );
-}
-
-function PortalConteudo({
-  emoji,
-  tag,
-  title,
-  subtitle,
-  desc,
-  cta,
-  accent,
-  border,
-  glow,
-  delay,
-}: (typeof PORTALS)[number]) {
-  return (
-    <>
-      <div className="flex items-start justify-between gap-3">
-        <span className="text-4xl transition group-hover:scale-110">{emoji}</span>
-        <span className="rounded-full border border-white/10 bg-black/40 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-zinc-400">
-          {tag}
-        </span>
+    <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#05110C]/80 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-5 sm:px-8">
+        <a href="/" className="flex items-center gap-2.5" aria-label="Palpito, início">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/palpito-icone.svg" alt="" className="h-8 w-8 rounded-full" />
+          <span className="font-[family-name:var(--fonte-titulo)] text-2xl font-black tracking-tight">palpito</span>
+        </a>
+        <nav className="hidden flex-1 items-center gap-7 text-sm text-[#C0CAC3] md:flex" aria-label="Seções">
+          <a href="#modos" className="transition-colors hover:text-[#F2EFE6]">Modos</a>
+          <a href="#como-funciona" className="transition-colors hover:text-[#F2EFE6]">Como funciona</a>
+          <a href="#rodada" className="transition-colors hover:text-[#F2EFE6]">Rodada</a>
+          <a href="#discord" className="transition-colors hover:text-[#F2EFE6]">No Discord</a>
+        </nav>
+        <div className="ml-auto flex items-center gap-3">
+          <a href="/quiz" className="hidden text-sm text-[#8A9A90] transition-colors hover:text-[#F2EFE6] sm:block">
+            Área da equipe
+          </a>
+          <a href="/palpites" className="rounded-md bg-[#F7B731] px-4 py-2 text-sm font-semibold text-[#05110C] transition hover:bg-[#ffc94d]">
+            Palpitar
+          </a>
+        </div>
       </div>
+    </header>
+  );
+}
 
-      <h2 className="mt-5 text-2xl font-black sm:text-3xl">{title}</h2>
-      <p className="mt-1 text-sm font-medium text-chiliz-gold">{subtitle}</p>
-      <p className="mt-4 flex-1 text-sm leading-relaxed text-zinc-400">{desc}</p>
+/* ------------------------------------------------------------------ hero */
+function Hero({ dados, proximo }: { dados: Publico | null; proximo: JogoPublico | null }) {
+  return (
+    <section className="home-gramado relative overflow-hidden">
+      <div aria-hidden="true" className="home-refletor pointer-events-none absolute inset-0" />
+      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[-30%] h-[130%] w-px bg-white/[0.05]" />
+      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.05]" />
 
-      <span className="btn-primary mt-6 inline-flex w-full justify-center sm:w-auto">
-        {cta} →
-      </span>
-    </>
+      <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 pb-20 pt-16 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:pb-28 lg:pt-24">
+        <div>
+          <Led texto="PALPITO" acender className="w-full max-w-[34rem]" rotulo="Palpito" />
+          <h1 className="mt-10 max-w-[16ch] font-[family-name:var(--fonte-titulo)] text-[clamp(2.4rem,5.6vw,4rem)] font-black leading-[0.95]">
+            O bolão do Brasileirão da comunidade
+          </h1>
+          <p className="mt-5 max-w-[46ch] text-lg text-[#C0CAC3]">
+            Crava o placar de cada jogo da rodada, de graça ou valendo pimentinhas e CHZ. Vale no site e no Discord, com a mesma conta.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a href="/palpites" className="rounded-md bg-[#F7B731] px-6 py-3 font-semibold text-[#05110C] shadow-[0_0_40px_-8px_rgba(247,183,49,0.6)] transition hover:bg-[#ffc94d]">
+              Palpitar agora
+            </a>
+            <a href="#como-funciona" className="rounded-md px-6 py-3 font-semibold text-[#F2EFE6] ring-1 ring-white/15 transition hover:ring-white/35">
+              Como funciona
+            </a>
+          </div>
+          {dados?.rodada && (
+            <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-5 sm:flex sm:flex-wrap sm:gap-x-10">
+              <Numero valor={`${dados.rodada.numero}ª`} rotulo="rodada" />
+              <Numero valor={String(dados.partidas.length)} rotulo="jogos" />
+              <Numero valor={String(dados.palpites)} rotulo="palpites cravados" />
+              <Numero valor={String(dados.palpiteiros)} rotulo="torcedores" />
+            </dl>
+          )}
+        </div>
+
+        <PlacarProximo proximo={proximo} dados={dados} />
+      </div>
+    </section>
+  );
+}
+
+function Numero({ valor, rotulo }: { valor: string; rotulo: string }) {
+  return (
+    <div className="flex flex-col-reverse">
+      <dt className="text-sm text-[#8A9A90]">{rotulo}</dt>
+      <dd className="font-[family-name:var(--fonte-titulo)] text-4xl font-black leading-none tabular-nums">{valor}</dd>
+    </div>
+  );
+}
+
+function PlacarProximo({ proximo, dados }: { proximo: JogoPublico | null; dados: Publico | null }) {
+  return (
+    <div className="relative">
+      <div aria-hidden="true" className="absolute -inset-6 rounded-[2rem] bg-[radial-gradient(closest-side,rgba(247,183,49,0.14),transparent)]" />
+      <div className="home-pontos relative overflow-hidden rounded-2xl bg-black/60 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)] ring-1 ring-white/10 backdrop-blur">
+        {proximo ? (
+          <>
+            <div className="flex items-center justify-between gap-4 border-b border-white/[0.08] px-5 py-3.5">
+              <div>
+                <p className="text-sm text-[#F2EFE6]">Próximo jogo</p>
+                <p className="text-xs text-[#8A9A90]">
+                  {diaLongo(proximo.dataIso)}, {hora(proximo.dataIso)}
+                </p>
+              </div>
+              {proximo.dataIso && (
+                <div className="text-right">
+                  <Contagem iso={proximo.dataIso} className="h-5 w-auto" />
+                  <p className="mt-1 text-[0.7rem] text-[#8A9A90]">para o apito</p>
+                </div>
+              )}
+            </div>
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 py-8 sm:gap-3 sm:px-5 sm:py-9">
+              <TimeGrande nome={proximo.mandante} url={proximo.escudoMandante} />
+              <Led texto="0X0" className="h-8 w-auto sm:h-14" rotulo="Placar a cravar" />
+              <TimeGrande nome={proximo.visitante} url={proximo.escudoVisitante} />
+            </div>
+            <a href="/palpites" className="flex items-center justify-between border-t border-white/[0.08] px-5 py-4 text-sm font-semibold text-[#F7B731] transition hover:bg-white/[0.03]">
+              Cravar esse jogo
+              <span aria-hidden="true">→</span>
+            </a>
+          </>
+        ) : (
+          <div className="px-6 py-14 text-center">
+            <Led texto="0X0" className="mx-auto h-14 w-auto" rotulo="Placar" />
+            <p className="mx-auto mt-6 max-w-[34ch] text-[#C0CAC3]">
+              {dados ? "Nenhum jogo aberto agora. A próxima rodada abre no Discord e aparece aqui." : "Entra no site de palpites pra ver os jogos da rodada."}
+            </p>
+            <a href="/palpites" className="mt-6 inline-block text-sm font-semibold text-[#F7B731]">
+              Ir para os palpites →
+            </a>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function TimeGrande({ nome, url }: { nome: string; url: string | null }) {
+  return (
+    <div className="flex min-w-0 flex-col items-center gap-3 text-center">
+      <Escudo nome={nome} url={url} className="h-14 w-14 sm:h-20 sm:w-20" />
+      <span className="w-full font-[family-name:var(--fonte-titulo)] text-[0.95rem] font-extrabold uppercase leading-none [overflow-wrap:anywhere] sm:text-xl">{nome}</span>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ faixa de jogos (letreiro) */
+function Faixa({ jogos }: { jogos: JogoPublico[] }) {
+  const itens = [...jogos, ...jogos];
+  return (
+    <div className="relative overflow-hidden border-y border-white/[0.08] bg-[#0A1C15] py-4" aria-label="Jogos da rodada">
+      <div className="home-faixa flex w-max gap-10">
+        {itens.map((j, i) => (
+          <div key={i} className="flex items-center gap-3 text-sm" aria-hidden={i >= jogos.length}>
+            <Escudo nome={j.mandante} url={j.escudoMandante} className="h-6 w-6" />
+            <span className="font-semibold">{j.mandante}</span>
+            <span className="tabular-nums text-[#F7B731]">{j.placar ? `${j.placar.mandante} x ${j.placar.visitante}` : "x"}</span>
+            <span className="font-semibold">{j.visitante}</span>
+            <Escudo nome={j.visitante} url={j.escudoVisitante} className="h-6 w-6" />
+            <span className="text-[#8A9A90]">{j.placar ? "encerrado" : `${diaCurto(j.dataIso)}, ${hora(j.dataIso)}`}</span>
+          </div>
+        ))}
+      </div>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[#0A1C15] to-transparent" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#0A1C15] to-transparent" />
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ modos */
+function Titulo({ children, sub }: { children: React.ReactNode; sub?: string }) {
+  return (
+    <div className="max-w-[60ch]">
+      <h2 className="font-[family-name:var(--fonte-titulo)] text-[clamp(2.2rem,4.5vw,3.25rem)] font-black leading-none">{children}</h2>
+      {sub && <p className="mt-3 text-lg text-[#C0CAC3]">{sub}</p>}
+    </div>
+  );
+}
+
+function Modos({ dados }: { dados: Publico | null }) {
+  const r = dados?.regras;
+  const c = dados?.chz;
+  const modos = [
+    {
+      nome: "Palpito Grátis",
+      cor: "#F2EFE6",
+      exato: `${r?.pontosExato ?? 3}`,
+      unidade: "pts no placar exato",
+      vencedor: `${r?.pontosVencedor ?? 1} pt só no vencedor`,
+      texto: "Não custa nada. Os pontos contam no ranking da rodada e da temporada.",
+    },
+    {
+      nome: "Palpito Pimentinhas",
+      cor: "#FF7A2F",
+      exato: `${r?.multExato ?? 3}×`,
+      unidade: "no placar exato",
+      vencedor: `${r?.multVencedor ?? 2}× só no vencedor`,
+      texto: "Você coloca pimentinhas (os pontos da comunidade) no palpite. Errou, elas ficam pelo caminho.",
+    },
+    {
+      nome: "Palpito CHZ/Fan Token",
+      cor: "#E8384A",
+      exato: c ? `${c.multExato}×` : "–",
+      unidade: "no placar exato",
+      vencedor: c ? `${c.multVencedor}× só no vencedor` : "multiplicador no painel",
+      texto: `Aposta CHZ da sua carteira verificada${c ? `, na ${c.rede}` : ""}. O prêmio cai no saldo e sai pra sua carteira.`,
+    },
+  ];
+  return (
+    <section id="modos" className="py-24">
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <Titulo sub="O placar é um só e vale pros três modos. Muda o que você coloca em jogo.">Três jeitos de palpitar</Titulo>
+        <div className="mt-14 grid gap-px overflow-hidden rounded-2xl bg-white/[0.08] ring-1 ring-white/[0.08] md:grid-cols-3">
+          {modos.map((m) => (
+            <article key={m.nome} className="group relative bg-[#05110C] p-7 transition-colors hover:bg-[#0A1C15] sm:p-8">
+              <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] origin-left scale-x-50 transition-transform duration-500 group-hover:scale-x-100" style={{ background: m.cor }} />
+              <h3 className="font-semibold" style={{ color: m.cor }}>{m.nome}</h3>
+              <p className="mt-6 flex items-baseline gap-2">
+                <span className="font-[family-name:var(--fonte-titulo)] text-6xl font-black leading-none text-[#F7B731] [text-shadow:0_0_24px_rgba(247,183,49,0.35)]">{m.exato}</span>
+                <span className="text-sm text-[#8A9A90]">{m.unidade}</span>
+              </p>
+              <p className="mt-2 text-sm text-[#C0CAC3]">{m.vencedor}</p>
+              <p className="mt-6 text-[#C0CAC3]">{m.texto}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ rodada */
+function Rodada({ dados }: { dados: Publico }) {
+  return (
+    <section id="rodada" className="border-t border-white/[0.08] bg-[#0A1C15]/60 py-24">
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <Titulo sub={dados.rodada?.aberta ? "Os jogos abertos aceitam palpite até o apito." : "Rodada encerrada. A próxima abre no Discord."}>
+            {dados.rodada ? `${dados.rodada.numero}ª rodada` : "Rodada"}
+          </Titulo>
+          <a href="/palpites" className="shrink-0 text-sm font-semibold text-[#F7B731] hover:underline">
+            Abrir no site de palpites →
+          </a>
+        </div>
+        <ul className="mt-12 grid gap-px overflow-hidden rounded-2xl bg-white/[0.08] ring-1 ring-white/[0.08] sm:grid-cols-2">
+          {dados.partidas.map((j, i) => (
+            <li key={i} className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 bg-[#05110C] px-3 py-4 transition-colors hover:bg-[#0E241B] sm:gap-3 sm:px-5">
+              <div className="flex min-w-0 items-center justify-end gap-2.5 text-right">
+                <span className="min-w-0 text-sm font-semibold leading-tight sm:truncate sm:text-base">{j.mandante}</span>
+                <Escudo nome={j.mandante} url={j.escudoMandante} className="h-6 w-6 sm:h-7 sm:w-7" />
+              </div>
+              <div className="min-w-[4.25rem] text-center sm:min-w-[5.5rem]">
+                {j.placar ? (
+                  <span className="font-[family-name:var(--fonte-titulo)] text-2xl font-black tabular-nums text-[#F7B731]">
+                    {j.placar.mandante} x {j.placar.visitante}
+                  </span>
+                ) : (
+                  <span className="block text-sm leading-tight">
+                    <span className="block font-semibold tabular-nums">{hora(j.dataIso)}</span>
+                    <span className="text-xs text-[#8A9A90]">{diaCurto(j.dataIso)}</span>
+                  </span>
+                )}
+              </div>
+              <div className="flex min-w-0 items-center gap-2.5">
+                <Escudo nome={j.visitante} url={j.escudoVisitante} className="h-6 w-6 sm:h-7 sm:w-7" />
+                <span className="min-w-0 text-sm font-semibold leading-tight sm:truncate sm:text-base">{j.visitante}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ discord */
+const RECURSOS = [
+  { nome: "Palpites da rodada", cmd: "/palpite", texto: "Os botões dos três modos na mensagem da rodada, com o escudo de cada time." },
+  { nome: "Quiz ao vivo", cmd: "no chat", texto: "Perguntas no chat valendo pimentinhas para quem acerta." },
+  { nome: "Pontos e loja", cmd: "/loja", texto: "As pimentinhas que você ganha viram prêmios na loja da comunidade." },
+  { nome: "Eventos e bingo", cmd: "no chat", texto: "Participar dos eventos da comunidade rende pimentinhas, e o bingo roda com cartelas no chat." },
+  { nome: "Ranking", cmd: "/ranking", texto: "Classificação da rodada e geral, também no site de palpites." },
+  { nome: "Ajuda e atendimento", cmd: "/ajuda", texto: "Tutorial de tudo dentro do Discord e ticket para falar com a equipe." },
+];
+
+function Discord() {
+  return (
+    <section id="discord" className="border-t border-white/[0.08] py-24">
+      <div className="mx-auto grid max-w-6xl gap-14 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr]">
+        <div>
+          <Titulo sub="O Palpito é um bot do servidor da comunidade. O site é a vitrine; o jogo acontece lá.">No Discord tem mais</Titulo>
+        </div>
+        <dl className="grid gap-x-10 gap-y-9 sm:grid-cols-2">
+          {RECURSOS.map((r) => (
+            <div key={r.nome} className="border-t border-white/[0.1] pt-5">
+              <dt className="flex items-center justify-between gap-3">
+                <span className="font-[family-name:var(--fonte-titulo)] text-xl font-extrabold">{r.nome}</span>
+                <code className="rounded bg-white/[0.06] px-2 py-0.5 text-xs text-[#F7B731]">{r.cmd}</code>
+              </dt>
+              <dd className="mt-2 text-[#C0CAC3]">{r.texto}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ equipe + rodapé */
+function Equipe() {
+  return (
+    <section className="pb-24">
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <a href="/quiz" className="group flex flex-col gap-4 rounded-2xl bg-[#0A1C15] p-7 ring-1 ring-white/[0.08] transition hover:ring-white/20 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <div>
+            <h2 className="font-[family-name:var(--fonte-titulo)] text-2xl font-black">Área da equipe</h2>
+            <p className="mt-1 text-[#C0CAC3]">Painel do quiz ao vivo e administração. Entra com usuário e senha da equipe.</p>
+          </div>
+          <span className="shrink-0 rounded-md px-5 py-2.5 text-sm font-semibold ring-1 ring-white/15 transition group-hover:ring-white/35">Entrar no painel →</span>
+        </a>
+      </div>
+    </section>
+  );
+}
+
+function Rodape() {
+  return (
+    <footer className="border-t border-white/[0.08]">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-[#8A9A90] sm:px-8">
+        <span>Palpito, o bolão do Brasileirão da comunidade no Discord.</span>
+        <a href="https://www.sapiensinteticos.com/" target="_blank" rel="noopener noreferrer" className="hover:text-[#F2EFE6]">
+          sapiensinteticos.com
+        </a>
+      </div>
+    </footer>
   );
 }

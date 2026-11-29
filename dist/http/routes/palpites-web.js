@@ -244,6 +244,63 @@ function montarRanking(user, tipo) {
     const todos = entries.map(linha);
     return { ok: true, tipo, rodada, total: todos.length, top: todos.slice(0, 20), voce: todos.find((x) => x.voce) ?? null };
 }
+/** Dados públicos da rodada para a home do site (sem nada de usuário). Cache curto. */
+let publicoCache = null;
+function montarPublico() {
+    if (publicoCache && publicoCache.exp > Date.now())
+        return publicoCache.dados;
+    const guildId = config_1.env.discordGuildId;
+    const config = configService_1.configService.getOrCreate(guildId);
+    const mult = configService_1.configService.getApostaMultipliers(config);
+    const chzConfig = chz_store_1.getConfig();
+    const r = rodadaService_1.rodadaService.getRodadaAberta(guildId)
+        ?? (0, database_1.getDb)().prepare(`SELECT * FROM rodadas WHERE guild_id = ? ORDER BY id DESC LIMIT 1`).get(guildId)
+        ?? null;
+    let partidas = [];
+    let palpites = 0;
+    let palpiteiros = 0;
+    if (r) {
+        partidas = [...rodadaService_1.rodadaService.getPartidasRodada(r.id)]
+            .sort((a, b) => (a.data_realizacao_iso ?? '').localeCompare(b.data_realizacao_iso ?? ''))
+            .map((p) => ({
+            mandante: p.time_mandante,
+            visitante: p.time_visitante,
+            escudoMandante: p.escudo_mandante ?? null,
+            escudoVisitante: p.escudo_visitante ?? null,
+            dataIso: p.data_realizacao_iso ?? null,
+            estadio: p.estadio ?? null,
+            aberta: (0, pontuacao_1.partidaAbertaParaPalpite)(p.status, p.data_realizacao_iso, p.processada),
+            placar: p.processada && p.placar_mandante != null && p.placar_visitante != null
+                ? { mandante: Number(p.placar_mandante), visitante: Number(p.placar_visitante) }
+                : null,
+        }));
+        const c = (0, database_1.getDb)().prepare(`SELECT COUNT(*) AS n, COUNT(DISTINCT discord_user_id) AS u FROM palpites WHERE rodada_id = ?`).get(r.id);
+        palpites = Number(c?.n ?? 0);
+        palpiteiros = Number(c?.u ?? 0);
+    }
+    const dados = {
+        ok: true,
+        rodada: r ? { numero: r.numero_rodada, aberta: r.status === 'aberta' } : null,
+        palpites,
+        palpiteiros,
+        regras: {
+            pontosExato: config.pontos_exato,
+            pontosVencedor: config.pontos_vencedor,
+            multExato: mult.exato,
+            multVencedor: mult.vencedor,
+        },
+        chz: {
+            enabled: Boolean(chzConfig.enabled),
+            multExato: chzConfig.mult_exato,
+            multVencedor: chzConfig.mult_vencedor,
+            min: (0, chz_amount_1.formatChz)(chzConfig.bet_min_wei),
+            rede: config_1.env.chzNetworkName,
+        },
+        partidas,
+    };
+    publicoCache = { dados, exp: Date.now() + 60 * 1000 };
+    return dados;
+}
 function placarValido(n) {
     return Number.isInteger(n) && n >= 0 && n <= 20;
 }
@@ -397,6 +454,16 @@ function registerPalpitesWebRoutes(fastify) {
             registrarPalpite(user, request.body ?? {});
             logger_1.log.info(`[site] palpite ${request.body?.modo} · ${user.id} · rodada ${request.body?.rodadaId} partida ${request.body?.partidaId}`);
             return montarEstado(user);
+        }
+        catch (error) {
+            return responderErro(reply, error);
+        }
+    });
+    fastify.get('/api/palpites/publico', async (request, reply) => {
+        try {
+            limitar(`ip:${request.ip}:pub`, 60);
+            reply.header('Cache-Control', 'public, max-age=60');
+            return montarPublico();
         }
         catch (error) {
             return responderErro(reply, error);

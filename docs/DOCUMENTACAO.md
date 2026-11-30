@@ -27,6 +27,8 @@ criadas e migradas sozinhas ao iniciar (`dist/db/*` e, para os recursos novos, d
 - Site: qualquer conta do Discord com 7+ dias palpita (Grátis e Pimentinhas); CHZ e carteira exigem ser membro do oficial. `GET /api/convite` devolve o link para adicionar o bot (permissões 268823632).
 - Intents privilegiadas (Server Members e Message Content): com mais de 100 servidores, o Discord exige verificar o bot e justificar essas intents.
 
+**Montar o servidor oficial:** `npm run montar-servidor` abre uma página local que cria cargos, categorias, canais, permissões e mensagens de boas-vindas pelo token do bot (veja `ferramentas/montar-servidor/LEIAME.md`; o molde fica em `estrutura.js`).
+
 ## Estrutura do bot (`dist/`)
 
 - `index.js` liga tudo: banco, cliente do Discord, eventos, rotinas e servidor HTTP.

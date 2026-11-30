@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montador do servidor · Palpito</title>
+<link rel="icon" href="/icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --fundo: #05110c; --painel: #0a1c15; --painel2: #122c21; --giz: #f2efe6; --giz2: #c0cac3; --giz3: #8a9a90;
+    --ambar: #f7b731; --verde: #2ecc71; --vermelho: #e8735f; --discord: #5865f2; --linha: rgba(255,255,255,.08);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fundo); color: var(--giz); font: 15px/1.55 "Instrument Sans", system-ui, sans-serif;
+    background-image: radial-gradient(60% 40% at 80% -10%, rgba(255,243,207,.10), transparent 70%), repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 120px, transparent 120px 240px); min-height: 100vh; }
+  main { max-width: 880px; margin: 0 auto; padding: 48px 20px 96px; }
+  h1, h2 { font-family: "Big Shoulders Display", sans-serif; font-weight: 900; line-height: .95; margin: 0; }
+  h1 { font-size: clamp(2.6rem, 7vw, 4.2rem); }
+  h2 { font-size: 1.9rem; }
+  .sub { color: var(--giz2); max-width: 58ch; margin: 14px 0 0; }
+  .marca { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; color: var(--giz3); font-weight: 600; }
+  .marca img { width: 36px; height: 36px; border-radius: 50%; }
+  section.passo { margin-top: 28px; background: var(--painel); border: 1px solid var(--linha); border-radius: 18px; padding: 24px; }
+  section.passo.inativo { opacity: .45; pointer-events: none; }
+  .cab { display: flex; align-items: baseline; gap: 14px; margin-bottom: 16px; }
+  .num { font-family: "Big Shoulders Display", sans-serif; font-weight: 900; font-size: 1.6rem; color: var(--ambar); }
+  label { display: block; font-size: .85rem; color: var(--giz2); margin: 12px 0 6px; }
+  input[type=text], input[type=password] { width: 100%; background: rgba(0,0,0,.45); color: var(--giz); border: 1px solid rgba(255,255,255,.15); border-radius: 8px; padding: 11px 12px; font: inherit; }
+  input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--ambar); outline-offset: 2px; }
+  .linha { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+  button, .botao { appearance: none; border: 0; cursor: pointer; border-radius: 8px; padding: 11px 18px; font: 600 .95rem "Instrument Sans", sans-serif; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+  .primario { background: var(--ambar); color: #05110c; }
+  .primario:hover { background: #ffc94d; }
+  .discord { background: var(--discord); color: #fff; }
+  .discord:hover { background: #4752c4; }
+  .fantasma { background: transparent; color: var(--giz2); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+  .fantasma:hover { color: var(--giz); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
+  button:disabled { opacity: .5; cursor: default; }
+  .dica { font-size: .85rem; color: var(--giz3); margin-top: 10px; }
+  .erro { color: var(--vermelho); font-weight: 600; margin-top: 12px; }
+  .bot { display: flex; align-items: center; gap: 12px; }
+  .bot img, .serv img, .serv .ini { width: 44px; height: 44px; border-radius: 50%; background: var(--painel2); }
+  .serv .ini { display: grid; place-items: center; font-weight: 700; color: var(--giz2); }
+  .servidores { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); margin-top: 14px; }
+  .serv { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.3); border: 1px solid var(--linha); color: var(--giz); text-align: left; font-weight: 600; }
+  .serv[aria-pressed=true] { border-color: var(--ambar); box-shadow: 0 0 0 1px var(--ambar); }
+  .plano { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-top: 16px; }
+  .bloco { background: rgba(0,0,0,.28); border: 1px solid var(--linha); border-radius: 12px; padding: 14px; }
+  .bloco h3 { margin: 0 0 8px; font-size: .95rem; }
+  .bloco ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: .9rem; }
+  .bloco li { display: flex; justify-content: space-between; gap: 8px; color: var(--giz2); }
+  .tag { font-size: .72rem; padding: 1px 7px; border-radius: 99px; white-space: nowrap; align-self: center; }
+  .tag.novo { background: rgba(247,183,49,.15); color: var(--ambar); }
+  .tag.tem { background: rgba(255,255,255,.06); color: var(--giz3); }
+  .cor { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+  .opcoes { display: grid; gap: 8px; margin-top: 16px; }
+  .opcoes label { display: flex; gap: 10px; align-items: flex-start; margin: 0; color: var(--giz); font-size: .92rem; }
+  .opcoes input { margin-top: 4px; accent-color: var(--ambar); }
+  .log { margin-top: 16px; background: #020805; border: 1px solid var(--linha); border-radius: 12px; padding: 14px; max-height: 420px; overflow: auto; font-size: .88rem; }
+  .log div { padding: 2px 0; }
+  .log .etapa { color: var(--ambar); font-weight: 700; margin-top: 8px; }
+  .log .ok::before { content: "✓ "; color: var(--verde); }
+  .log .pulou { color: var(--giz3); }
+  .log .pulou::before { content: "· "; }
+  .log .aviso { color: var(--ambar); }
+  .log .aviso::before, .log .erro::before { content: "! "; }
+  .proximos { margin-top: 16px; }
+  .proximos ol { padding-left: 20px; display: grid; gap: 6px; }
+  code { background: rgba(255,255,255,.07); padding: 1px 6px; border-radius: 5px; font-size: .88em; }
+  @media (prefers-reduced-motion: no-preference) { section.passo { transition: opacity .3s ease; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="marca"><img src="/icone.png" alt=""> Montador local · só no seu computador</div>
+  <h1>Monte o servidor do Palpito</h1>
+  <p class="sub">O bot cria os cargos, as categorias, os canais com as permissões certas e as mensagens de boas-vindas. Pode rodar de novo quando quiser: o que já existe fica como está.</p>
+
+  <section class="passo" id="p1" aria-labelledby="t1">
+    <div class="cab"><span class="num">1</span><h2 id="t1">Conectar o bot</h2></div>
+    <div id="conectado" hidden>
+      <div class="bot"><img id="botAvatar" alt=""><div><strong id="botNome"></strong><div class="dica" style="margin:0">Conectado</div></div></div>
+      <div class="linha">
+        <a class="botao discord" id="conviteMontagem" target="_blank" rel="noopener">Adicionar o bot ao servidor</a>
+        <button class="fantasma" id="sair">Trocar de bot</button>
+      </div>
+      <p class="dica">O link de montagem pede <strong>Administrador</strong>, porque o bot precisa criar o cargo da equipe com essa permissão. Depois de montar, pode tirar o Administrador do cargo do bot.</p>
+    </div>
+    <form id="formToken">
+      <label for="token">Token do bot</label>
+      <input type="password" id="token" autocomplete="off" spellcheck="false" placeholder="Discord Developer Portal → seu app → Bot → Reset Token">
+      <div class="linha">
+        <button class="primario" type="submit">Conectar</button>
+        <button class="fantasma" type="button" id="usarEnv">Usar o .env do bot</button>
+      </div>
+      <p class="dica">O token fica só na memória deste programa: não é salvo nem enviado para outro lugar além do Discord.</p>
+      <div class="erro" id="erro1" role="alert"></div>
+    </form>
+  </section>
+
+  <section class="passo inativo" id="p2" aria-labelledby="t2">
+    <div class="cab"><span class="num">2</span><h2 id="t2">Escolher o servidor</h2></div>
+    <p class="dica" style="margin-top:0">Crie um servidor vazio no Discord (botão <strong>+</strong> → Criar o meu), adicione o bot pelo link acima e toque em Atualizar.</p>
+    <div class="linha"><button class="fantasma" id="atualizar">Atualizar lista</button></div>
+    <div class="servidores" id="servidores"></div>
+    <div class="erro" id="erro2" role="alert"></div>
+  </section>
+
+  <section class="passo inativo" id="p3" aria-labelledby="t3">
+    <div class="cab"><span class="num">3</span><h2 id="t3">Montar</h2></div>
+    <p class="dica" style="margin-top:0" id="resumoPlano"></p>
+    <div class="plano" id="plano"></div>
+    <div class="opcoes">
+      <label><input type="checkbox" id="optMensagens" checked> <span>Publicar boas-vindas, regras, convite e novidades nos canais</span></label>
+      <label><input type="checkbox" id="optAjustes" checked> <span>Ajustar o servidor: notificações só por menção, filtro de mídia, verificação por e-mail, canal de entrada</span></label>
+      <label><input type="checkbox" id="optIcone" checked> <span>Usar o ícone do Palpito no servidor</span></label>
+    </div>
+    <label for="nome">Nome do servidor</label>
+    <input type="text" id="nome" value="Palpito" maxlength="100">
+    <label for="site">Endereço do site (para os botões das mensagens)</label>
+    <input type="text" id="site" value="https://palpito-discord.vercel.app">
+    <div class="linha"><button class="primario" id="montar">Montar o servidor</button></div>
+    <div class="log" id="log" hidden aria-live="polite"></div>
+    <div class="proximos" id="proximos" hidden></div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let servidorEscolhido = null;
+
+async function api(rota, corpo) {
+  const r = await fetch(rota, corpo === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.erro || 'Algo deu errado.');
+  return j;
+}
+function ativar(id, sim) { $(id).classList.toggle('inativo', !sim); }
+
+function mostrarConectado(d) {
+  $('formToken').hidden = true;
+  $('conectado').hidden = false;
+  $('botNome').textContent = d.bot.nome;
+  $('botAvatar').hidden = !d.bot.avatar;
+  if (d.bot.avatar) $('botAvatar').src = d.bot.avatar;
+  $('conviteMontagem').href = d.conviteMontagem;
+  ativar('p2', true);
+  carregarServidores();
+}
+async function conectar(corpo) {
+  $('erro1').textContent = '';
+  try { mostrarConectado(await api('/api/conectar', corpo)); $('token').value = ''; }
+  catch (e) { $('erro1').textContent = e.message; }
+}
+$('formToken').addEventListener('submit', (e) => { e.preventDefault(); conectar({ token: $('token').value }); });
+$('usarEnv').addEventListener('click', () => conectar({ usarEnv: true }));
+$('sair').addEventListener('click', async () => {
+  await api('/api/sair', {});
+  location.reload();
+});
+
+async function carregarServidores() {
+  $('erro2').textContent = '';
+  const caixa = $('servidores');
+  caixa.textContent = 'Carregando…';
+  try {
+    const { servidores } = await api('/api/servidores');
+    caixa.textContent = '';
+    if (!servidores.length) { caixa.textContent = 'O bot ainda não está em nenhum servidor. Use o botão Adicionar o bot ao servidor.'; return; }
+    for (const s of servidores) {
+      const b = document.createElement('button');
+      b.className = 'serv';
+      b.setAttribute('aria-pressed', String(s.id === servidorEscolhido));
+      const img = s.icone ? Object.assign(document.createElement('img'), { src: s.icone, alt: '' }) : Object.assign(document.createElement('span'), { className: 'ini', textContent: s.nome.slice(0, 1).toUpperCase() });
+      b.append(img, document.createTextNode(s.nome));
+      b.addEventListener('click', () => escolher(s.id));
+      caixa.append(b);
+    }
+  } catch (e) { caixa.textContent = ''; $('erro2').textContent = e.message; }
+}
+$('atualizar').addEventListener('click', carregarServidores);
+
+async function escolher(id) {
+  servidorEscolhido = id;
+  document.querySelectorAll('.serv').forEach((b, i) => b.setAttribute('aria-pressed', 'false'));
+  carregarServidores();
+  ativar('p3', true);
+  $('plano').textContent = 'Lendo o servidor…';
+  $('log').hidden = true; $('proximos').hidden = true;
+  try {
+    const p = await api(`/api/plano?guild=${id}`);
+    $('resumoPlano').textContent = p.faltam ? `${p.faltam} itens para criar em ${p.guild.nome}.` : `${p.guild.nome} já tem tudo. Montar de novo só confere e publica o que faltar.`;
+    const plano = $('plano');
+    plano.textContent = '';
+    const bloco = (titulo, itens) => {
+      const d = document.createElement('div'); d.className = 'bloco';
+      const h = document.createElement('h3'); h.textContent = titulo; d.append(h);
+      const ul = document.createElement('ul');
+      for (const it of itens) {
+        const li = document.createElement('li');
+        const nome = document.createElement('span');
+        if (it.cor) { const c = document.createElement('span'); c.className = 'cor'; c.style.background = it.cor; nome.append(c); }
+        nome.append(document.createTextNode(it.nome + (it.extra ? ` ${it.extra}` : '')));
+        const tag = document.createElement('span'); tag.className = `tag ${it.existe ? 'tem' : 'novo'}`; tag.textContent = it.existe ? 'já existe' : 'novo';
+        li.append(nome, tag); ul.append(li);
+      }
+      d.append(ul); plano.append(d);
+    };
+    bloco('Cargos', p.cargos);
+    const MODO = { leitura: 'só leitura', aberto: 'aberto', equipe: 'só equipe' };
+    for (const c of p.categorias) bloco(`${c.nome} · ${MODO[c.modo]}`, c.canais.map((x) => ({ ...x, extra: x.tipo === 'voz' ? '(voz)' : x.leitura && c.modo !== 'leitura' ? '(leitura)' : '' })));
+  } catch (e) { $('plano').textContent = ''; $('resumoPlano').textContent = e.message; }
+}
+
+$('montar').addEventListener('click', async () => {
+  if (!servidorEscolhido) return;
+  const btn = $('montar');
+  btn.disabled = true; btn.textContent = 'Montando…';
+  const log = $('log'); log.hidden = false; log.textContent = '';
+  $('proximos').hidden = true;
+  const linha = (classe, texto) => { const d = document.createElement('div'); d.className = classe; d.textContent = texto; log.append(d); log.scrollTop = log.scrollHeight; };
+  try {
+    const r = await fetch('/api/montar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ guild: servidorEscolhido, mensagens: $('optMensagens').checked, ajustes: $('optAjustes').checked, icone: $('optIcone').checked, nome: $('nome').value.trim(), site: $('site').value.trim() }) });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).erro || 'Falha ao montar.');
+    const leitor = r.body.getReader(); const dec = new TextDecoder(); let resto = '';
+    for (;;) {
+      const { value, done } = await leitor.read();
+      if (done) break;
+      resto += dec.decode(value, { stream: true });
+      const partes = resto.split('\n'); resto = partes.pop();
+      for (const p of partes.filter(Boolean)) {
+        const ev = JSON.parse(p);
+        if (ev.tipo === 'fim') mostrarProximos(ev);
+        else linha(ev.tipo, ev.texto);
+      }
+    }
+  } catch (e) { linha('erro', e.message); }
+  btn.disabled = false; btn.textContent = 'Montar de novo';
+  escolherSemLimpar();
+});
+async function escolherSemLimpar() {
+  try { const p = await api(`/api/plano?guild=${servidorEscolhido}`); $('resumoPlano').textContent = p.faltam ? `Ainda faltam ${p.faltam} itens (veja os avisos acima).` : 'Tudo criado.'; } catch {}
+}
+function mostrarProximos(ev) {
+  const c = ev.canais; const p = $('proximos'); p.hidden = false; p.textContent = '';
+  const h = document.createElement('h2'); h.textContent = 'Pronto! Agora no Discord'; p.append(h);
+  const ol = document.createElement('ol');
+  const itens = [
+    ['Dê o cargo ', 'Equipe Palpito', ' para você e para a equipe.'],
+    ['Escolha este servidor como oficial da liga: ', '/dono', ' (troque o oficial; o CHZ fica na comunidade).'],
+    ['Canais da liga: ', '/servidor canais palpites:#rodada resultados:#resultados', ''],
+    ['Anúncios e gols: ', '/comunidade-config canal-resumo canal:#rei-e-rankings', ' e ', '/equipe canais', ' (equipe: #alertas, backup: #backup, ao vivo: #ao-vivo).'],
+    ['No #central-do-palpito: ', '/setup-painel', ' · no #abrir-ticket: ', '/ticket setup', ' · no #loja: ', '/setup-loja', '.'],
+    ['Abrir rodada sozinho: ', '/config auto-abrir-rodada', ' e cargo da rodada: ', '/servidor cargos palpites:@Palpiteiro', '.'],
+    ['Depois, se quiser, tire o Administrador do cargo do bot (as permissões do convite normal bastam).', ''],
+  ];
+  for (const partes of itens) {
+    const li = document.createElement('li');
+    partes.forEach((t, i) => { if (!t) return; if (i % 2 === 1) { const k = document.createElement('code'); k.textContent = t; li.append(k); } else li.append(document.createTextNode(t)); });
+    ol.append(li);
+  }
+  p.append(ol);
+}
+
+api('/api/estado').then((d) => { if (d.conectado) mostrarConectado(d); }).catch(() => {});
+</script>
+</body>
+</html>

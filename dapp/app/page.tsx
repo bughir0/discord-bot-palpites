@@ -2,6 +2,7 @@ import { Led } from "@/components/home/Led";
 import { Contagem } from "@/components/home/Contagem";
 import { Escudo } from "@/components/home/Escudo";
 import { Passos } from "@/components/home/Passos";
+import { Topo, Rodape } from "@/components/home/Moldura";
 import { carregarPublico, diaCurto, diaLongo, hora, type JogoPublico, type Publico } from "@/lib/publico";
 
 /* Home do Palpito: "jogo noturno", o mesmo visual do site de palpites (gramado à noite + LED de placar). */
@@ -33,35 +34,6 @@ export default async function HomePage() {
       </main>
       <Rodape />
     </div>
-  );
-}
-
-/* ------------------------------------------------------------------ topo */
-function Topo() {
-  return (
-    <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#05110C]/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-5 sm:px-8">
-        <a href="/" className="flex items-center gap-2.5" aria-label="Palpito, início">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/palpito-icone.svg" alt="" className="h-8 w-8 rounded-full" />
-          <span className="font-[family-name:var(--fonte-titulo)] text-2xl font-black tracking-tight">palpito</span>
-        </a>
-        <nav className="hidden flex-1 items-center gap-7 text-sm text-[#C0CAC3] md:flex" aria-label="Seções">
-          <a href="#modos" className="transition-colors hover:text-[#F2EFE6]">Modos</a>
-          <a href="#como-funciona" className="transition-colors hover:text-[#F2EFE6]">Como funciona</a>
-          <a href="#rodada" className="transition-colors hover:text-[#F2EFE6]">Rodada</a>
-          <a href="#discord" className="transition-colors hover:text-[#F2EFE6]">No Discord</a>
-        </nav>
-        <div className="ml-auto flex items-center gap-3">
-          <a href="/quiz" className="hidden text-sm text-[#8A9A90] transition-colors hover:text-[#F2EFE6] sm:block">
-            Área da equipe
-          </a>
-          <a href="/palpites" className="rounded-md bg-[#F7B731] px-4 py-2 text-sm font-semibold text-[#05110C] transition hover:bg-[#ffc94d]">
-            Palpitar
-          </a>
-        </div>
-      </div>
-    </header>
   );
 }
 
@@ -338,6 +310,13 @@ function Equipe() {
   return (
     <section className="pb-24">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <a href="/estatisticas" className="group mb-4 flex flex-col gap-4 rounded-2xl bg-[#0A1C15] p-7 ring-1 ring-white/[0.08] transition hover:ring-[#F7B731]/50 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <div>
+            <h2 className="font-[family-name:var(--fonte-titulo)] text-2xl font-black">Estatísticas da comunidade</h2>
+            <p className="mt-1 text-[#C0CAC3]">Mais ativos, top pontos, quem mais vai aos eventos e como o servidor usa o bot.</p>
+          </div>
+          <span className="shrink-0 rounded-md bg-[#F7B731] px-5 py-2.5 text-sm font-semibold text-[#05110C]">Ver os rankings</span>
+        </a>
         <a href="/quiz" className="group flex flex-col gap-4 rounded-2xl bg-[#0A1C15] p-7 ring-1 ring-white/[0.08] transition hover:ring-white/20 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
             <h2 className="font-[family-name:var(--fonte-titulo)] text-2xl font-black">Área da equipe</h2>
@@ -347,18 +326,5 @@ function Equipe() {
         </a>
       </div>
     </section>
-  );
-}
-
-function Rodape() {
-  return (
-    <footer className="border-t border-white/[0.08]">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-[#8A9A90] sm:px-8">
-        <span>Palpito, o bolão do Brasileirão da comunidade no Discord.</span>
-        <a href="https://www.sapiensinteticos.com/" target="_blank" rel="noopener noreferrer" className="hover:text-[#F2EFE6]">
-          sapiensinteticos.com
-        </a>
-      </div>
-    </footer>
   );
 }

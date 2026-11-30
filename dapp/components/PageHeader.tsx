@@ -21,6 +21,7 @@ const NAV = [
   { href: "/", label: "Início" },
   // Site de palpites é um export estático em public/palpites: link comum, sem o roteador do Next.
   { href: "/palpites", label: "Palpites", estatico: true },
+  { href: "/estatisticas", label: "Estatísticas" },
   { href: "/quiz", label: "Quiz" },
 ] as const;
 

@@ -6,10 +6,12 @@ const registry_1 = require("../core/registry");
 const builders_1 = require("../embeds/builders");
 const maintenanceMode_1 = require("../services/maintenanceMode");
 const logger_1 = require("../utils/logger");
+const estatisticas_1 = require("../services/estatisticas");
 const DISCORD_UNKNOWN_INTERACTION = 10062;
 const MAINTENANCE_COMMAND = 'modo-manutencao';
 function registerInteractionEvent(client) {
     client.on(discord_js_1.Events.InteractionCreate, async (interaction) => {
+        (0, estatisticas_1.registrarUso)(interaction);
         try {
             if (interaction.isChatInputCommand()) {
                 const command = client.commands.get(interaction.commandName);

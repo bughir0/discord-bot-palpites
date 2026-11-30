@@ -14,6 +14,7 @@ const quiz_1 = require("./routes/quiz");
 const site_admins_1 = require("./routes/site-admins");
 const transcripts_1 = require("./routes/transcripts");
 const palpites_web_1 = require("./routes/palpites-web");
+const estatisticas_1 = require("./routes/estatisticas");
 let serverSingleton = null;
 async function startHttpServer() {
     if (serverSingleton)
@@ -43,6 +44,7 @@ async function startHttpServer() {
     (0, quiz_1.registerQuizRoutes)(fastify);
     (0, transcripts_1.registerTranscriptRoutes)(fastify);
     (0, palpites_web_1.registerPalpitesWebRoutes)(fastify);
+    (0, estatisticas_1.registerEstatisticasRoutes)(fastify);
     try {
         const address = await fastify.listen({ port: config_1.env.botApiPort, host: '0.0.0.0' });
         logger_1.log.info(`HTTP server interno ativo em ${address} (CORS: ${JSON.stringify(origin)})`);

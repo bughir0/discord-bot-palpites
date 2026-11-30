@@ -55,6 +55,7 @@ function temasMembro(guildId) {
                 '⚽ Palpitar nos jogos (grátis, com Pimentinhas ou com CHZ/Fan Token)',
                 '🏆 Subir no ranking da rodada e da temporada',
                 '🛍️ Trocar pontos na loja · 🎟️ Jogar o bingo · 🎮 Participar de quizzes e eventos',
+                '📊 Ver quem mais participa com `/estatisticas`',
                 '',
                 `Também dá para palpitar pelo ${siteLink()}, com a mesma conta do Discord.`,
                 '',

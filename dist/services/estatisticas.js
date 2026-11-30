@@ -9,6 +9,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.registrarUso = registrarUso;
 exports.montarEstatisticas = montarEstatisticas;
 exports.limparCacheEstatisticas = limparCacheEstatisticas;
+exports.resolverPessoas = resolverPessoas;
+exports.nomeReserva = nomeReserva;
 const config_1 = require("../config");
 const database_1 = require("../db/database");
 const discord_client_1 = require("../http/discord-client");
@@ -63,7 +65,7 @@ function registrarUso(interaction) {
 
 /* ------------------------------------------------------------------ nomes */
 const nomes = new Map(); // id -> { nome, avatar, exp }
-async function resolverPessoas(ids) {
+async function resolverPessoas(ids, tamanho = 64) {
     const client = (0, discord_client_1.getHttpDiscordClient)();
     const guildId = config_1.env.discordGuildId;
     const guild = client && guildId ? client.guilds.cache.get(guildId) : null;
@@ -91,10 +93,33 @@ async function resolverPessoas(ids) {
             }
         }
     }
+    // Quem deixou o perfil público ganha link no site (slug); os outros aparecem só com nome e avatar.
+    let slugs = new Map();
+    try {
+        slugs = new Map((0, database_1.getDb)().prepare(`SELECT user_id, slug FROM membro_prefs WHERE perfil_publico = 1 AND slug IS NOT NULL`).all().map((r) => [r.user_id, r.slug]));
+    }
+    catch { /* tabela ainda não existe */ }
     return (id, reserva) => {
         const n = nomes.get(id);
-        return { nome: n?.nome ?? reserva ?? 'Membro', avatar: n?.avatar ?? null };
+        const avatar = n?.avatar ? (tamanho === 64 ? n.avatar : n.avatar.replace(/size=\d+/, `size=${tamanho}`)) : null;
+        const p = { nome: n?.nome ?? reserva ?? 'Membro', avatar };
+        if (slugs.has(id))
+            p.slug = slugs.get(id);
+        return p;
     };
+}
+/** Último nome que o bot guardou de alguém (quando o Discord não responde). */
+function nomeReserva(id) {
+    try {
+        const r = (0, database_1.getDb)().prepare(`SELECT n FROM (
+            SELECT discord_username AS n, 1 AS o FROM palpites WHERE discord_user_id = ? AND discord_username IS NOT NULL
+            UNION ALL SELECT discord_username, 2 FROM registered_wallets WHERE discord_user_id = ? AND discord_username IS NOT NULL
+            UNION ALL SELECT username, 3 FROM bingo_tickets WHERE user_id = ? AND username IS NOT NULL) ORDER BY o LIMIT 1`).get(id, id, id);
+        return r?.n ?? undefined;
+    }
+    catch {
+        return undefined;
+    }
 }
 
 /* ------------------------------------------------------------------ consultas */

@@ -317,6 +317,18 @@ function Equipe() {
           </div>
           <span className="shrink-0 rounded-md bg-[#F7B731] px-5 py-2.5 text-sm font-semibold text-[#05110C]">Ver os rankings</span>
         </a>
+        <div className="mb-4 grid gap-4 md:grid-cols-3">
+          {[
+            { href: "/rodada", titulo: "Rodada ao vivo", texto: "Placar de cada jogo, o que a comunidade palpitou e quem lidera a rodada." },
+            { href: "/hall-da-fama", titulo: "Hall da fama", texto: "Campeões de cada temporada e os recordes que ninguém bateu ainda." },
+            { href: "/agenda", titulo: "Agenda", texto: "Próximos jogos e sorteios, com botão para pôr na agenda do celular." },
+          ].map((c) => (
+            <a key={c.href} href={c.href} className="rounded-2xl bg-[#0A1C15] p-6 ring-1 ring-white/[0.08] transition hover:ring-[#F7B731]/50">
+              <h2 className="font-[family-name:var(--fonte-titulo)] text-2xl font-black">{c.titulo}</h2>
+              <p className="mt-1 text-sm text-[#C0CAC3]">{c.texto}</p>
+            </a>
+          ))}
+        </div>
         <a href="/quiz" className="group flex flex-col gap-4 rounded-2xl bg-[#0A1C15] p-7 ring-1 ring-white/[0.08] transition hover:ring-white/20 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
             <h2 className="font-[family-name:var(--fonte-titulo)] text-2xl font-black">Área da equipe</h2>

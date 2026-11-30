@@ -1,6 +1,15 @@
-/* Topo e rodapé das páginas públicas (home e estatísticas). */
+/* Topo e rodapé das páginas públicas (home, estatísticas, rodada, hall da fama, agenda e membros). */
 
 /* ------------------------------------------------------------------ topo */
+const LINKS = [
+  { href: "/#modos", rotulo: "Modos" },
+  { href: "/rodada", rotulo: "Rodada ao vivo" },
+  { href: "/estatisticas", rotulo: "Estatísticas" },
+  { href: "/hall-da-fama", rotulo: "Hall da fama" },
+  { href: "/agenda", rotulo: "Agenda" },
+  { href: "/#discord", rotulo: "No Discord" },
+];
+
 export function Topo() {
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#05110C]/80 backdrop-blur-md">
@@ -10,12 +19,10 @@ export function Topo() {
           <img src="/palpito-icone.svg" alt="" className="h-8 w-8 rounded-full" />
           <span className="font-[family-name:var(--fonte-titulo)] text-2xl font-black tracking-tight">palpito</span>
         </a>
-        <nav className="hidden flex-1 items-center gap-7 text-sm text-[#C0CAC3] md:flex" aria-label="Seções">
-          <a href="/#modos" className="transition-colors hover:text-[#F2EFE6]">Modos</a>
-          <a href="/#como-funciona" className="transition-colors hover:text-[#F2EFE6]">Como funciona</a>
-          <a href="/#rodada" className="transition-colors hover:text-[#F2EFE6]">Rodada</a>
-          <a href="/#discord" className="transition-colors hover:text-[#F2EFE6]">No Discord</a>
-          <a href="/estatisticas" className="transition-colors hover:text-[#F2EFE6]">Estatísticas</a>
+        <nav className="hidden flex-1 items-center gap-6 text-sm text-[#C0CAC3] lg:flex" aria-label="Páginas">
+          {LINKS.map((l) => (
+            <a key={l.href} href={l.href} className="transition-colors hover:text-[#F2EFE6]">{l.rotulo}</a>
+          ))}
         </nav>
         <div className="ml-auto flex items-center gap-3">
           <a href="/quiz" className="hidden text-sm text-[#8A9A90] transition-colors hover:text-[#F2EFE6] sm:block">
@@ -26,6 +33,12 @@ export function Topo() {
           </a>
         </div>
       </div>
+      {/* No celular, as páginas ficam numa faixa que rola de lado. */}
+      <nav className="flex gap-5 overflow-x-auto border-t border-white/[0.06] px-5 py-2.5 text-sm text-[#C0CAC3] [scrollbar-width:none] lg:hidden" aria-label="Páginas">
+        {LINKS.map((l) => (
+          <a key={l.href} href={l.href} className="shrink-0 transition-colors hover:text-[#F2EFE6]">{l.rotulo}</a>
+        ))}
+      </nav>
     </header>
   );
 }

@@ -1,5 +1,5 @@
 /** Estatísticas da comunidade (rota /api/estatisticas do bot). Pessoas aparecem só com nome e avatar. */
-export type Pessoa = { nome: string; avatar: string | null };
+export type Pessoa = { nome: string; avatar: string | null; slug?: string };
 
 export type Estatisticas = {
   ok: true;

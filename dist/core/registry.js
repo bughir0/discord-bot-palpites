@@ -13,6 +13,7 @@ const module_8 = require("../modules/tickets/module");
 const module_9 = require("../modules/chz/module");
 const module_10 = require("../modules/ajuda/module");
 const module_11 = require("../modules/estatisticas/module");
+const module_12 = require("../modules/comunidade/module");
 const maintenance_1 = require("../commands/maintenance");
 /** Todos os módulos do Palpito */
 exports.modules = [
@@ -27,6 +28,7 @@ exports.modules = [
     module_9.chzModule,
     module_10.ajudaModule,
     module_11.estatisticasModule,
+    module_12.comunidadeModule,
 ];
 function allCommands() {
     return [...exports.modules.flatMap((m) => m.commands), maintenance_1.maintenanceCommand];

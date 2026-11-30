@@ -232,7 +232,7 @@ function Nota({ d }: { d: Estatisticas }) {
         <div>
           <h2 className="font-[family-name:var(--fonte-titulo)] text-2xl font-black">Quer subir nesses rankings?</h2>
           <p className="mt-1 text-[#C0CAC3]">
-            Palpite na rodada, apareça nos eventos e jogue o quiz. No Discord, <code className="text-[#F2EFE6]">/estatisticas</code> mostra o resumo.
+            Palpite na rodada, apareça nos eventos e jogue o quiz. No Discord, <code className="text-[#F2EFE6]">/perfil</code> mostra seus números e conquistas, e <code className="text-[#F2EFE6]">/preferencias perfil-no-site:True</code> cria sua página aqui.
           </p>
           <p className="mt-3 text-xs text-[#8A9A90]">Atualizado às {hora}. Mostramos só o nome e o avatar do Discord.</p>
         </div>

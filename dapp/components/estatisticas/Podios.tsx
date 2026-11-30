@@ -110,7 +110,11 @@ export function Podios({ dados }: { dados: Estatisticas }) {
                   return (
                     <li key={i} className="flex min-w-0 flex-col items-center text-center">
                       <Avatar p={p} tamanho={i === 0 ? "h-16 w-16 text-xl sm:h-20 sm:w-20" : "h-12 w-12 text-base sm:h-14 sm:w-14"} />
-                      <span className="mt-2 w-full truncate text-sm font-semibold sm:text-base" title={p.nome}>{p.nome}</span>
+                      {p.slug ? (
+                        <a href={`/membro/${p.slug}`} className="mt-2 w-full truncate text-sm font-semibold underline decoration-white/20 underline-offset-4 hover:decoration-[#F7B731] sm:text-base" title={p.nome}>{p.nome}</a>
+                      ) : (
+                        <span className="mt-2 w-full truncate text-sm font-semibold sm:text-base" title={p.nome}>{p.nome}</span>
+                      )}
                       <span className="text-sm text-[#F7B731]">{p.valor}</span>
                       <span
                         className={`mt-3 flex w-full items-start justify-center rounded-t-lg pt-2 font-[family-name:var(--fonte-titulo)] text-3xl font-black ${ALTURA[i]} ${
@@ -134,7 +138,11 @@ export function Podios({ dados }: { dados: Estatisticas }) {
                       <span className="w-6 shrink-0 text-right text-sm tabular-nums text-[#8A9A90]">{pos}</span>
                       <Avatar p={p} tamanho="h-8 w-8 text-sm" />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate font-medium">{p.nome}</span>
+                        {p.slug ? (
+                          <a href={`/membro/${p.slug}`} className="block truncate font-medium underline decoration-white/20 underline-offset-4 hover:decoration-[#F7B731]">{p.nome}</a>
+                        ) : (
+                          <span className="block truncate font-medium">{p.nome}</span>
+                        )}
                         {p.detalhe ? <span className="block truncate text-xs text-[#8A9A90]">{p.detalhe}</span> : null}
                       </span>
                       <span className="shrink-0 text-sm font-semibold tabular-nums">{p.valor}</span>

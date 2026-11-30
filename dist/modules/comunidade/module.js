@@ -134,19 +134,21 @@ const conquistasCommand = {
     execute: async (interaction) => {
         const alvo = interaction.options.getUser('membro') ?? interaction.user;
         await interaction.deferReply(efemero);
-        const m = C.metricas(alvo.id);
-        C.sincronizarConquistas(alvo.id, m);
-        const lista = C.avaliarConquistas(m, alvo.id);
-        const ganhas = lista.filter((c) => c.obtida);
-        const faltam = lista.filter((c) => !c.obtida).sort((a, b) => b.progresso / b.alvo - a.progresso / a.alvo);
-        const e = new discord_js_1.EmbedBuilder()
-            .setColor(COR)
-            .setTitle(`🏅 Conquistas de ${alvo.id === interaction.user.id ? 'você' : alvo.displayName ?? alvo.username}`)
-            .setDescription(`**${ganhas.length} de ${lista.length}** liberadas.`)
-            .addFields({ name: '✅ Liberadas', value: ganhas.map((c) => `${c.emoji} **${c.nome}** · ${c.descricao}`).join('\n').slice(0, 1024) || '_Nenhuma ainda._' }, { name: '🔒 Próximas', value: faltam.slice(0, 10).map((c) => `${c.emoji} **${c.nome}** · ${c.descricao}\n\`${barra(c.progresso, c.alvo)}\` ${fmt(c.progresso)}/${fmt(c.alvo)}`).join('\n').slice(0, 1024) || 'Você liberou todas. 👑' });
-        await interaction.editReply({ embeds: [e] });
+        await interaction.editReply({ embeds: [telaConquistas(alvo.id, alvo.id === interaction.user.id ? 'você' : alvo.displayName ?? alvo.username)] });
     },
 };
+function telaConquistas(userId, quem = 'você') {
+    const m = C.metricas(userId);
+    C.sincronizarConquistas(userId, m);
+    const lista = C.avaliarConquistas(m, userId);
+    const ganhas = lista.filter((c) => c.obtida);
+    const faltam = lista.filter((c) => !c.obtida).sort((a, b) => b.progresso / b.alvo - a.progresso / a.alvo);
+    return new discord_js_1.EmbedBuilder()
+        .setColor(COR)
+        .setTitle(`🏅 Conquistas de ${quem}`)
+        .setDescription(`**${ganhas.length} de ${lista.length}** liberadas.`)
+        .addFields({ name: '✅ Liberadas', value: ganhas.map((c) => `${c.emoji} **${c.nome}** · ${c.descricao}`).join('\n').slice(0, 1024) || '_Nenhuma ainda._' }, { name: '🔒 Próximas', value: faltam.slice(0, 10).map((c) => `${c.emoji} **${c.nome}** · ${c.descricao}\n\`${barra(c.progresso, c.alvo)}\` ${fmt(c.progresso)}/${fmt(c.alvo)}`).join('\n').slice(0, 1024) || 'Você liberou todas. 👑' });
+}
 const preferenciasCommand = {
     data: new discord_js_1.SlashCommandBuilder()
         .setName('preferencias')
@@ -161,6 +163,10 @@ const preferenciasCommand = {
             ...(lembretes !== null ? { lembretes } : {}),
             ...(publico !== null ? { perfil_publico: publico } : {}),
         }, nome);
+        await interaction.reply({ embeds: [telaPreferencias(p, !!lembretes)], ...efemero });
+    },
+};
+function telaPreferencias(p, ligouLembrete = false) {
         const url = p.perfil_publico && p.slug ? siteUrl(`/membro/${p.slug}`) : null;
         const e = new discord_js_1.EmbedBuilder()
             .setColor(COR)
@@ -170,12 +176,11 @@ const preferenciasCommand = {
             `🌐 **Perfil no site:** ${p.perfil_publico ? (url ? `público em ${url}` : 'público.') : 'privado. Seu nome segue aparecendo nos rankings, mas sem página própria.'}`,
         ].join('\n\n'))
             .setFooter({ text: 'Mude quando quiser com /preferencias' });
-        if (p.lembretes && lembretes) {
+        if (p.lembretes && ligouLembrete) {
             e.addFields({ name: 'Importante', value: 'Para receber os lembretes, deixe as mensagens diretas deste servidor liberadas nas configurações de privacidade.' });
         }
-        await interaction.reply({ embeds: [e], ...efemero });
-    },
-};
+        return e;
+}
 
 /* ================================================================ ligas */
 const ligaCommand = {
@@ -218,12 +223,7 @@ const ligaCommand = {
                 return interaction.reply({ embeds: [new discord_js_1.EmbedBuilder().setColor(CINZA).setDescription(`Liga **${esc(l.nome)}** apagada.`)], ...efemero });
             }
             if (sub === 'minhas') {
-                const ls = C.ligasDe(uid);
-                return interaction.reply({
-                    embeds: [new discord_js_1.EmbedBuilder().setColor(COR).setTitle('🤝 Suas ligas')
-                            .setDescription(ls.length ? ls.map((l) => `**${esc(l.nome)}** · \`${l.codigo}\` · ${pl(l.membros, 'pessoa', 'pessoas')}${l.dono_id === uid ? ' · criada por você' : ''}`).join('\n') : 'Você não está em nenhuma liga. Crie uma com `/liga criar` ou entre com `/liga entrar`.')],
-                    ...efemero,
-                });
+                return interaction.reply({ embeds: [telaLigas(uid)], ...efemero });
             }
             if (sub === 'ranking') {
                 const codigo = interaction.options.getString('codigo');
@@ -231,14 +231,7 @@ const ligaCommand = {
                 if (!l)
                     return interaction.reply(erro(codigo ? 'Não achei essa liga.' : 'Você não está em nenhuma liga ainda.'));
                 await interaction.deferReply();
-                const rk = C.rankingLiga(l.id, l.desde_rodada_id);
-                const pessoa = await (0, estatisticas_1.resolverPessoas)(rk.map((r) => r.id));
-                const linhas = rk.slice(0, 25).map((r, i) => `${MEDALHAS[i] ?? `\`${String(i + 1).padStart(2)}.\``} **${esc(pessoa(r.id, (0, estatisticas_1.nomeReserva)(r.id)).nome)}** · ${fmt(r.pontos)} pts · ${pl(r.exatos, 'exato', 'exatos')}`);
-                return interaction.editReply({
-                    embeds: [new discord_js_1.EmbedBuilder().setColor(COR).setTitle(`🤝 ${l.nome}`)
-                            .setDescription(linhas.join('\n') || '_Ninguém pontuou ainda._')
-                            .setFooter({ text: `Código ${l.codigo} · ${l.membros} pessoas · pontos de palpite desde a criação` })],
-                });
+                return interaction.editReply({ embeds: [await telaRankingLiga(l)] });
             }
         }
         catch (e) {
@@ -248,6 +241,20 @@ const ligaCommand = {
         }
     },
 };
+
+function telaLigas(uid) {
+    const ls = C.ligasDe(uid);
+    return new discord_js_1.EmbedBuilder().setColor(COR).setTitle('🤝 Suas ligas')
+        .setDescription(ls.length ? ls.map((l) => `**${esc(l.nome)}** · código \`${l.codigo}\` · ${pl(l.membros, 'pessoa', 'pessoas')}${l.dono_id === uid ? ' · criada por você' : ''}`).join('\n') : 'Você não está em nenhuma liga ainda. Crie uma ou entre com o código que um amigo te passou.');
+}
+async function telaRankingLiga(l) {
+    const rk = C.rankingLiga(l.id, l.desde_rodada_id);
+    const pessoa = await (0, estatisticas_1.resolverPessoas)(rk.map((r) => r.id));
+    const linhas = rk.slice(0, 25).map((r, i) => `${MEDALHAS[i] ?? `\`${String(i + 1).padStart(2)}.\``} **${esc(pessoa(r.id, (0, estatisticas_1.nomeReserva)(r.id)).nome)}** · ${fmt(r.pontos)} pts · ${pl(r.exatos, 'exato', 'exatos')}`);
+    return new discord_js_1.EmbedBuilder().setColor(COR).setTitle(`🤝 ${l.nome}`)
+        .setDescription(linhas.join('\n') || '_Ninguém pontuou ainda._')
+        .setFooter({ text: `Código ${l.codigo} · ${l.membros} pessoas · pontos de palpite desde a criação` });
+}
 
 /* ================================================================ duelos */
 function embedDuelo(d, nomes, extra) {
@@ -277,44 +284,62 @@ const dueloCommand = {
         const sub = interaction.options.getSubcommand();
         const uid = interaction.user.id;
         if (sub === 'meus') {
-            const lista = C.db().prepare(`SELECT d.*, r.numero_rodada FROM duelos d JOIN rodadas r ON r.id = d.rodada_id
-          WHERE (desafiante_id = ? OR desafiado_id = ?) ORDER BY d.id DESC LIMIT 10`).all(uid, uid);
-            const icone = { pendente: '⏳', aceito: '⚔️', finalizado: '🏁', recusado: '✖️', expirado: '⌛', cancelado: '✖️' };
-            const linhas = lista.map((d) => {
-                const outro = d.desafiante_id === uid ? d.desafiado_id : d.desafiante_id;
-                const res = d.status === 'finalizado' ? (d.vencedor_id === uid ? ' · **venceu**' : d.vencedor_id ? ' · perdeu' : ' · empate') : ` · ${d.status}`;
-                return `${icone[d.status] ?? '•'} vs <@${outro}> · ${d.numero_rodada}ª rodada · ${fmt(d.valor)} pts${res}`;
-            });
-            return interaction.reply({ embeds: [new discord_js_1.EmbedBuilder().setColor(COR).setTitle('⚔️ Seus duelos').setDescription(linhas.join('\n') || 'Nenhum duelo ainda. Desafie alguém com `/duelo desafiar`.')], ...efemero });
+            return interaction.reply({ embeds: [telaMeusDuelos(uid)], ...efemero });
         }
         const alvo = interaction.options.getUser('membro', true);
         const valor = interaction.options.getInteger('pontos', true);
-        if (alvo.bot || alvo.id === uid)
-            return interaction.reply(erro('Escolha outra pessoa da comunidade para desafiar.'));
-        const r = rodadaAbertaAtual();
-        if (!r || !rodadaService_1.rodadaService.rodadaAindaAceitaPalpites(r.id))
-            return interaction.reply(erro('Não há rodada aberta para palpites agora. Duelos valem para a rodada aberta.'));
-        const saldo = (0, store_1.getSaldo)(uid);
-        if (saldo < valor)
-            return interaction.reply(erro(`Você tem ${fmt(saldo)} pts, menos que os ${fmt(valor)} do desafio.`));
-        const existe = C.db().prepare(`SELECT 1 FROM duelos WHERE rodada_id = ? AND status IN ('pendente','aceito')
-        AND ((desafiante_id = ? AND desafiado_id = ?) OR (desafiante_id = ? AND desafiado_id = ?))`).get(r.id, uid, alvo.id, alvo.id, uid);
-        if (existe)
-            return interaction.reply(erro('Vocês já têm um duelo nesta rodada.'));
-        const res = C.db().prepare(`INSERT INTO duelos (rodada_id, desafiante_id, desafiado_id, valor, channel_id) VALUES (?, ?, ?, ?, ?)`)
-            .run(r.id, uid, alvo.id, valor, interaction.channelId);
-        const d = getDuelo(res.lastInsertRowid);
-        await interaction.reply({
-            content: `<@${alvo.id}>, você foi desafiado!`,
-            embeds: [embedDuelo(d, { rodada: r.numero_rodada }, 'Os pontos só saem das carteiras quando o duelo é aceito. Vale a rodada inteira, inclusive os jogos que já começaram. Empate devolve tudo.')],
-            components: botoesDuelo(d.id),
-            allowedMentions: { users: [alvo.id] },
-        });
+        const prep = prepararDuelo(uid, alvo, valor);
+        if (prep.erro)
+            return interaction.reply(erro(prep.erro));
+        const d = registrarDuelo(prep.rodada, uid, alvo.id, valor, interaction.channelId);
+        await interaction.reply(mensagemDuelo(d, prep.rodada));
         const msg = await interaction.fetchReply().catch(() => null);
         if (msg)
             C.db().prepare(`UPDATE duelos SET message_id = ? WHERE id = ?`).run(msg.id, d.id);
     },
 };
+function telaMeusDuelos(uid) {
+    const lista = C.db().prepare(`SELECT d.*, r.numero_rodada FROM duelos d JOIN rodadas r ON r.id = d.rodada_id
+      WHERE (desafiante_id = ? OR desafiado_id = ?) ORDER BY d.id DESC LIMIT 10`).all(uid, uid);
+    const icone = { pendente: '⏳', aceito: '⚔️', finalizado: '🏁', recusado: '✖️', expirado: '⌛', cancelado: '✖️' };
+    const linhas = lista.map((d) => {
+        const outro = d.desafiante_id === uid ? d.desafiado_id : d.desafiante_id;
+        const res = d.status === 'finalizado' ? (d.vencedor_id === uid ? ' · **venceu**' : d.vencedor_id ? ' · perdeu' : ' · empate') : ` · ${d.status}`;
+        return `${icone[d.status] ?? '•'} vs <@${outro}> · ${d.numero_rodada}ª rodada · ${fmt(d.valor)} pts${res}`;
+    });
+    return new discord_js_1.EmbedBuilder().setColor(COR).setTitle('⚔️ Seus duelos').setDescription(linhas.join('\n') || 'Nenhum duelo ainda. Desafie alguém!');
+}
+/** Confere se dá para desafiar; devolve { erro } ou { rodada }. */
+function prepararDuelo(uid, alvo, valor) {
+    if (!alvo || alvo.bot || alvo.id === uid)
+        return { erro: 'Escolha outra pessoa da comunidade para desafiar.' };
+    if (!Number.isInteger(valor) || valor < 1)
+        return { erro: 'Valor inválido.' };
+    const r = rodadaAbertaAtual();
+    if (!r || !rodadaService_1.rodadaService.rodadaAindaAceitaPalpites(r.id))
+        return { erro: 'Não há rodada aberta para palpites agora. Duelos valem para a rodada aberta.' };
+    const saldo = (0, store_1.getSaldo)(uid);
+    if (saldo < valor)
+        return { erro: `Você tem ${fmt(saldo)} pts, menos que os ${fmt(valor)} do desafio.` };
+    const existe = C.db().prepare(`SELECT 1 FROM duelos WHERE rodada_id = ? AND status IN ('pendente','aceito')
+        AND ((desafiante_id = ? AND desafiado_id = ?) OR (desafiante_id = ? AND desafiado_id = ?))`).get(r.id, uid, alvo.id, alvo.id, uid);
+    if (existe)
+        return { erro: 'Vocês já têm um duelo nesta rodada.' };
+    return { rodada: r };
+}
+function registrarDuelo(r, uid, alvoId, valor, channelId) {
+    const res = C.db().prepare(`INSERT INTO duelos (rodada_id, desafiante_id, desafiado_id, valor, channel_id) VALUES (?, ?, ?, ?, ?)`)
+        .run(r.id, uid, alvoId, valor, channelId);
+    return getDuelo(res.lastInsertRowid);
+}
+function mensagemDuelo(d, r) {
+    return {
+        content: `<@${d.desafiado_id}>, você foi desafiado!`,
+        embeds: [embedDuelo(d, { rodada: r.numero_rodada }, 'Os pontos só saem das carteiras quando o duelo é aceito. Vale a rodada inteira, inclusive os jogos que já começaram. Empate devolve tudo.')],
+        components: botoesDuelo(d.id),
+        allowedMentions: { users: [d.desafiado_id] },
+    };
+}
 async function botaoDuelo(interaction, acao, id) {
     const d = getDuelo(id);
     if (!d)
@@ -416,11 +441,16 @@ const tendenciaCommand = {
         .setName('tendencia')
         .setDescription('O que a comunidade está palpitando em cada jogo da rodada'),
     execute: async (interaction) => {
+        const t = telaTendencia();
+        return interaction.reply(t.erro ? erro(t.erro) : { ...t, ...efemero });
+    },
+};
+function telaTendencia() {
         const cfg = configService_1.configService.getOrCreate(guildId());
         const r = rodadaService_1.rodadaService.getRodadaAberta(guildId(), cfg.campeonato_id)
             ?? C.db().prepare(`SELECT * FROM rodadas WHERE guild_id = ? ORDER BY id DESC LIMIT 1`).get(guildId());
         if (!r)
-            return interaction.reply(erro('Nenhuma rodada ainda.'));
+            return { erro: 'Nenhuma rodada ainda.' };
         const jogos = C.tendenciaRodada(r.id);
         const linhas = jogos.map((j) => {
             const nomeM = j.mandante.sigla && j.mandante.sigla !== '—' ? j.mandante.sigla : j.mandante.nome;
@@ -439,9 +469,8 @@ const tendenciaCommand = {
         const url = siteUrl('/rodada');
         if (url)
             comps.push(new discord_js_1.ActionRowBuilder().addComponents(new discord_js_1.ButtonBuilder().setStyle(discord_js_1.ButtonStyle.Link).setLabel('Ver a rodada ao vivo').setURL(url)));
-        await interaction.reply({ embeds: [e], components: comps, ...efemero });
-    },
-};
+        return { embeds: [e], components: comps };
+}
 
 /* ================================================================ palpite relâmpago */
 const timersRelampago = new Map();
@@ -845,4 +874,4 @@ exports.comunidadeModule = {
 };
 // Exportados para teste local.
 exports._interno = { embedPerfil, embedResumo, rotinaConquistas, rotinaDuelos };
-Object.assign(exports, { criarRelampago, resolverRelampago, listarRelampagos, seguro, ehStaff, embedResumo });
+Object.assign(exports, { criarRelampago, resolverRelampago, listarRelampagos, seguro, ehStaff, embedResumo, embedPerfil, telaConquistas, telaPreferencias, telaLigas, telaRankingLiga, telaMeusDuelos, prepararDuelo, registrarDuelo, mensagemDuelo, telaTendencia });

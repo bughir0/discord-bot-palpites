@@ -33,6 +33,7 @@ criadas e migradas sozinhas ao iniciar (`dist/db/*` e, para os recursos novos, d
 | ajuda | `/ajuda` e `/ajuda-staff` | `modules/ajuda/module.js` |
 | estatisticas | `/estatisticas`, nomes e fotos (cache em `pessoas_cache`) | `services/estatisticas.js` |
 | comunidade | Perfil, conquistas, sequência, ligas, duelos, relâmpago, lembretes, resumo semanal | `services/comunidade.js`, `modules/comunidade/module.js` |
+| painel | Central do Palpito (`/setup-painel`): botões e menus que chamam as mesmas funções dos comandos (`pn:*`) | `modules/painel/module.js` |
 | extras | Missões, coringa, bolão da temporada, times, indicação, zebra, ao vivo, backup, alertas, economia, relatório | `services/extras.js`, `modules/extras/module.js` |
 
 ### Regras que valem para todo código novo

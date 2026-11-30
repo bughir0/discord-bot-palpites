@@ -53,3 +53,4 @@ exports.estatisticasModule = {
     label: 'Estatísticas da comunidade',
     commands: [estatisticasCommand],
 };
+exports.montarEmbed = montarEmbed;

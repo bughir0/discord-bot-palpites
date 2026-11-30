@@ -92,6 +92,7 @@ export default function DocumentacaoPage() {
               <li>Tudo começa no canal da rodada, na mensagem <strong>PALPITES — Nª RODADA</strong>, ou no site em <a className="underline" href="/palpites">/palpites</a> com a sua conta do Discord.</li>
               <li><C>/ajuda</C> no Discord mostra este manual em partes; <C>/perfil</C> mostra como você está indo.</li>
               <li>Quer lembrete antes dos jogos? <C>/preferencias lembretes:True</C>.</li>
+              <li><strong>Não gosta de comandos?</strong> Use a <strong>Central do Palpito</strong>, a mensagem fixa com botões no servidor: perfil, missões, coringa, duelo, ligas, bolão, time, lembretes e indicação, tudo com um toque.</li>
             </ul>
           </Bloco>
 
@@ -211,6 +212,7 @@ export default function DocumentacaoPage() {
               <li><C>/comunidade-config canal-resumo</C>: canal do resumo semanal (segunda, 12h).</li>
               <li><C>/equipe canais</C>: canal da equipe (relatório mensal e alertas), canal de backup (privado!) e canal de avisos ao vivo.</li>
               <li><C>/equipe premios</C>, <C>/equipe zebra</C>, <C>/equipe cargo-time</C> e <C>/comunidade-config bonus-sequencia</C>. Zebra e sequência vêm desligados.</li>
+              <li><C>/setup-painel</C> publica a Central do Palpito (botões para tudo, sem comandos). Fixe a mensagem no canal.</li>
               <li>Loja: <C>/loja item-adicionar</C> e <C>/setup-loja</C>. Tickets: <C>/ticket config</C>, <C>/ticket tipo</C> e <C>/ticket setup</C>. Carteiras: <C>/setup-wallets</C>.</li>
             </ul>
             <h3>O que o bot faz sozinho</h3>

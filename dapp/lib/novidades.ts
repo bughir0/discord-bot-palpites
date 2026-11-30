@@ -9,6 +9,18 @@ export type Atualizacao = { data: string; titulo: string; resumo: string; itens:
 export const ATUALIZACOES: Atualizacao[] = [
   {
     data: "2026-11-30",
+    titulo: "Central do Palpito: tudo sem digitar comando",
+    resumo: "Um painel com botões e menus no Discord para quem não curte comandos.",
+    itens: [
+      { titulo: "Central do Palpito", texto: "Uma mensagem fixa com botões: perfil, missões, coringa, conquistas, duelo, ligas, bolão, meu time, lembretes, indicação e estatísticas. A resposta aparece só para quem clicou." },
+      { titulo: "Coringa e bolão no menu", texto: "Escolha o jogo coringa, o campeão e os rebaixados direto numa lista, sem digitar nome de time." },
+      { titulo: "Duelo em dois toques", texto: "Escolha a pessoa no menu e o valor numa lista. O desafio aparece no canal para ela aceitar." },
+      { titulo: "Ligas e lembretes em um botão", texto: "Crie ou entre numa liga com o código, e ligue os lembretes ou seu perfil no site com um clique." },
+      { equipe: true, titulo: "Publicar a Central", texto: "Use /setup-painel no canal escolhido e fixe a mensagem. Os botões continuam funcionando depois de reiniciar o bot." },
+    ],
+  },
+  {
+    data: "2026-11-30",
     titulo: "Novidades e documentação no site",
     resumo: "Tudo o que muda no Palpito agora fica registrado aqui.",
     itens: [

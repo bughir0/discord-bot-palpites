@@ -126,23 +126,54 @@ const meuTimeCommand = {
         const time = tirar ? null : X.listaTimes().find((t) => t.toLowerCase() === escolhido.toLowerCase());
         if (!tirar && !time)
             return i.reply(erro('Escolha um time da lista.'));
-        const anterior = X.setTime(i.user.id, time);
-        // Cargo do time, se a administração configurou (/equipe cargo-time).
-        const membro = i.member;
-        try {
-            const velho = X.cargoDoTime(anterior);
-            if (velho && velho !== X.cargoDoTime(time))
-                await membro.roles.remove(velho);
-            const novo = X.cargoDoTime(time);
-            if (novo)
-                await membro.roles.add(novo);
-        }
-        catch (e) {
-            logger_1.log.warn('meu-time: não consegui mexer no cargo:', e?.message ?? e);
-        }
+        await aplicarTime(i.member, i.user.id, time);
         return i.reply(ok(tirar ? 'Você saiu da disputa das torcidas.' : `Agora você torce pelo **${esc(time)}** na disputa das torcidas. Veja com \`/torcidas\`.`));
     },
 };
+/** Grava o time e troca o cargo do time, se a administração configurou (/equipe cargo-time). */
+async function aplicarTime(membro, userId, time) {
+    const anterior = X.setTime(userId, time);
+    try {
+        const velho = X.cargoDoTime(anterior);
+        if (velho && velho !== X.cargoDoTime(time))
+            await membro?.roles?.remove(velho);
+        const novo = X.cargoDoTime(time);
+        if (novo)
+            await membro?.roles?.add(novo);
+    }
+    catch (e) {
+        logger_1.log.warn('meu-time: não consegui mexer no cargo:', e?.message ?? e);
+    }
+    return anterior;
+}
+function telaTorcidas(escopo, userId) {
+    const lista = X.rankingTorcidas(escopo);
+    const meu = X.getTime(userId);
+    const linhas = lista.slice(0, 15).map((t, k) => `${MEDALHAS[k] ?? `\`${String(k + 1).padStart(2)}.\``} **${esc(t.time)}**${t.time === meu ? ' ⭐' : ''} · ${t.media} pts por torcedor · ${pl(t.jogaram, 'torcedor', 'torcedores')} · ${pl(t.exatos, 'exato', 'exatos')}`);
+    return new discord_js_1.EmbedBuilder().setColor(COR).setTitle(`🏟️ Disputa das torcidas · ${escopo === 'rodada' ? 'última rodada' : 'temporada'}`)
+        .setDescription(linhas.join('\n') || 'Ainda não há torcidas com 2 ou mais torcedores palpitando. Escolha o seu time!')
+        .setFooter({ text: 'Média de pontos de palpite por torcedor que palpitou · mínimo 2 torcedores' });
+}
+function telaBolao(userId) {
+    const e = X.bolaoEstado();
+    const c = X.cfg();
+    if (!e.edicao)
+        return new discord_js_1.EmbedBuilder().setColor(COR).setTitle('🏆 Bolão da temporada').setDescription('Ainda não tem bolão aberto. A equipe avisa quando abrir!');
+    const b = X.getBolao(userId);
+    const r = X.resumoBolao();
+    const lista = (arr) => arr.map(([t, n]) => `${esc(t)} (${n})`).join(', ') || '_ninguém ainda_';
+    const estado = { aberto: '🟢 aberto para palpites', fechado: '🔒 fechado, esperando o fim do campeonato', encerrado: '🏁 encerrado' }[e.status];
+    return new discord_js_1.EmbedBuilder().setColor(COR).setTitle(`🏆 Bolão da temporada · ${e.edicao}`)
+        .setDescription(`${estado} · ${pl(r.total, 'pessoa palpitou', 'pessoas palpitaram')}\nPrêmios: campeão **${fmt(c.bolao_premio_campeao)}**, cada rebaixado **${fmt(c.bolao_premio_rebaixado)}**, artilheiro **${fmt(c.bolao_premio_artilheiro)}** pts.`)
+        .addFields({ name: 'Seu palpite', value: b ? `🏆 ${esc(b.campeao)}\n⬇️ ${b.rebaixados.map(esc).join(', ')}${b.artilheiro ? `\n⚽ ${esc(b.artilheiro)}` : ''}` : '_Você ainda não palpitou._' }, { name: 'Campeões mais escolhidos', value: lista(r.campeoes), inline: true }, { name: 'Rebaixados mais escolhidos', value: lista(r.rebaixados), inline: true });
+}
+function telaIndicacoes(userId) {
+    const premio = Number(X.cfg().convite_premio) || 0;
+    const l = X.indicacoesDe(userId);
+    return new discord_js_1.EmbedBuilder().setColor(COR).setTitle('🎁 Indicação premiada')
+        .setDescription((l.length ? `**Quem você trouxe:**\n${l.map((x) => `${x.pago ? '✅' : '⏳'} <@${x.convidado_id}>${x.pago ? ` · +${fmt(premio)} pts` : ' · falta palpitar em 3 rodadas'}`).join('\n')}\n\n` : '') +
+        `Quando alguém que você trouxe palpita em 3 rodadas, você ganha **${fmt(premio)} pts** e a pessoa ganha **${fmt(Math.ceil(premio / 2))}** de boas-vindas.\nEntrou agora por convite? Diga abaixo quem te chamou (vale até 14 dias depois de entrar).`);
+}
 const torcidasCommand = {
     data: new discord_js_1.SlashCommandBuilder().setName('torcidas').setDescription('Qual torcida da comunidade palpita melhor')
         .addStringOption((o) => o.setName('periodo').setDescription('Padrão: temporada').setRequired(false)
@@ -574,3 +605,4 @@ exports.extrasModule = {
     },
 };
 exports._interno = { telaMissoes, embedEconomia, embedRelatorio, embedConfig, rotinaBackup, rotinaPagamentos };
+Object.assign(exports, { telaMissoes, aplicarTime, telaTorcidas, telaBolao, telaIndicacoes });

@@ -2280,6 +2280,20 @@
    "opcoes": []
   },
   {
+   "modulo": "painel",
+   "nome": "setup-painel",
+   "descricao": "Publica a Central do Palpito: botões para usar tudo sem comandos",
+   "equipe": true,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "canal",
+     "descricao": "Onde publicar (padrão: este canal)",
+     "obrigatoria": false
+    }
+   ]
+  },
+  {
    "modulo": "manutencao",
    "nome": "modo-manutencao",
    "descricao": "Liga ou desliga o modo manutenção do bot (apenas owner)",

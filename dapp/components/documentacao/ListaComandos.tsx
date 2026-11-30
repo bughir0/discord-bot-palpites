@@ -13,7 +13,7 @@ const GRUPOS: { id: string; rotulo: string; modulos: string[] }[] = [
   { id: "pontos", rotulo: "Pontos, loja e temporadas", modulos: ["points", "seasons"] },
   { id: "jogos", rotulo: "Eventos, quiz e bingo", modulos: ["events", "quiz", "bingo"] },
   { id: "chz", rotulo: "CHZ e carteiras", modulos: ["chz", "wallets"] },
-  { id: "outros", rotulo: "Atendimento, ajuda e manutenção", modulos: ["tickets", "ajuda", "manutencao"] },
+  { id: "outros", rotulo: "Central, atendimento, ajuda e manutenção", modulos: ["painel", "tickets", "ajuda", "manutencao"] },
 ];
 
 function Opcoes({ lista }: { lista: Opcao[] }) {

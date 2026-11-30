@@ -80,10 +80,11 @@ export function PageHeader({ showWallet }: PageHeaderProps) {
     window.location.href = "/";
   }
 
-  const navItems =
-    user?.role === "developer"
-      ? [...NAV, { href: "/admin", label: "Admin" } as const]
-      : NAV;
+  const navItems = [
+    ...NAV,
+    ...(user ? [{ href: "/equipe", label: "Equipe" } as const] : []),
+    ...(user?.role === "developer" ? [{ href: "/admin", label: "Admin" } as const] : []),
+  ];
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/[0.06] bg-campo-950/80 backdrop-blur-md">

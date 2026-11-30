@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { verifySession } from "@/lib/auth/session";
 
-const QUIZ_API_PREFIXES = ["config", "quizzes", "status"];
+const QUIZ_API_PREFIXES = ["config", "quizzes", "status", "equipe"];
 
 function isQuizBotApi(pathname: string): boolean {
   if (!pathname.startsWith("/bot-api/")) return false;
@@ -34,6 +34,8 @@ export async function middleware(request: NextRequest) {
   const needsAuth =
     pathname === "/quiz" ||
     pathname.startsWith("/quiz/") ||
+    pathname === "/equipe" ||
+    pathname.startsWith("/equipe/") ||
     pathname === "/conta" ||
     pathname.startsWith("/conta/") ||
     isQuizBotApi(pathname);
@@ -73,6 +75,8 @@ export const config = {
   matcher: [
     "/quiz",
     "/quiz/:path*",
+    "/equipe",
+    "/equipe/:path*",
     "/conta",
     "/conta/:path*",
     "/conta-desativada",
@@ -83,5 +87,6 @@ export const config = {
     "/bot-api/quizzes",
     "/bot-api/quizzes/:path*",
     "/bot-api/status",
+    "/bot-api/equipe/:path*",
   ],
 };

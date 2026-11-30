@@ -57,6 +57,10 @@ function registrarUso(interaction) {
         const db = (0, database_1.getDb)();
         garantirTabela(db);
         db.prepare(`INSERT INTO bot_uso (user_id, tipo, nome) VALUES (?, ?, ?)`).run(interaction.user.id, tipo, nome.slice(0, 60));
+        // Aproveita para guardar o nome e a foto atuais de quem usou o bot (rankings do site).
+        const membro = interaction.member;
+        if (!nomes.has(interaction.user.id) || nomes.get(interaction.user.id).exp < Date.now())
+            guardarPessoa(interaction.user.id, membro?.displayName ?? interaction.user.globalName ?? interaction.user.username, membro?.displayAvatarURL ? fotoDe(membro) : fotoDe(interaction.user));
     }
     catch (e) {
         logger_1.log.warn('Falha ao registrar uso do bot:', e);
@@ -65,34 +69,61 @@ function registrarUso(interaction) {
 
 /* ------------------------------------------------------------------ nomes */
 const nomes = new Map(); // id -> { nome, avatar, exp }
+/** Último nome e foto vistos de cada pessoa, guardados no banco: a foto aparece mesmo se o Discord não responder. */
+function cacheDb() {
+    const d = (0, database_1.getDb)();
+    d.exec(`CREATE TABLE IF NOT EXISTS pessoas_cache (user_id TEXT PRIMARY KEY, nome TEXT, avatar TEXT, atualizado_em TEXT NOT NULL DEFAULT (datetime('now')))`);
+    return d;
+}
+function guardarPessoa(id, nome, avatar) {
+    nomes.set(id, { nome, avatar, exp: Date.now() + 30 * 60 * 1000 });
+    try {
+        cacheDb().prepare(`INSERT INTO pessoas_cache (user_id, nome, avatar) VALUES (?, ?, ?)
+          ON CONFLICT(user_id) DO UPDATE SET nome = excluded.nome, avatar = excluded.avatar, atualizado_em = datetime('now')`).run(id, nome, avatar);
+    }
+    catch { /* cache é extra */ }
+}
+const fotoDe = (x) => x.displayAvatarURL({ size: 64, extension: 'png', forceStatic: false });
 async function resolverPessoas(ids, tamanho = 64) {
+    ids = [...new Set(ids.filter(Boolean))];
     const client = (0, discord_client_1.getHttpDiscordClient)();
     const guildId = config_1.env.discordGuildId;
-    const guild = client && guildId ? client.guilds.cache.get(guildId) : null;
-    const faltam = ids.filter((id) => !(nomes.get(id)?.exp > Date.now()));
+    const guild = client?.isReady?.() && guildId ? client.guilds.cache.get(guildId) ?? (await client.guilds.fetch(guildId).catch(() => null)) : null;
+    let faltam = ids.filter((id) => !(nomes.get(id)?.exp > Date.now()));
     if (guild && faltam.length) {
-        try {
-            const membros = await guild.members.fetch({ user: faltam, time: 8000 });
-            for (const m of membros.values()) {
-                nomes.set(m.id, { nome: m.displayName, avatar: m.displayAvatarURL({ size: 64, extension: 'png' }), exp: Date.now() + 30 * 60 * 1000 });
+        // Em lotes de 100 (limite do Discord por pedido).
+        for (let i = 0; i < faltam.length; i += 100) {
+            try {
+                const membros = await guild.members.fetch({ user: faltam.slice(i, i + 100), time: 8000 });
+                for (const m of membros.values())
+                    guardarPessoa(m.id, m.displayName, fotoDe(m));
+            }
+            catch (e) {
+                logger_1.log.warn('Estatísticas: falha ao buscar membros:', e?.message ?? e);
             }
         }
-        catch (e) {
-            logger_1.log.warn('Estatísticas: falha ao buscar membros:', e?.message ?? e);
-        }
-        // Quem saiu do servidor: tenta o usuário global.
-        for (const id of faltam) {
-            if (nomes.get(id)?.exp > Date.now())
-                continue;
+        faltam = faltam.filter((id) => !(nomes.get(id)?.exp > Date.now()));
+    }
+    // Quem saiu do servidor (ou se o servidor não respondeu): busca o usuário do Discord direto.
+    if (client?.isReady?.() && faltam.length) {
+        for (const id of faltam.slice(0, 60)) {
             try {
                 const u = await client.users.fetch(id);
-                nomes.set(id, { nome: u.globalName ?? u.username, avatar: u.displayAvatarURL({ size: 64, extension: 'png' }), exp: Date.now() + 30 * 60 * 1000 });
+                guardarPessoa(id, u.globalName ?? u.username, fotoDe(u));
             }
-            catch {
-                nomes.set(id, { nome: 'Ex-membro', avatar: null, exp: Date.now() + 30 * 60 * 1000 });
-            }
+            catch { /* fica com o que estiver guardado */ }
         }
     }
+    // O que o Discord não respondeu vem do último registro guardado no banco.
+    let guardados = new Map();
+    try {
+        const sem = ids.filter((id) => !(nomes.get(id)?.exp > Date.now()));
+        if (sem.length) {
+            const ph = sem.map(() => '?').join(',');
+            guardados = new Map(cacheDb().prepare(`SELECT user_id, nome, avatar FROM pessoas_cache WHERE user_id IN (${ph})`).all(...sem).map((r) => [r.user_id, r]));
+        }
+    }
+    catch { /* sem cache */ }
     // Quem deixou o perfil público ganha link no site (slug); os outros aparecem só com nome e avatar.
     let slugs = new Map();
     try {
@@ -100,7 +131,7 @@ async function resolverPessoas(ids, tamanho = 64) {
     }
     catch { /* tabela ainda não existe */ }
     return (id, reserva) => {
-        const n = nomes.get(id);
+        const n = nomes.get(id) ?? guardados.get(id);
         const avatar = n?.avatar ? (tamanho === 64 ? n.avatar : n.avatar.replace(/size=\d+/, `size=${tamanho}`)) : null;
         const p = { nome: n?.nome ?? reserva ?? 'Membro', avatar };
         if (slugs.has(id))

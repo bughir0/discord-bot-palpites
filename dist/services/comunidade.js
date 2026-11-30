@@ -424,8 +424,14 @@ async function perfil(userId) {
     sincronizarConquistas(userId, m);
     const conquistas = avaliarConquistas(m, userId);
     const pessoa = (await (0, estatisticas_1.resolverPessoas)([userId], 128))(userId, (0, estatisticas_1.nomeReserva)(userId));
+    let time = null;
+    try {
+        time = require("./extras").getTime(userId);
+    }
+    catch { /* sem times */ }
     return {
         pessoa,
+        time,
         metricas: m,
         conquistas,
         historico: historicoRodadas(userId),

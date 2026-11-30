@@ -68,7 +68,7 @@ async function embedPerfil(userId) {
         .setAuthor({ name: 'Perfil na comunidade' })
         .setTitle(p.pessoa.nome)
         .setDescription([
-        `💰 **${fmt(m.saldo)} pts**${m.posicao ? ` · ${m.posicao}º no ranking` : ''}`,
+        `💰 **${fmt(m.saldo)} pts**${m.posicao ? ` · ${m.posicao}º no ranking` : ''}${p.time ? ` · torce pelo **${esc(p.time)}**` : ''}`,
         m.sequencia
             ? `🔥 **${pl(m.sequencia, 'dia seguido', 'dias seguidos')}** participando${m.ativoHoje ? '' : ' · participe hoje para não perder'}`
             : `🔥 Sem sequência agora · melhor: ${pl(m.melhorSequencia, 'dia', 'dias')}`,
@@ -507,17 +507,75 @@ const relampagoCommand = {
             return interaction.reply(erro('Coloque pelo menos duas opções, separadas por |.'));
         const minutos = interaction.options.getInteger('minutos') ?? 2;
         const pontos = interaction.options.getInteger('pontos') ?? 5;
-        const fecha = new Date(Date.now() + minutos * 60_000).toISOString();
-        const res = C.db().prepare(`INSERT INTO relampagos (guild_id, channel_id, criador_id, pergunta, opcoes, pontos, fecha_em) VALUES (?, ?, ?, ?, ?, ?, ?)`)
-            .run(interaction.guildId, interaction.channelId, interaction.user.id, interaction.options.getString('pergunta', true), JSON.stringify(lista), pontos, fecha);
-        const r = getRelampago(res.lastInsertRowid);
-        await interaction.reply({ embeds: [embedRelampago(r)], components: botoesRelampago(r) });
-        const msg = await interaction.fetchReply().catch(() => null);
-        if (msg)
-            C.db().prepare(`UPDATE relampagos SET message_id = ? WHERE id = ?`).run(msg.id, r.id);
-        agendarFechamento(interaction.client, r.id, minutos * 60_000);
+        await interaction.deferReply(efemero);
+        await criarRelampago(interaction.client, {
+            guildId: interaction.guildId, channelId: interaction.channelId, criadorId: interaction.user.id,
+            pergunta: interaction.options.getString('pergunta', true), lista, minutos, pontos,
+        });
+        await interaction.editReply(`⚡ Publicado. Fecha em ${minutos} min; depois escolha a resposta certa no menu da mensagem.`);
     },
 };
+/** Cria e publica um relâmpago num canal (usado pelo comando e pelo painel do site). */
+async function criarRelampago(client, { guildId: gid, channelId, criadorId, pergunta, lista, minutos, pontos }) {
+    const canal = await client.channels.fetch(channelId).catch(() => null);
+    if (!canal?.isTextBased())
+        throw new Error('Canal não encontrado ou sem permissão para o bot.');
+    const fecha = new Date(Date.now() + minutos * 60_000).toISOString();
+    const res = C.db().prepare(`INSERT INTO relampagos (guild_id, channel_id, criador_id, pergunta, opcoes, pontos, fecha_em) VALUES (?, ?, ?, ?, ?, ?, ?)`)
+        .run(gid ?? guildId(), channelId, criadorId, pergunta.slice(0, 200), JSON.stringify(lista.map((o) => String(o).slice(0, 80)).slice(0, 5)), pontos, fecha);
+    const r = getRelampago(res.lastInsertRowid);
+    const msg = await canal.send({ embeds: [embedRelampago(r)], components: botoesRelampago(r) });
+    C.db().prepare(`UPDATE relampagos SET message_id = ? WHERE id = ?`).run(msg.id, r.id);
+    agendarFechamento(client, r.id, minutos * 60_000);
+    return getRelampago(r.id);
+}
+/** Define a resposta (índice) ou cancela ('cancelar'); paga quem acertou e atualiza a mensagem. */
+async function resolverRelampago(client, id, valor) {
+    const r = getRelampago(id);
+    if (!r)
+        throw new Error('Relâmpago não encontrado.');
+    if (r.status === 'aberto')
+        await fecharRelampago(client, id);
+    else if (r.status !== 'fechado')
+        throw new Error('Esse relâmpago já foi resolvido.');
+    const db = C.db();
+    if (valor === 'cancelar') {
+        db.prepare(`UPDATE relampagos SET status = 'cancelado' WHERE id = ? AND status = 'fechado'`).run(id);
+        const novo = getRelampago(id);
+        await atualizarMensagemRelampago(client, novo);
+        return { relampago: novo, ganhadores: [] };
+    }
+    const resposta = Number(valor);
+    if (!Number.isInteger(resposta) || resposta < 0 || resposta >= r.lista.length)
+        throw new Error('Resposta inválida.');
+    let ganhadores = [];
+    db.transaction(() => {
+        const ok = db.prepare(`UPDATE relampagos SET status = 'resolvido', resposta = ? WHERE id = ? AND status = 'fechado'`).run(resposta, id);
+        if (!ok.changes)
+            return;
+        ganhadores = db.prepare(`SELECT user_id FROM relampago_votos WHERE relampago_id = ? AND opcao = ?`).all(id, resposta).map((x) => x.user_id);
+        for (const u of ganhadores)
+            (0, store_1.addSaldo)(u, r.pontos, 'relampago', `relampago:${id}`);
+    })();
+    const novo = getRelampago(id);
+    await atualizarMensagemRelampago(client, novo);
+    if (ganhadores.length) {
+        try {
+            const canal = await client.channels.fetch(r.channel_id);
+            const mencoes = ganhadores.slice(0, 40).map((u) => `<@${u}>`).join(' ');
+            await canal.send({ content: `⚡ Acertaram **${esc(r.lista[resposta])}** e ganharam ${fmt(r.pontos)} pts: ${mencoes}${ganhadores.length > 40 ? ` e mais ${ganhadores.length - 40}` : ''}`, allowedMentions: { users: ganhadores.slice(0, 40) } });
+        }
+        catch { /* mensagem de parabéns é extra */ }
+    }
+    return { relampago: novo, ganhadores };
+}
+function listarRelampagos(limite = 10) {
+    return C.db().prepare(`SELECT id FROM relampagos ORDER BY id DESC LIMIT ?`).all(limite).map((x) => {
+        const r = getRelampago(x.id);
+        const c = contagem(r);
+        return { id: r.id, pergunta: r.pergunta, opcoes: r.lista, votos: c.por, total: c.total, pontos: r.pontos, status: r.status, resposta: r.resposta, fechaEm: r.fecha_em, criadoEm: r.criado_em };
+    });
+}
 function agendarFechamento(client, id, ms) {
     clearTimeout(timersRelampago.get(id));
     timersRelampago.set(id, setTimeout(() => void fecharRelampago(client, id), Math.max(1000, ms)));
@@ -573,29 +631,8 @@ async function interacaoRelampago(interaction, partes) {
             return interaction.reply(erro('Só a staff define a resposta.'));
         if (r.status !== 'fechado')
             return interaction.reply(erro('Esse relâmpago já foi resolvido.'));
-        const valor = interaction.values[0];
-        if (valor === 'cancelar') {
-            C.db().prepare(`UPDATE relampagos SET status = 'cancelado' WHERE id = ? AND status = 'fechado'`).run(r.id);
-            const novo = getRelampago(r.id);
-            return interaction.update({ embeds: [embedRelampago(novo)], components: [] });
-        }
-        const resposta = Number(valor);
-        const db = C.db();
-        let ganhadores = [];
-        db.transaction(() => {
-            const ok = db.prepare(`UPDATE relampagos SET status = 'resolvido', resposta = ? WHERE id = ? AND status = 'fechado'`).run(resposta, r.id);
-            if (!ok.changes)
-                return;
-            ganhadores = db.prepare(`SELECT user_id FROM relampago_votos WHERE relampago_id = ? AND opcao = ?`).all(r.id, resposta).map((x) => x.user_id);
-            for (const u of ganhadores)
-                (0, store_1.addSaldo)(u, r.pontos, 'relampago', `relampago:${r.id}`);
-        })();
-        const novo = getRelampago(r.id);
-        await interaction.update({ embeds: [embedRelampago(novo)], components: [] });
-        if (ganhadores.length) {
-            const mencoes = ganhadores.slice(0, 40).map((u) => `<@${u}>`).join(' ');
-            await interaction.followUp({ content: `⚡ Acertaram **${esc(r.lista[resposta])}** e ganharam ${fmt(r.pontos)} pts: ${mencoes}${ganhadores.length > 40 ? ` e mais ${ganhadores.length - 40}` : ''}`, allowedMentions: { users: ganhadores.slice(0, 40) } });
-        }
+        await interaction.deferUpdate();
+        await resolverRelampago(interaction.client, r.id, interaction.values[0]);
     }
 }
 async function rotinaRelampagos(client) {
@@ -685,6 +722,12 @@ async function embedResumo() {
         e.addFields({ name: '🎯 Placar que quase ninguém cravou', value: `**${s.raro.jogo}** · ${s.raro.nomes.map((n) => `**${esc(n)}**`).join(', ')}` });
     if (s.conquistas.length)
         e.addFields({ name: '🏅 Conquistas novas', value: s.conquistas.slice(0, 10).map((c) => `**${esc(c.nome)}**: ${c.conquistas.join(', ')}`).join('\n').slice(0, 1024) });
+    try {
+        const t = require("../../services/extras").rankingTorcidas('rodada')[0];
+        if (t)
+            e.addFields({ name: '🏟️ Torcida da rodada', value: `**${esc(t.time)}** · ${t.media} pts por torcedor (${t.jogaram} palpitaram)` });
+    }
+    catch { /* sem times */ }
     const url = siteUrl('/estatisticas');
     const comps = url ? [new discord_js_1.ActionRowBuilder().addComponents(new discord_js_1.ButtonBuilder().setStyle(discord_js_1.ButtonStyle.Link).setLabel('Ver as estatísticas').setURL(url))] : [];
     e.setFooter({ text: 'Últimos 7 dias · use /perfil para ver o seu' }).setTimestamp(new Date());
@@ -762,6 +805,10 @@ function seguro(nome, fn) {
         }
         catch (e) {
             logger_1.log.error(`[comunidade] rotina ${nome} falhou:`, e);
+            try {
+                require("../../services/extras").registrarFalhaRotina(nome, e);
+            }
+            catch { /* sem alerta */ }
         }
     };
 }
@@ -798,3 +845,4 @@ exports.comunidadeModule = {
 };
 // Exportados para teste local.
 exports._interno = { embedPerfil, embedResumo, rotinaConquistas, rotinaDuelos };
+Object.assign(exports, { criarRelampago, resolverRelampago, listarRelampagos, seguro, ehStaff, embedResumo });

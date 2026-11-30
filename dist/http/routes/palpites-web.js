@@ -128,15 +128,23 @@ setInterval(() => {
         if (v.desde < limite)
             limites.delete(k);
 }, LIMITE_JANELA_MS).unref();
-/** Só membros do servidor podem palpitar (igual aos botões, que só existem dentro do servidor). */
-async function exigirMembro(userId) {
+/**
+ * Liga pública: qualquer conta do Discord com pelo menos 7 dias palpita pelo site (Grátis e Pimentinhas).
+ * CHZ e carteira (`oficial = true`) continuam exigindo ser membro do servidor oficial.
+ */
+async function exigirMembro(userId, oficial = false) {
+    if (!oficial) {
+        if (require("../../services/antifraude").idadeDias(userId) < 7)
+            throw new HttpError(403, 'conta_nova', 'Sua conta do Discord precisa ter pelo menos 7 dias para palpitar.');
+        return;
+    }
     const guildId = config_1.env.discordGuildId;
     if (!guildId)
         throw new HttpError(503, 'guild_nao_configurado', 'DISCORD_GUILD_ID não configurado no bot.');
     const cached = memberCache.get(userId);
     if (cached && cached.exp > Date.now()) {
         if (!cached.ok)
-            throw new HttpError(403, 'nao_membro', 'Você precisa estar no servidor do Discord para palpitar.');
+            throw new HttpError(403, 'nao_membro', 'CHZ/Fan Token é só para membros do servidor oficial do Palpito.');
         return;
     }
     const client = (0, discord_client_1.getHttpDiscordClient)();
@@ -153,7 +161,7 @@ async function exigirMembro(userId) {
     }
     memberCache.set(userId, { ok, exp: Date.now() + MEMBER_TTL_MS });
     if (!ok)
-        throw new HttpError(403, 'nao_membro', 'Você precisa estar no servidor do Discord para palpitar.');
+        throw new HttpError(403, 'nao_membro', 'CHZ/Fan Token é só para membros do servidor oficial do Palpito.');
 }
 function montarEstado(user) {
     const guildId = config_1.env.discordGuildId;
@@ -430,6 +438,17 @@ function registerPalpitesWebRoutes(fastify) {
     };
     fastify.get('/palpites', servirSite);
     fastify.get('/palpites/*', servirSite);
+    // Convite do bot (liga pública): permissões para publicar a rodada, dar cargos e abrir tickets.
+    fastify.get('/api/convite', async (request, reply) => {
+        reply.header('cache-control', 'public, max-age=3600');
+        const p = new URLSearchParams({ client_id: String(config_1.env.discordClientId), permissions: '268823632', scope: 'bot applications.commands' });
+        let servidores = null;
+        try {
+            servidores = require("../../services/liga").servidoresAtivos().length;
+        }
+        catch { /* sem tabela */ }
+        return { ok: true, url: `https://discord.com/oauth2/authorize?${p.toString()}`, servidores };
+    });
     fastify.get('/api/palpites/config', async () => ({
         ok: true,
         clientId: config_1.env.discordClientId,
@@ -450,7 +469,7 @@ function registerPalpitesWebRoutes(fastify) {
             limitar(`ip:${request.ip}:post`, 40);
             const user = await usuarioDoToken(request);
             limitar(`user:${user.id}:post`, 20);
-            await exigirMembro(user.id);
+            await exigirMembro(user.id, request.body?.modo === 'chz');
             registrarPalpite(user, request.body ?? {});
             logger_1.log.info(`[site] palpite ${request.body?.modo} · ${user.id} · rodada ${request.body?.rodadaId} partida ${request.body?.partidaId}`);
             return montarEstado(user);
@@ -521,7 +540,7 @@ function registerPalpitesWebRoutes(fastify) {
         try {
             limitar(`ip:${request.ip}:get`, 60);
             const user = await usuarioDoToken(request);
-            await exigirMembro(user.id);
+            await exigirMembro(user.id, true);
             return { ok: true, carteiras: (0, verify_1.listarCarteiras)(user.id) };
         }
         catch (error) {
@@ -533,7 +552,7 @@ function registerPalpitesWebRoutes(fastify) {
             limitar(`ip:${request.ip}:post`, 40);
             const user = await usuarioDoToken(request);
             limitar(`user:${user.id}:carteira`, 10);
-            await exigirMembro(user.id);
+            await exigirMembro(user.id, true);
             return { ok: true, ...(0, verify_1.criarDesafio)(user, request.body?.address) };
         }
         catch (error) {
@@ -545,7 +564,7 @@ function registerPalpitesWebRoutes(fastify) {
             limitar(`ip:${request.ip}:post`, 40);
             const user = await usuarioDoToken(request);
             limitar(`user:${user.id}:carteira`, 10);
-            await exigirMembro(user.id);
+            await exigirMembro(user.id, true);
             const r = (0, verify_1.verificarAssinatura)(user, request.body?.address, request.body?.signature);
             logger_1.log.info(`[site] carteira verificada por ${user.id}` + (r.removidosDeOutros.length ? ` (removida de ${r.removidosDeOutros.length} outro(s) perfil(is))` : ''));
             return { ok: true, carteiras: (0, verify_1.listarCarteiras)(user.id) };
@@ -558,7 +577,7 @@ function registerPalpitesWebRoutes(fastify) {
         try {
             limitar(`ip:${request.ip}:post`, 40);
             const user = await usuarioDoToken(request);
-            await exigirMembro(user.id);
+            await exigirMembro(user.id, true);
             (0, verify_1.removerCarteira)(user.id, request.body?.address);
             return { ok: true, carteiras: (0, verify_1.listarCarteiras)(user.id) };
         }

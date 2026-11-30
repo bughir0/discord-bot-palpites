@@ -38,6 +38,9 @@ function setSaldo(userId, saldo) {
         .run(userId, saldo);
 }
 function addSaldo(userId, delta, source = 'manual', reference) {
+    // Liga pública: pontos criados pela equipe de um servidor que não é parceiro não valem.
+    if (delta > 0 && !require("../../services/liga").creditoPermitido(source))
+        return getSaldo(userId);
     db().prepare('INSERT OR IGNORE INTO community_users (user_id, saldo) VALUES (?, 0)').run(userId);
     db()
         .prepare(`UPDATE community_users SET saldo = saldo + ?, updated_at = datetime('now') WHERE user_id = ?`)

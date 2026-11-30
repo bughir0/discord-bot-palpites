@@ -7,6 +7,7 @@ import { Topo, Rodape } from "@/components/home/Moldura";
 import { carregarPublico, diaCurto as diaCurtoPt, diaLongo as diaLongoPt, hora as horaPt, type JogoPublico, type Publico } from "@/lib/publico";
 import { formatos, type Idioma } from "@/lib/i18n/idioma";
 import { idiomaAtual } from "@/lib/i18n/servidor";
+import { carregarConvite } from "@/lib/bot";
 
 /* Home do Palpito: "jogo noturno", o mesmo visual do site de palpites (gramado à noite + LED de placar). */
 
@@ -16,6 +17,8 @@ const TEXTOS = {
   pt: {
     comoFuncionaSub: "Do login ao prêmio em três passos.",
     comoFunciona: "Como funciona",
+    adicionar: "Adicionar ao seu servidor",
+    servidores: (n: number) => `${n} ${n === 1 ? "servidor joga" : "servidores jogam"} a mesma liga`,
     heroTitulo: "O bolão do Brasileirão da comunidade",
     heroTexto: "Crava o placar de cada jogo da rodada, de graça ou valendo pimentinhas e CHZ. Vale no site e no Discord, com a mesma conta.",
     palpitarAgora: "Palpitar agora",
@@ -87,6 +90,8 @@ const TEXTOS = {
   en: {
     comoFuncionaSub: "From login to prize in three steps.",
     comoFunciona: "How it works",
+    adicionar: "Add to your server",
+    servidores: (n: number) => `${n} ${n === 1 ? "server plays" : "servers play"} the same league`,
     heroTitulo: "The community's Brasileirão prediction game",
     heroTexto: "Predict the score of every game in the round, for free or with Pimentinhas and CHZ on the line. It works on the site and on Discord, with the same account.",
     palpitarAgora: "Predict now",
@@ -173,6 +178,7 @@ type Datas = ReturnType<typeof datas>;
 export default async function HomePage() {
   const idioma = idiomaAtual();
   const t = TEXTOS[idioma];
+  const convite = await carregarConvite();
   const d = datas(idioma);
   const dados = await carregarPublico();
   const proximo = dados?.partidas.find((p) => p.aberta) ?? null;
@@ -181,7 +187,7 @@ export default async function HomePage() {
     <div className={`home relative z-10 min-h-screen bg-[#05110C] font-[family-name:var(--fonte-texto)] text-[#F2EFE6]`}>
       <Topo />
       <main>
-        <Hero dados={dados} proximo={proximo} t={t} d={d} idioma={idioma} />
+        <Hero dados={dados} proximo={proximo} t={t} d={d} idioma={idioma} convite={convite} />
         {dados && dados.partidas.length > 0 && <Faixa jogos={dados.partidas} t={t} d={d} />}
         <Modos dados={dados} t={t} />
         <section id="como-funciona" className="border-t border-white/[0.08] py-24">
@@ -202,7 +208,7 @@ export default async function HomePage() {
 }
 
 /* ------------------------------------------------------------------ hero */
-function Hero({ dados, proximo, t, d, idioma }: { dados: Publico | null; proximo: JogoPublico | null; t: Textos; d: Datas; idioma: Idioma }) {
+function Hero({ dados, proximo, t, d, idioma, convite }: { dados: Publico | null; proximo: JogoPublico | null; t: Textos; d: Datas; idioma: Idioma; convite: { url: string; servidores: number | null } | null }) {
   const num = (n: number) => (idioma === "pt" ? String(n) : formatos(idioma).numero(n));
   return (
     <section className="home-gramado relative overflow-hidden">
@@ -223,10 +229,16 @@ function Hero({ dados, proximo, t, d, idioma }: { dados: Publico | null; proximo
             <a href="/palpites" className="rounded-md bg-[#F7B731] px-6 py-3 font-semibold text-[#05110C] shadow-[0_0_40px_-8px_rgba(247,183,49,0.6)] transition hover:bg-[#ffc94d]">
               {t.palpitarAgora}
             </a>
+            {convite ? (
+              <a href={convite.url} target="_blank" rel="noopener noreferrer" className="rounded-md bg-[#5865F2] px-6 py-3 font-semibold text-white transition hover:bg-[#4752c4]">
+                {t.adicionar}
+              </a>
+            ) : null}
             <a href="#como-funciona" className="rounded-md px-6 py-3 font-semibold text-[#F2EFE6] ring-1 ring-white/15 transition hover:ring-white/35">
               {t.comoFunciona}
             </a>
           </div>
+          {convite?.servidores && convite.servidores > 1 ? <p className="mt-4 text-sm text-[#8A9A90]">{t.servidores(convite.servidores)}</p> : null}
           {dados?.rodada && (
             <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-5 sm:flex sm:flex-wrap sm:gap-x-10">
               <Numero valor={t.rodadaValor(dados.rodada.numero)} rotulo={t.rodadaRotulo} />

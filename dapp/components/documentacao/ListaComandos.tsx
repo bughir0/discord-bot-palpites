@@ -16,6 +16,7 @@ const GRUPOS: { id: string; rotulo: string; en: string; modulos: string[] }[] = 
   { id: "pontos", rotulo: "Pontos, loja e temporadas", en: "Points, shop and seasons", modulos: ["points", "seasons"] },
   { id: "jogos", rotulo: "Eventos, quiz e bingo", en: "Events, quiz and bingo", modulos: ["events", "quiz", "bingo"] },
   { id: "chz", rotulo: "CHZ e carteiras", en: "CHZ and wallets", modulos: ["chz", "wallets"] },
+  { id: "servidores", rotulo: "Servidores da liga", en: "League servers", modulos: ["servidores"] },
   { id: "outros", rotulo: "Central, atendimento, ajuda e manutenção", en: "Hub, support, help and maintenance", modulos: ["painel", "tickets", "ajuda", "manutencao"] },
 ];
 

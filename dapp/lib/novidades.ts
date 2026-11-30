@@ -13,6 +13,31 @@ export type Atualizacao = { data: string; titulo: string; resumo: string; itens:
 export const ATUALIZACOES: Atualizacao[] = [
   {
     data: "2026-11-30",
+    titulo: "Palpito em qualquer servidor",
+    resumo: "O bot ficou público: qualquer servidor pode adicionar o Palpito e jogar a mesma liga.",
+    itens: [
+      { titulo: "Uma liga, vários servidores", texto: "Todos os servidores jogam a mesma rodada, com os mesmos pontos, ranking, divisões, copa e álbum." },
+      { comando: "/ranking", titulo: "Ranking do seu servidor", texto: "Escolha \"Só deste servidor\" para ver só quem é da sua comunidade." },
+      { titulo: "Adicionar ao seu servidor", texto: "Botão na página inicial do site. O bot se apresenta e explica o passo a passo ao entrar." },
+      { titulo: "Palpite pelo site para todos", texto: "Qualquer conta do Discord com 7 dias ou mais palpita pelo site no Grátis e no Pimentinhas." },
+      { equipe: true, comando: "/servidor", titulo: "Configurar cada servidor", texto: "Canais da rodada, resultados, anúncios e gols ao vivo, cargo da rodada e do Rei da rodada, e publicar a rodada na hora." },
+      { equipe: true, comando: "/parceiros", titulo: "Servidores parceiros", texto: "Só servidores aprovados pela equipe oficial dão pontos da liga com eventos, quiz, relâmpago e bingo. CHZ, prêmios, copa e regras ficam no servidor oficial." },
+    ],
+    en: {
+      titulo: "Palpito on any server",
+      resumo: "The bot is now public: any server can add Palpito and play the same league.",
+      itens: [
+        { titulo: "One league, many servers", texto: "Every server plays the same round, with the same points, leaderboard, divisions, cup and album." },
+        { titulo: "Your server's leaderboard", texto: "Pick \"Só deste servidor\" to see only the members of your community." },
+        { titulo: "Add to your server", texto: "A button on the site's home page. The bot introduces itself and explains the setup when it joins." },
+        { titulo: "Predict on the site for everyone", texto: "Any Discord account that is at least 7 days old can predict on the site in Free and Pimentinhas." },
+        { titulo: "Set up each server", texto: "Channels for the round, results, announcements and live goals, the round and Round King roles, and posting the round right away." },
+        { titulo: "Partner servers", texto: "Only servers approved by the official staff award league points from events, quizzes, flash predictions and bingo. CHZ, prizes, the cup and the rules stay on the official server." },
+      ],
+    },
+  },
+  {
+    data: "2026-11-30",
     titulo: "Site em português e inglês",
     resumo: "Escolha PT ou EN no topo de qualquer página.",
     itens: [

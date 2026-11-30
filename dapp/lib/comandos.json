@@ -2547,6 +2547,108 @@
    "opcoes": []
   },
   {
+   "modulo": "servidores",
+   "nome": "servidor",
+   "descricao": "Configura o Palpito neste servidor (canais e cargos)",
+   "equipe": true,
+   "subcomandos": [
+    {
+     "nome": "ver",
+     "descricao": "Mostra como o Palpito está configurado aqui",
+     "opcoes": []
+    },
+    {
+     "nome": "canais",
+     "descricao": "Canais da rodada, resultados, anúncios e gols ao vivo",
+     "opcoes": [
+      {
+       "nome": "palpites",
+       "descricao": "Onde a rodada aparece com os botões de palpite",
+       "obrigatoria": false
+      },
+      {
+       "nome": "resultados",
+       "descricao": "Onde saem os resultados (padrão: o de palpites)",
+       "obrigatoria": false
+      },
+      {
+       "nome": "anuncios",
+       "descricao": "Rei da rodada, divisões, copa e resumo da semana",
+       "obrigatoria": false
+      },
+      {
+       "nome": "ao-vivo",
+       "descricao": "Gols e fim de jogo durante a rodada",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "cargos",
+     "descricao": "Cargos usados pelo Palpito",
+     "opcoes": [
+      {
+       "nome": "palpites",
+       "descricao": "Marcado quando a rodada abre",
+       "obrigatoria": false
+      },
+      {
+       "nome": "rei",
+       "descricao": "Dado ao Rei da rodada que for membro daqui",
+       "obrigatoria": false
+      },
+      {
+       "nome": "limpar",
+       "descricao": "Tirar os cargos configurados",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "publicar-rodada",
+     "descricao": "Publica a rodada aberta no canal de palpites daqui",
+     "opcoes": []
+    }
+   ],
+   "opcoes": []
+  },
+  {
+   "modulo": "servidores",
+   "nome": "parceiros",
+   "descricao": "(Equipe oficial) Servidores parceiros: eventos, quiz e relâmpago de lá dão pontos",
+   "equipe": true,
+   "subcomandos": [
+    {
+     "nome": "lista",
+     "descricao": "Servidores com o Palpito e quem é parceiro",
+     "opcoes": []
+    },
+    {
+     "nome": "adicionar",
+     "descricao": "Torna um servidor parceiro",
+     "opcoes": [
+      {
+       "nome": "servidor",
+       "descricao": "ID do servidor",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "remover",
+     "descricao": "Tira um servidor da lista de parceiros",
+     "opcoes": [
+      {
+       "nome": "servidor",
+       "descricao": "ID do servidor",
+       "obrigatoria": true
+      }
+     ]
+    }
+   ],
+   "opcoes": []
+  },
+  {
    "modulo": "manutencao",
    "nome": "modo-manutencao",
    "descricao": "Liga ou desliga o modo manutenção do bot (apenas owner)",

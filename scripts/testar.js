@@ -328,6 +328,70 @@ async function clicar(nome, uid, opts) {
     conferir('retrospectiva', typeof A.retrospectiva(a) === 'object');
     conferir('comparação', A.comparar(a, b).totalRodadas >= 0);
 
+    console.log('\nVários servidores (liga pública)');
+    const L = req('services/liga');
+    const cfgS = req('services/configService').configService;
+    const pub = req('services/publicarRodada');
+    const pubRes = req('services/publicarResultados');
+    L.db();
+    const G2 = '999999999999999001';
+    const CANAL2 = '999999999999999002';
+    L.registrarServidor({ id: G2, name: 'Servidor de teste', memberCount: 50 });
+    cfgS.update(G2, { canal_palpites_id: CANAL2 });
+    conferir('servidor novo herda as regras da liga', cfgS.getOrCreate(G2).pontos_exato === cfgS.getOrCreate(g).pontos_exato && cfgS.getOrCreate(G2).canal_palpites_id === CANAL2);
+    let erroRegra = null;
+    try {
+        cfgS.update(G2, { pontos_exato: 99 });
+    }
+    catch (e) {
+        erroRegra = e.message;
+    }
+    conferir('outro servidor não muda a pontuação da liga', !!erroRegra && cfgS.getOrCreate(g).pontos_exato !== 99);
+    const cmd = (guildId, nome, sub) => ({ guildId, commandName: nome, isChatInputCommand: () => true, options: { getSubcommand: () => sub ?? null } });
+    const btn = (guildId, customId) => ({ guildId, customId, isChatInputCommand: () => false });
+    conferir('bloqueia /adicionar-pontos fora do oficial', !!L.bloqueio(cmd(G2, 'adicionar-pontos')));
+    conferir('bloqueia /chz fora do oficial', L.bloqueio(cmd(G2, 'chz', 'apostar')) === L.MSG_CHZ);
+    conferir('bloqueia /copa criar fora do oficial', !!L.bloqueio(cmd(G2, 'copa', 'criar')));
+    conferir('deixa /copa ver em qualquer servidor', L.bloqueio(cmd(G2, 'copa', 'ver')) === null);
+    conferir('deixa /config canal-palpites fora do oficial', L.bloqueio(cmd(G2, 'config', 'canal-palpites')) === null);
+    conferir('bloqueia botão de CHZ fora do oficial', L.bloqueio(btn(G2, 'apostar-chz:1')) === L.MSG_CHZ);
+    conferir('oficial pode tudo', L.bloqueio(cmd(g, 'adicionar-pontos')) === null && L.bloqueio(btn(g, 'apostar-chz:1')) === null);
+    conferir('relâmpago exige parceiro', L.bloqueio(cmd(G2, 'relampago')) === L.MSG_PARCEIRO);
+    const s1 = S.getSaldo(b);
+    L.comContexto(G2, () => S.addSaldo(b, 100, 'evento', 'teste'));
+    conferir('evento de servidor não parceiro não dá pontos', S.getSaldo(b) === s1);
+    L.comContexto(G2, () => S.addSaldo(b, 10, 'duelo_premio', 'teste'));
+    conferir('pontos de jogo valem em qualquer servidor', S.getSaldo(b) === s1 + 10);
+    L.setServidor(G2, { parceiro: 1 });
+    L.comContexto(G2, () => S.addSaldo(b, 100, 'evento', 'teste'));
+    conferir('parceiro dá pontos de evento', S.getSaldo(b) === s1 + 110 && L.bloqueio(cmd(G2, 'relampago')) === null);
+    L.setServidor(G2, { parceiro: 0 });
+    // Publicação da rodada no outro servidor (cliente falso do Discord).
+    const enviados = [];
+    const editados = [];
+    const canalFalso = { id: CANAL2, guildId: G2, isSendable: () => true, isTextBased: () => true,
+        send: async (p) => { enviados.push(p); return { id: String(900000 + enviados.length), url: 'https://discord.com/x' }; },
+        messages: { fetch: async () => ({ edit: async (p) => { editados.push(p); } }) } };
+    const clienteFalso = { guilds: { cache: new Map([[G2, {}]]) }, channels: { fetch: async (id) => (id === CANAL2 ? canalFalso : null) } };
+    const rodadaAberta = rs.getRodadaAberta(g);
+    const n1 = await pub.publicarNosServidores(clienteFalso, rodadaAberta);
+    const n2 = await pub.publicarNosServidores(clienteFalso, rodadaAberta);
+    const botoes = JSON.stringify(enviados[0]?.components?.map((c) => (c.toJSON ? c.toJSON() : c)) ?? []);
+    conferir('rodada publicada no outro servidor uma vez só', n1 === 1 && n2 === 0);
+    conferir('sem botão de CHZ no outro servidor', !botoes.includes('apostar-chz') && botoes.includes('palpitar:'));
+    await pub.marcarRodadaFechadaNoCanal(clienteFalso, rodadaAberta, cfgS.getOrCreate(g));
+    conferir('rodada marcada como fechada no outro servidor', editados.length === 1 && editados[0].components.length === 0);
+    const antesRes = enviados.length;
+    await pubRes.publicarResultadosNosServidores(clienteFalso, rodadaAberta);
+    await pubRes.publicarResultadosNosServidores(clienteFalso, rodadaAberta);
+    conferir('resultados no outro servidor uma vez só', enviados.length === antesRes + 1);
+    const guildFalsa = { members: { fetch: async ({ user }) => new Map(user.filter((u) => u === a).map((u) => [u, {}])) } };
+    const pres = await L.membrosPresentes(guildFalsa, [a, b]);
+    conferir('ranking do servidor filtra membros', pres.has(a) && !pres.has(b));
+    conferir('canais de anúncio incluem o servidor', (L.setServidor(G2, { canal_anuncios_id: CANAL2 }), L.canaisAnuncio().some((c) => c.guildId === G2)));
+    const todosCmds = reg.allCommands().map((c) => c.data.name);
+    conferir('comandos da liga ficam só no oficial', [...L.COMANDOS_DO_OFICIAL].every((n) => todosCmds.includes(n) || n === 'chz'), [...L.COMANDOS_DO_OFICIAL].filter((n) => !todosCmds.includes(n)).join(', '));
+
     console.log('\nRotas do site');
     const fastify = require('fastify')();
     req('http/routes/comunidade').registerComunidadeRoutes(fastify);

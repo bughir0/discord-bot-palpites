@@ -11,8 +11,23 @@ function getCanalPalpites(config) {
 function getCanalResultados(config) {
     return config.canal_resultados_id;
 }
+/** Campos que valem para a liga inteira (vêm sempre do servidor oficial). */
+const CAMPOS_LIGA = ['campeonato_id', 'pontos_exato', 'pontos_vencedor', 'aposta_mult_exato', 'aposta_mult_vencedor', 'auto_verificar', 'auto_abrir_rodada'];
+exports.CAMPOS_LIGA = CAMPOS_LIGA;
 class ConfigService {
     getOrCreate(guildId) {
+        const propria = this.getOrCreateProprio(guildId);
+        const liga = config_1.env.discordGuildId;
+        if (!liga || guildId === liga)
+            return propria;
+        const oficial = this.getOrCreateProprio(liga);
+        const junto = { ...propria };
+        for (const c of CAMPOS_LIGA)
+            junto[c] = oficial[c];
+        return junto;
+    }
+    /** A linha do próprio servidor, sem misturar com a liga. */
+    getOrCreateProprio(guildId) {
         const db = (0, database_1.getDb)();
         let config = db
             .prepare('SELECT * FROM guild_config WHERE guild_id = ?')
@@ -36,6 +51,8 @@ class ConfigService {
         this.getOrCreate(guildId);
         const db = (0, database_1.getDb)();
         const entries = Object.entries(fields).filter(([, v]) => v !== undefined);
+        if (config_1.env.discordGuildId && guildId !== config_1.env.discordGuildId && entries.some(([k]) => CAMPOS_LIGA.includes(k)))
+            throw new Error('Essa regra vale para a liga inteira do Palpito e só o servidor oficial pode mudar.');
         if (entries.length === 0)
             return this.getOrCreate(guildId);
         const setClause = entries.map(([key]) => `${key} = ?`).join(', ');
@@ -45,12 +62,18 @@ class ConfigService {
     }
     listAutoAbrirGuilds() {
         return (0, database_1.getDb)()
-            .prepare(`SELECT * FROM guild_config WHERE auto_abrir_rodada = 1 AND canal_palpites_id IS NOT NULL`)
-            .all();
+            .prepare(`SELECT * FROM guild_config WHERE auto_abrir_rodada = 1 AND canal_palpites_id IS NOT NULL AND guild_id = ?`)
+            .all(config_1.env.discordGuildId);
     }
     /** Cargo a marcar ao abrir rodada — primeiro o da guild, depois o padrão do .env. */
     getCargoPalpitesId(config) {
         return config.cargo_palpites_id ?? config_1.env.palpiteCargoId ?? null;
+    }
+    /** Servidores (fora o oficial) com canal de palpites configurado: recebem a rodada da liga. */
+    listServidoresComCanal() {
+        return (0, database_1.getDb)()
+            .prepare(`SELECT * FROM guild_config WHERE canal_palpites_id IS NOT NULL AND guild_id <> ?`)
+            .all(config_1.env.discordGuildId ?? '');
     }
     listSeasonChannels() {
         return (0, database_1.getDb)()

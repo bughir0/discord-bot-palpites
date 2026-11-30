@@ -91,7 +91,7 @@ async function handleAutocomplete(interaction) {
         await interaction.respond([]);
         return;
     }
-    const rodada = rodadaService_1.rodadaService.getRodadaAberta(interaction.guildId);
+    const rodada = rodadaService_1.rodadaService.getRodadaAberta(require("../config").env.discordGuildId);
     if (!rodada) {
         await interaction.respond([]);
         return;
@@ -108,7 +108,7 @@ async function handleAutocomplete(interaction) {
 }
 exports.handleAutocomplete = handleAutocomplete;
 exports.opcoesJogosAbertos = function opcoesJogosAbertos(guildId, texto) {
-    const rodada = rodadaService_1.rodadaService.getRodadaAberta(guildId);
+    const rodada = rodadaService_1.rodadaService.getRodadaAberta(require("../config").env.discordGuildId);
     if (!rodada)
         return [];
     const busca = String(texto ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -259,7 +259,7 @@ exports.abrirRodada = {
             const canalId = config.canal_palpites_id ?? interaction.channelId;
             const numeroRodadaOption = interaction.options.getInteger('rodada');
             const abrir = async (numero, rodadaApiCache, extra) => {
-                const { rodada, partidas, encerradaAnterior } = await rodadaService_1.rodadaService.abrirRodada(interaction.guildId, canalId, numero, config.campeonato_id, rodadaApiCache);
+                const { rodada, partidas, encerradaAnterior } = await rodadaService_1.rodadaService.abrirRodada(require("../config").env.discordGuildId, canalId, numero, config.campeonato_id, rodadaApiCache);
                 const fechada = extra?.rodadaEncerrada ?? encerradaAnterior;
                 if (fechada) {
                     await (0, publicarRodada_1.marcarRodadaFechadaNoCanal)(interaction.client, fechada, config);
@@ -282,7 +282,7 @@ exports.abrirRodada = {
                 await abrir(numeroRodadaOption);
                 return;
             }
-            const resultado = await rodadaService_1.rodadaService.detectarProximaRodadaAbertaApi(interaction.guildId, config.campeonato_id);
+            const resultado = await rodadaService_1.rodadaService.detectarProximaRodadaAbertaApi(require("../config").env.discordGuildId, config.campeonato_id);
             switch (resultado.tipo) {
                 case 'abrir':
                     await abrir(resultado.numero, resultado.rodadaApi, {
@@ -333,7 +333,7 @@ exports.reenviarRodada = {
         try {
             const config = configService_1.configService.getOrCreate(interaction.guildId);
             const canalId = config.canal_palpites_id ?? interaction.channelId;
-            const { rodada, partidas } = rodadaService_1.rodadaService.getDadosRodadaAberta(interaction.guildId);
+            const { rodada, partidas } = rodadaService_1.rodadaService.getDadosRodadaAberta(require("../config").env.discordGuildId);
             await (0, publicarRodada_1.publicarEmbedRodada)(interaction.client, rodada, partidas, config, canalId);
             await interaction.editReply({
                 embeds: [
@@ -360,12 +360,12 @@ exports.fecharRodada = {
             return;
         try {
             const config = configService_1.configService.getOrCreate(interaction.guildId);
-            const rodada = rodadaService_1.rodadaService.fecharRodada(interaction.guildId);
+            const rodada = rodadaService_1.rodadaService.fecharRodada(require("../config").env.discordGuildId);
             await (0, publicarRodada_1.marcarRodadaFechadaNoCanal)(interaction.client, rodada, config);
             let extraAuto = '';
             if (config.auto_abrir_rodada && config.canal_palpites_id) {
                 try {
-                    const abriu = await (0, abrirRodada_1.tentarAbrirRodadaGuild)(interaction.client, interaction.guildId);
+                    const abriu = await (0, abrirRodada_1.tentarAbrirRodadaGuild)(interaction.client, require("../config").env.discordGuildId);
                     if (abriu)
                         extraAuto = `\n\n${abriu.replace(/^guild \S+: /, 'Abertura automática: ')}.`;
                 }
@@ -410,7 +410,7 @@ exports.reabrirRodada = {
             const republicar = interaction.options.getBoolean('republicar') ?? true;
             const forcar = interaction.options.getBoolean('forcar') ?? false;
             const canalId = config.canal_palpites_id ?? interaction.channelId;
-            const resultado = await rodadaService_1.rodadaService.reabrirRodada(interaction.guildId, numeroRodada, config.campeonato_id, { forcar });
+            const resultado = await rodadaService_1.rodadaService.reabrirRodada(require("../config").env.discordGuildId, numeroRodada, config.campeonato_id, { forcar });
             const { rodada, partidas, jaEstavaAberta, resetResultados } = resultado;
             let embedRepublicado = false;
             if (republicar) {
@@ -461,7 +461,7 @@ exports.palpite = {
             return;
         await interaction.deferReply({ flags: discord_js_1.MessageFlags.Ephemeral });
         try {
-            const rodada = rodadaService_1.rodadaService.getRodadaAberta(interaction.guildId);
+            const rodada = rodadaService_1.rodadaService.getRodadaAberta(require("../config").env.discordGuildId);
             if (!rodada) {
                 await interaction.editReply({ embeds: [(0, builders_1.buildErrorEmbed)('Nenhuma rodada aberta no momento.')] });
                 return;
@@ -508,7 +508,7 @@ exports.apostar = {
             return;
         await interaction.deferReply({ flags: discord_js_1.MessageFlags.Ephemeral });
         try {
-            const rodada = rodadaService_1.rodadaService.getRodadaAberta(interaction.guildId);
+            const rodada = rodadaService_1.rodadaService.getRodadaAberta(require("../config").env.discordGuildId);
             if (!rodada) {
                 await interaction.editReply({ embeds: [(0, builders_1.buildErrorEmbed)('Nenhuma rodada aberta no momento.')] });
                 return;
@@ -547,7 +547,7 @@ exports.meusPalpites = {
     async execute(interaction) {
         if (!interaction.guildId)
             return;
-        await interaction.reply(montarMeusPalpites(interaction.guildId, interaction.user, null));
+        await interaction.reply(montarMeusPalpites(require("../config").env.discordGuildId, interaction.user, null));
     },
 };
 /**
@@ -597,22 +597,33 @@ exports.ranking = {
         .setName('tipo')
         .setDescription('Ranking da rodada ou geral')
         .setRequired(false)
-        .addChoices({ name: 'Rodada atual', value: 'rodada' }, { name: 'Geral (temporada)', value: 'geral' })),
+        .addChoices({ name: 'Rodada atual', value: 'rodada' }, { name: 'Geral (temporada)', value: 'geral' }, { name: 'Só deste servidor (temporada)', value: 'servidor' })),
     async execute(interaction) {
         if (!interaction.guildId)
             return;
         await interaction.deferReply();
         const config = configService_1.configService.getOrCreate(interaction.guildId);
         const tipo = interaction.options.getString('tipo') ?? 'rodada';
+        if (tipo === 'servidor') {
+            // Liga pública: o ranking geral, só com quem é membro deste servidor.
+            const todos = rodadaService_1.rodadaService.getRankingGeral(require("../config").env.discordGuildId);
+            const presentes = await require("../services/liga").membrosPresentes(interaction.guild, todos.map((e) => e.discord_user_id));
+            const entries = todos.filter((e) => presentes.has(e.discord_user_id));
+            await interaction.editReply({
+                embeds: [(0, builders_1.buildRankingEmbed)(entries, config, `Ranking de ${interaction.guild?.name ?? 'este servidor'}`)],
+                components: [],
+            });
+            return;
+        }
         if (tipo === 'geral') {
-            const entries = rodadaService_1.rodadaService.getRankingGeral(interaction.guildId);
+            const entries = rodadaService_1.rodadaService.getRankingGeral(require("../config").env.discordGuildId);
             await interaction.editReply({
                 embeds: [(0, builders_1.buildRankingEmbed)(entries, config, 'Ranking Geral')],
                 components: (0, builders_1.buildRankingComponents)('geral', 0, entries.length),
             });
             return;
         }
-        const rodada = rodadaService_1.rodadaService.getRodadaAberta(interaction.guildId);
+        const rodada = rodadaService_1.rodadaService.getRodadaAberta(require("../config").env.discordGuildId);
         if (!rodada) {
             await interaction.editReply({
                 embeds: [(0, builders_1.buildErrorEmbed)('Nenhuma rodada aberta. Use `/ranking tipo:Geral`.')],
@@ -923,8 +934,8 @@ exports.resultado = {
         const config = configService_1.configService.getOrCreate(interaction.guildId);
         const numeroRodada = interaction.options.getInteger('rodada');
         const rodada = numeroRodada
-            ? rodadaService_1.rodadaService.getRodadaByNumero(interaction.guildId, numeroRodada)
-            : rodadaService_1.rodadaService.getRodadaComPendencias(interaction.guildId);
+            ? rodadaService_1.rodadaService.getRodadaByNumero(require("../config").env.discordGuildId, numeroRodada)
+            : rodadaService_1.rodadaService.getRodadaComPendencias(require("../config").env.discordGuildId);
         if (!rodada) {
             await interaction.editReply({
                 embeds: [
@@ -1083,7 +1094,7 @@ async function handleButton(interaction) {
         return;
     }
     if (action === 'meus-palpites') {
-        await interaction.reply(montarMeusPalpites(interaction.guildId, interaction.user, Number(parts[1]) || null));
+        await interaction.reply(montarMeusPalpites(require("../config").env.discordGuildId, interaction.user, Number(parts[1]) || null));
         return;
     }
     if (action === 'ranking-rodada') {
@@ -1106,7 +1117,7 @@ async function handleButton(interaction) {
         const scope = parts[1];
         const page = Number(parts[2] ?? 0);
         if (scope === 'geral') {
-            const entries = rodadaService_1.rodadaService.getRankingGeral(interaction.guildId);
+            const entries = rodadaService_1.rodadaService.getRankingGeral(require("../config").env.discordGuildId);
             await interaction.update({
                 embeds: [(0, builders_1.buildRankingEmbed)(entries, config, 'Ranking Geral', page)],
                 components: (0, builders_1.buildRankingComponents)('geral', page, entries.length),

@@ -31,22 +31,25 @@ async function sincronizarComandos(client) {
     if (process.env.AUTO_REGISTER_COMMANDS === 'false')
         return;
     try {
-        const body = (0, registry_1.allCommands)().map((c) => c.data.toJSON());
-        const hash = (0, node_crypto_1.createHash)('sha256').update(JSON.stringify(body)).digest('hex');
+        const todos = (0, registry_1.allCommands)().map((c) => c.data.toJSON());
+        // Liga pública: comandos que só o servidor oficial usa ficam registrados só nele (os outros servidores nem veem).
+        const soOficial = require("../services/liga").COMANDOS_DO_OFICIAL;
+        const guildId = process.env.DISCORD_GUILD_ID;
+        const body = guildId ? todos.filter((c) => !soOficial.has(c.name)) : todos;
+        const oficiais = guildId ? todos.filter((c) => soOficial.has(c.name)) : [];
+        const hash = (0, node_crypto_1.createHash)('sha256').update(JSON.stringify([body, oficiais, guildId])).digest('hex');
         const db = (0, database_1.getDb)();
         db.exec(`CREATE TABLE IF NOT EXISTS app_kv (k TEXT PRIMARY KEY, v TEXT)`);
         const anterior = db.prepare(`SELECT v FROM app_kv WHERE k = 'commands_hash'`).get()?.v;
         if (anterior === hash)
             return;
         await client.application.commands.set(body);
-        // Igual ao `npm run register`: tira cópias antigas registradas só na guild (evita duplicados).
-        const guildId = process.env.DISCORD_GUILD_ID;
         if (guildId) {
             const guild = await client.guilds.fetch(guildId).catch(() => null);
-            await guild?.commands.set([]).catch(() => null);
+            await guild?.commands.set(oficiais);
         }
         db.prepare(`INSERT INTO app_kv (k, v) VALUES ('commands_hash', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v`).run(hash);
-        logger_1.log.info(`Slash commands atualizados no Discord (${body.length} comandos). Pode levar alguns minutos para aparecer em todos os clientes.`);
+        logger_1.log.info(`Slash commands atualizados: ${body.length} em todos os servidores e ${oficiais.length} só no servidor oficial. Pode levar alguns minutos para aparecer.`);
     }
     catch (error) {
         logger_1.log.error('Não consegui registrar os slash commands (rode `npm run register`):', error);

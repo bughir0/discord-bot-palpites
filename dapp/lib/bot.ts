@@ -22,6 +22,9 @@ async function pegar<T extends { ok: true }>(caminho: string, ms: number): Promi
 }
 class NaoExiste extends Error {}
 
+/** Link de convite do bot e quantos servidores jogam a liga. */
+export const carregarConvite = () => buscarBot<{ ok: true; url: string; servidores: number | null }>("/api/convite", 3600, 4000);
+
 /** null quando o bot não respondeu, não tem a rota ou o recurso não existe. */
 export async function buscarBot<T extends { ok: true }>(caminho: string, revalidate: number, ms = 12000): Promise<T | null> {
   try {

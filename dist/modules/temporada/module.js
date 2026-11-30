@@ -96,6 +96,13 @@ function telaVisuais(uid, tipo = 'titulo') {
     if (V.opcao('visuais_ativo') !== '1')
         e.addFields({ name: 'Loja fechada', value: 'A equipe fechou a loja por enquanto. Você ainda pode equipar o que já tem.' });
     const comps = [linha(...['titulo', 'moldura', 'selo', 'cor'].map((t) => botao(`vis:${t}`, ROTULO_TIPO[t], null, t === tipo ? S.Primary : S.Secondary)))];
+    const Lg = require("../../services/liga");
+    const g = Lg.guildDoContexto();
+    if (tipo === 'cor' && g && !Lg.ehOficial(g)) {
+        e.setDescription(`Seu saldo: **${fmt(saldo)} pts**\n\n🎨 As **cores de nome** são cargos do servidor oficial do Palpito, então só dá para comprar e usar lá. Títulos, molduras e selos valem em qualquer servidor e no site.`);
+        comps.push(linha(menu()));
+        return { embeds: [e], components: comps };
+    }
     const aVenda = itens.filter((it) => !tem.has(`${tipo}:${it.id}`));
     if (aVenda.length && V.opcao('visuais_ativo') === '1') {
         comps.push(linha(new discord_js_1.StringSelectMenuBuilder().setCustomId(`tp:vis-ver:${tipo}`).setPlaceholder('Comprar um item')
@@ -124,6 +131,9 @@ function telaConfirmarCompra(uid, tipo, id) {
 /** Aplica a cor (cargo) escolhida e tira as outras cores da loja. */
 async function aplicarCor(membro, roleId) {
     if (!membro?.roles)
+        return;
+    // Os cargos de cor são do servidor oficial.
+    if (membro.guild && !require("../../services/liga").ehOficial(membro.guild.id))
         return;
     const todas = V.cores().map((c) => c.roleId);
     try {
@@ -680,19 +690,29 @@ async function lidar(i) {
 
 /* ================================================================ rotinas */
 async function anunciar(client, payload, canalId) {
-    const id = canalId || C.getConfig(guildId())?.canal_resumo_id;
-    if (!id)
+    const L = require("../../services/liga");
+    const outros = L.canaisAnuncio().filter((c) => !L.ehOficial(c.guildId)).map((c) => c.canal);
+    const oficial = canalId || C.getConfig(guildId())?.canal_resumo_id;
+    const canais = [...(oficial ? [oficial] : []), ...outros];
+    if (!canais.length)
         return false;
-    try {
-        const ch = await client.channels.fetch(id);
-        if (!ch?.isTextBased())
-            return false;
-        await ch.send({ allowedMentions: { parse: [] }, ...payload });
-        return true;
-    }
-    catch (e) {
-        logger_1.log.warn(`temporada: não consegui anunciar no canal ${id}:`, e?.message ?? e);
-        return false;
+    return (await L.enviarEmTodos(client, canais, { allowedMentions: { parse: [] }, ...payload })) > 0;
+}
+/** Cargo do rei em cada servidor da liga: tira de quem perdeu, dá a quem é rei e é membro dali. */
+async function cargosReiNosServidores(client, r) {
+    const L = require("../../services/liga");
+    for (const s of L.servidoresAtivos().filter((x) => x.cargo_rei_id && !L.ehOficial(x.guild_id))) {
+        const guild = await client.guilds.fetch(s.guild_id).catch(() => null);
+        if (!guild)
+            continue;
+        for (const u of r.anteriores.filter((x) => !r.reis.includes(x))) {
+            const m = await guild.members.fetch(u).catch(() => null);
+            await m?.roles.remove(s.cargo_rei_id, 'Rei da rodada: nova rodada').catch(() => null);
+        }
+        for (const u of r.reis) {
+            const m = await guild.members.fetch(u).catch(() => null);
+            await m?.roles.add(s.cargo_rei_id, `Rei da ${r.rodada.numero_rodada}ª rodada`).catch(() => null);
+        }
     }
 }
 async function rotinaRei(client) {
@@ -711,6 +731,7 @@ async function rotinaRei(client) {
             await m?.roles.add(cargo, `Rei da ${r.rodada.numero_rodada}ª rodada`).catch((e) => logger_1.log.warn('Rei da rodada: não consegui dar o cargo:', e?.message ?? e));
         }
     }
+    await cargosReiNosServidores(client, r).catch((e) => logger_1.log.warn('Rei da rodada nos servidores:', e?.message ?? e));
     const lista = r.reis.map((u) => `<@${u}>`).join(', ');
     await anunciar(client, {
         embeds: [embed(`👑 Rei${r.reis.length > 1 ? 's' : ''} da ${r.rodada.numero_rodada}ª rodada`).setDescription(`${lista} fe${r.reis.length > 1 ? 'zeram' : 'z'} **${fmt(r.pontos)} pts** de palpite, o melhor da rodada.${r.premio ? ` Prêmio: **+${fmt(r.premio)} pts**.` : ''}${cargo ? `\nO cargo <@&${cargo}> fica até a próxima rodada.` : ''}`)],

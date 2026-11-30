@@ -7,12 +7,23 @@ const builders_1 = require("../embeds/builders");
 const maintenanceMode_1 = require("../services/maintenanceMode");
 const logger_1 = require("../utils/logger");
 const estatisticas_1 = require("../services/estatisticas");
+const liga_1 = require("../services/liga");
 const DISCORD_UNKNOWN_INTERACTION = 10062;
 const MAINTENANCE_COMMAND = 'modo-manutencao';
 function registerInteractionEvent(client) {
-    client.on(discord_js_1.Events.InteractionCreate, async (interaction) => {
+    client.on(discord_js_1.Events.InteractionCreate, (interaction) => liga_1.comContexto(interaction.guildId, () => tratar(client, interaction)));
+}
+/** Uma interação, já dentro do contexto do servidor (liga pública). */
+async function tratar(client, interaction) {
+    {
         (0, estatisticas_1.registrarUso)(interaction);
         try {
+            const travado = interaction.isAutocomplete() ? null : liga_1.bloqueio(interaction);
+            if (travado) {
+                if (interaction.isRepliable() && !interaction.replied && !interaction.deferred)
+                    await interaction.reply({ embeds: [(0, builders_1.buildErrorEmbed)(travado)], flags: discord_js_1.MessageFlags.Ephemeral });
+                return;
+            }
             if (interaction.isChatInputCommand()) {
                 const command = client.commands.get(interaction.commandName);
                 if (!command)
@@ -89,5 +100,5 @@ function registerInteractionEvent(client) {
                 logger_1.log.error('Falha ao responder interação:', replyError);
             }
         }
-    });
+    }
 }

@@ -771,19 +771,21 @@ async function embedResumo() {
     e.setFooter({ text: 'Últimos 7 dias · use /perfil para ver o seu' }).setTimestamp(new Date());
     return { embeds: [e], components: comps };
 }
-async function publicarResumo(client, forcar = false) {
+async function publicarResumo(client, forcar = false, soServidor = null) {
+    const L = require("../../services/liga");
     const cfg = C.getConfig(guildId());
-    if (!cfg.canal_resumo_id)
-        return null;
     const semana = C.hojeBR();
-    if (!forcar && cfg.ultimo_resumo === semana)
+    // Liga pública: só no canal de anúncios de um servidor (pedido manual de lá) ou em todos.
+    const alvos = soServidor ? L.canaisAnuncio().filter((c) => c.guildId === soServidor) : L.canaisAnuncio();
+    if (!alvos.length)
         return null;
-    const canal = await client.channels.fetch(cfg.canal_resumo_id).catch(() => null);
-    if (!canal?.isTextBased())
+    if (!soServidor && !forcar && cfg.ultimo_resumo === semana)
         return null;
-    await canal.send(await embedResumo());
-    C.setConfig(guildId(), { ultimo_resumo: semana });
-    return canal.id;
+    const resumo = await embedResumo();
+    const enviados = await L.enviarEmTodos(client, alvos.map((c) => c.canal), resumo);
+    if (!soServidor)
+        C.setConfig(guildId(), { ultimo_resumo: semana });
+    return enviados ? alvos[0].canal : null;
 }
 const configCommand = {
     data: new discord_js_1.SlashCommandBuilder()
@@ -805,6 +807,9 @@ const configCommand = {
         if (sub === 'canal-resumo') {
             const canal = interaction.options.getChannel('canal');
             C.setConfig(gid, { canal_resumo_id: canal?.id ?? null });
+            const L = require("../../services/liga");
+            if (!L.ehOficial(gid))
+                L.setServidor(gid, { canal_anuncios_id: canal?.id ?? null });
             return interaction.reply({ content: canal ? `✅ O resumo semanal sai em <#${canal.id}> toda segunda, às 12h.` : 'Resumo semanal desligado.', ...efemero });
         }
         if (sub === 'bonus-sequencia') {
@@ -815,7 +820,8 @@ const configCommand = {
         if (sub === 'resumo-agora') {
             await interaction.deferReply(efemero);
             if (interaction.options.getBoolean('publicar')) {
-                const id = await publicarResumo(interaction.client, true);
+                const L = require("../../services/liga");
+                const id = await publicarResumo(interaction.client, true, L.ehOficial(gid) ? null : gid);
                 return interaction.editReply(id ? `✅ Publicado em <#${id}>.` : 'Configure o canal primeiro com `/comunidade-config canal-resumo`.');
             }
             return interaction.editReply(await embedResumo());

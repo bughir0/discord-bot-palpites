@@ -14,6 +14,17 @@ Manual de quem mantém o bot e o site. A documentação para membros e o guia da
 Banco: SQLite (`better-sqlite3`) em `DATABASE_PATH` (padrão `./data/palpites.db`), modo WAL. As tabelas são
 criadas e migradas sozinhas ao iniciar (`dist/db/*` e, para os recursos novos, dentro de cada serviço).
 
+## Bot público (vários servidores, uma liga)
+
+- `DISCORD_GUILD_ID` é o **servidor oficial**, dono da liga: as rodadas, os palpites, o ranking, as regras de pontuação, CHZ e a configuração dos prêmios ficam nele.
+- Cada servidor que adiciona o bot recebe a mensagem da rodada no próprio canal (`/servidor canais`) e joga a mesma liga. A publicação fica em `rodada_publicacoes`; a rotina de 15 em 15 min leva a rodada aberta a servidores novos. Resultados vão para cada servidor (`resultado_publicacoes`).
+- `guild_config` guarda canais e cargos de cada servidor; os campos da liga (`campeonato_id`, `pontos_*`, `aposta_mult_*`, `auto_*`) sempre vêm do oficial (`configService.getOrCreate`) e só o oficial os muda.
+- Comandos da liga (abrir/fechar rodada, pontos manuais, CHZ, `/equipe`, `/config-jogos`, `/parceiros`...) são registrados só no servidor oficial; `services/liga.js` também bloqueia esses comandos, subcomandos (`/copa criar`, `/bolao-temporada abrir`...) e os botões de CHZ fora do oficial.
+- **Parceiros:** pontos criados pela equipe de um servidor (evento, quiz, relâmpago, prêmio de bingo, ajustes) só valem se o servidor for parceiro (`/parceiros`). O controle é feito em `addSaldo` pelo contexto da interação (`AsyncLocalStorage`).
+- Anúncios da liga (rei, divisões, copa, resumo semanal) e gols ao vivo vão para o canal do oficial e para os canais de anúncios/ao vivo de cada servidor (tabela `servidores`). Cargo do rei: `/config-jogos rei` no oficial e `/servidor cargos rei` nos outros. Cargos de time e cores de nome existem só no oficial.
+- Site: qualquer conta do Discord com 7+ dias palpita (Grátis e Pimentinhas); CHZ e carteira exigem ser membro do oficial. `GET /api/convite` devolve o link para adicionar o bot (permissões 268823632).
+- Intents privilegiadas (Server Members e Message Content): com mais de 100 servidores, o Discord exige verificar o bot e justificar essas intents.
+
 ## Estrutura do bot (`dist/`)
 
 - `index.js` liga tudo: banco, cliente do Discord, eventos, rotinas e servidor HTTP.
@@ -33,6 +44,7 @@ criadas e migradas sozinhas ao iniciar (`dist/db/*` e, para os recursos novos, d
 | ajuda | `/ajuda` e `/ajuda-staff` | `modules/ajuda/module.js` |
 | estatisticas | `/estatisticas`, nomes e fotos (cache em `pessoas_cache`) | `services/estatisticas.js` |
 | comunidade | Perfil, conquistas, sequência, ligas, duelos, relâmpago, lembretes, resumo semanal | `services/comunidade.js`, `modules/comunidade/module.js` |
+| servidores | Liga pública: `/servidor` (canais e cargos de cada servidor), `/parceiros`, boas-vindas ao entrar num servidor, publicação da rodada nos servidores | `modules/servidores/module.js`, `services/liga.js` |
 | painel | Central do Palpito (`/setup-painel`): botões e menus que chamam as mesmas funções dos comandos (`pn:*`) | `modules/painel/module.js` |
 | extras | Missões, coringa, bolão da temporada, times, indicação, zebra, ao vivo, backup, alertas, economia, relatório | `services/extras.js`, `modules/extras/module.js` |
 | temporada | Loja de visuais, Rei da rodada, divisões, Copa do servidor, álbum de figurinhas, números por time, comparação, retrospectiva e `/config-jogos` (telas `tp:*`, também usadas pela Central) | `services/visuais.js`, `services/competicoes.js`, `services/album.js`, `services/analise.js`, `modules/temporada/module.js` |

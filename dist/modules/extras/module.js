@@ -133,6 +133,9 @@ const meuTimeCommand = {
 /** Grava o time e troca o cargo do time, se a administração configurou (/equipe cargo-time). */
 async function aplicarTime(membro, userId, time) {
     const anterior = X.setTime(userId, time);
+    // Os cargos de time são do servidor oficial.
+    if (membro?.guild && !require("../../services/liga").ehOficial(membro.guild.id))
+        return anterior;
     try {
         const velho = X.cargoDoTime(anterior);
         if (velho && velho !== X.cargoDoTime(time))
@@ -509,8 +512,9 @@ async function rotinaPagamentos(client) {
     }
 }
 async function rotinaAoVivo(client) {
-    const canal = X.cfg().canal_ao_vivo_id;
-    if (!canal)
+    const L = require("../../services/liga");
+    const canais = L.canaisAoVivo(X.cfg().canal_ao_vivo_id);
+    if (!canais.length)
         return;
     const { getApiUsageToday } = require("../../services/apiQuota");
     const { buscarRodada, isApiQuotaExhausted } = require("../../services/apiFutebol");
@@ -538,7 +542,7 @@ async function rotinaAoVivo(client) {
                 const texto = ev.tipo === 'gol'
                     ? `⚽ **GOL do ${esc(ev.marcou)}!**\n${placar}\n${ev.vivos} de ${ev.total} palpites ainda podem cravar o placar.`
                     : `🏁 **Fim de jogo:** ${placar}\n${ev.cravaram ? `🎯 ${pl(ev.cravaram, 'pessoa cravou', 'pessoas cravaram')}!` : 'Ninguém cravou o placar.'} A pontuação sai com a conferência dos resultados.`;
-                await enviarCanal(client, canal, { content: texto });
+                await L.enviarEmTodos(client, canais, { content: texto, allowedMentions: { parse: [] } });
             }
         }
     }

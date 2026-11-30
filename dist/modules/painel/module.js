@@ -327,7 +327,11 @@ function modalPalpite(uid, p, atual) {
 }
 function telaRodada() {
     const r = rodadaAberta() ?? C.db().prepare(`SELECT * FROM rodadas WHERE guild_id = ? ORDER BY id DESC LIMIT 1`).get(guildId());
-    const link = r?.message_id ? `https://discord.com/channels/${r.guild_id}/${r.channel_id}/${r.message_id}` : null;
+    // Liga pública: em outro servidor, o link vai para a mensagem da rodada publicada ali.
+    const Lg = require("../../services/liga");
+    const g = Lg.guildDoContexto();
+    const pubAqui = r && g && !Lg.ehOficial(g) ? Lg.db().prepare(`SELECT * FROM rodada_publicacoes WHERE rodada_id = ? AND guild_id = ?`).get(r.id, g) : null;
+    const link = pubAqui ? `https://discord.com/channels/${g}/${pubAqui.channel_id}/${pubAqui.message_id}` : g && !Lg.ehOficial(g) ? null : r?.message_id ? `https://discord.com/channels/${r.guild_id}/${r.channel_id}/${r.message_id}` : null;
     const site = siteUrl('/palpites');
     const botoes = [];
     if (link)

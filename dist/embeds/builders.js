@@ -214,14 +214,16 @@ function buildMensagemAberturaRodada(rodada, totalJogos, config, cargoId) {
         '❓ Primeira vez? Use `/ajuda` para ver o passo a passo.\n\n' +
         mencao).trimEnd();
 }
-function buildRodadaComponents(rodadaId) {
-    // Ordem: Palpito CHZ/Fan Token · Palpito Pimentinhas · Palpito Grátis · Meus palpites
+function buildRodadaComponents(rodadaId, opcoes = {}) {
+    // Ordem: Palpito CHZ/Fan Token · Palpito Pimentinhas · Palpito Grátis · Meus palpites.
+    // Liga pública: o botão de CHZ só aparece no servidor oficial (opcoes.chz === false nos outros).
+    const chz = new discord_js_1.ButtonBuilder()
+        .setCustomId(`apostar-chz:${rodadaId}`)
+        .setLabel('Palpito CHZ/Fan Token')
+        .setStyle(discord_js_1.ButtonStyle.Danger)
+        .setEmoji('💰');
     return [
-        new discord_js_1.ActionRowBuilder().addComponents(new discord_js_1.ButtonBuilder()
-            .setCustomId(`apostar-chz:${rodadaId}`)
-            .setLabel('Palpito CHZ/Fan Token')
-            .setStyle(discord_js_1.ButtonStyle.Danger)
-            .setEmoji('💰'), new discord_js_1.ButtonBuilder()
+        new discord_js_1.ActionRowBuilder().addComponents(...(opcoes.chz === false ? [] : [chz]), new discord_js_1.ButtonBuilder()
             .setCustomId(`apostar:${rodadaId}`)
             .setLabel('Palpito Pimentinhas')
             .setStyle(discord_js_1.ButtonStyle.Success)

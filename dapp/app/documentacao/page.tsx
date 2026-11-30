@@ -122,6 +122,7 @@ function ConteudoPt() {
         <ul>
           <li>Tudo começa no canal da rodada, na mensagem <strong>PALPITES — Nª RODADA</strong>, ou no site em <a className="underline" href="/palpites">/palpites</a> com a sua conta do Discord.</li>
           <li><C>/ajuda</C> no Discord mostra este manual em partes; <C>/perfil</C> mostra como você está indo.</li>
+          <li><strong>Uma liga, vários servidores:</strong> o Palpito pode estar em qualquer servidor do Discord. Todos jogam a mesma rodada, com os mesmos pontos e o mesmo ranking; <C>/ranking tipo:Só deste servidor</C> mostra só quem é do seu servidor.</li>
           <li>Quer lembrete antes dos jogos? <C>/preferencias lembretes:True</C>.</li>
           <li><strong>Não gosta de comandos?</strong> Use a <strong>Central do Palpito</strong>, a mensagem fixa com botões no servidor: perfil, missões, coringa, duelo, ligas, bolão, time, lembretes e indicação, tudo com um toque.</li>
         </ul>
@@ -265,8 +266,17 @@ function ConteudoPt() {
       </Bloco>
 
       <Bloco id="equipe" titulo="Manual da equipe">
-        <h3>Configuração inicial</h3>
+        <h3>Colocar o Palpito no seu servidor</h3>
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>Use o botão <strong>Adicionar ao seu servidor</strong> na página inicial do site.</li>
+          <li><C>/servidor canais palpites:#canal</C>: onde a rodada aparece. Opcional: <C>resultados</C>, <C>anuncios</C> (rei da rodada, divisões, copa e resumo) e <C>ao-vivo</C> (gols).</li>
+          <li><C>/servidor cargos</C>: cargo marcado quando a rodada abre e cargo do Rei da rodada (deixe abaixo do cargo do bot).</li>
+          <li><C>/setup-painel</C>: publica a Central do Palpito. A rodada aberta chega no canal em até 15 minutos; <C>/servidor publicar-rodada</C> publica na hora.</li>
+        </ol>
+        <p>Eventos, quiz, bingo, loja e tickets funcionam em qualquer servidor. Para eventos, quiz, relâmpago e bingo com prêmio darem pontos da liga, o servidor precisa ser <strong>parceiro</strong>: peça à equipe do Palpito no servidor oficial. CHZ/Fan Token, regras de pontuação, prêmios, copa e bolão são da liga e ficam com a equipe do servidor oficial.</p>
+        <h3>Configuração inicial (servidor oficial)</h3>
         <ul>
+          <li><C>/parceiros adicionar</C> e <C>/parceiros lista</C>: servidores parceiros da liga.</li>
           <li><C>/config canal-palpites</C>, <C>/config canal-resultados</C>, <C>/config auto-abrir-rodada</C> (abre às 8h, 14h e 20h) e <C>/config pontuacao</C>.</li>
           <li><C>/comunidade-config canal-resumo</C>: canal do resumo semanal (segunda, 12h).</li>
           <li><C>/equipe canais</C>: canal da equipe (relatório mensal e alertas), canal de backup (privado!) e canal de avisos ao vivo.</li>
@@ -332,6 +342,9 @@ function ConteudoEn() {
           <strong>Palpito</strong> is the community&apos;s Brasileirão prediction bot on Discord. Every round it posts the matches, you call the score before kickoff and you earn points when you get it right. Points can be spent in the shop, at bingo, on Pimentinhas and in duels.
         </p>
         <p>The bot and its commands are in Portuguese. Commands are shown here exactly as you type them on Discord.</p>
+        <p>
+          <strong>One league, many servers:</strong> Palpito can be added to any Discord server. Everyone plays the same round, with the same points and the same leaderboard; <C>/ranking tipo:Só deste servidor</C> shows only the members of your server.
+        </p>
         <ul>
           <li>It all starts in the round channel, in the <strong>PALPITES — Nª RODADA</strong> message, or on the site at <a className="underline" href="/palpites">/palpites</a> with your Discord account.</li>
           <li><C>/ajuda</C> on Discord shows this manual in parts; <C>/perfil</C> shows how you&apos;re doing.</li>
@@ -481,8 +494,17 @@ function ConteudoEn() {
       </Bloco>
 
       <Bloco id="equipe" titulo="Staff manual">
-        <h3>Initial setup</h3>
+        <h3>Add Palpito to your server</h3>
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>Use the <strong>Add to your server</strong> button on the site&apos;s home page.</li>
+          <li><C>/servidor canais palpites:#channel</C>: where the round is posted. Optional: <C>resultados</C> (results), <C>anuncios</C> (Round King, divisions, cup and weekly recap) and <C>ao-vivo</C> (live goals).</li>
+          <li><C>/servidor cargos</C>: role pinged when the round opens and the Round King role (keep it below the bot&apos;s role).</li>
+          <li><C>/setup-painel</C>: posts the Palpito Hub. The open round reaches the channel within 15 minutes; <C>/servidor publicar-rodada</C> posts it right away.</li>
+        </ol>
+        <p>Events, quizzes, bingo, the shop and tickets work in any server. For events, quizzes, flash predictions and bingo prizes to award league points, the server must be a <strong>partner</strong>: ask the Palpito staff on the official server. CHZ/Fan Token, scoring rules, prizes, the cup and the season pool belong to the league and are run by the official server&apos;s staff.</p>
+        <h3>Initial setup (official server)</h3>
         <ul>
+          <li><C>/parceiros adicionar</C> and <C>/parceiros lista</C>: the league&apos;s partner servers.</li>
           <li><C>/config canal-palpites</C>, <C>/config canal-resultados</C>, <C>/config auto-abrir-rodada</C> (opens at 8am, 2pm and 8pm) and <C>/config pontuacao</C>.</li>
           <li><C>/comunidade-config canal-resumo</C>: channel for the weekly recap (Monday, noon).</li>
           <li><C>/equipe canais</C>: staff channel (monthly report and alerts), backup channel (keep it private!) and live alerts channel.</li>

@@ -1,0 +1,252 @@
+"use strict";
+/**
+ * Palpito público: cada servidor que adiciona o bot joga a mesma liga global.
+ *   /servidor   (Gerenciar Servidor) canais, cargos e republicar a rodada aqui
+ *   /parceiros  (equipe do servidor oficial) aprovar servidores cujos eventos/quiz/relâmpago dão pontos
+ * Ao entrar num servidor, o bot se apresenta e explica o passo a passo. A cada 15 min, a rodada aberta
+ * é levada a servidores novos ou que acabaram de configurar o canal.
+ */
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.servidoresModule = void 0;
+const discord_js_1 = require("discord.js");
+const node_cron_1 = __importDefault(require("node-cron"));
+const config_1 = require("../../config");
+const L = require("../../services/liga");
+const configService_1 = require("../../services/configService");
+const rodadaService_1 = require("../../services/rodadaService");
+const publicarRodada_1 = require("../../services/publicarRodada");
+const maintenanceMode_1 = require("../../services/maintenanceMode");
+const logger_1 = require("../../utils/logger");
+
+const COR = 0xf7b731;
+const VERDE = 0x2ecc71;
+const efemero = { flags: discord_js_1.MessageFlags.Ephemeral };
+const aviso = (t, cor = 0xe74c3c) => new discord_js_1.EmbedBuilder().setColor(cor).setDescription(t);
+const canal = (id) => (id ? `<#${id}>` : '_não configurado_');
+const cargo = (id) => (id ? `<@&${id}>` : '_nenhum_');
+const site = () => config_1.env.publicSiteUrl || null;
+const TIPOS_CANAL = [discord_js_1.ChannelType.GuildText, discord_js_1.ChannelType.GuildAnnouncement];
+
+function embedServidor(guild) {
+    const cfg = configService_1.configService.getOrCreate(guild.id);
+    const s = L.getServidor(guild.id);
+    const oficial = L.ehOficial(guild.id);
+    const r = rodadaService_1.rodadaService.getRodadaAberta(L.ligaId());
+    const pub = r ? L.db().prepare(`SELECT 1 FROM rodada_publicacoes WHERE rodada_id = ? AND guild_id = ?`).get(r.id, guild.id) : null;
+    return new discord_js_1.EmbedBuilder().setColor(COR).setTitle(`⚙️ Palpito em ${guild.name}`)
+        .setDescription([
+        oficial ? '⭐ **Servidor oficial** da liga.' : `Este servidor joga a **liga global do Palpito**: mesma rodada, mesmos pontos e o mesmo ranking de todos os servidores.${Number(s.parceiro) ? '\n🤝 **Servidor parceiro:** eventos, quiz, relâmpago e bingo daqui dão pontos da liga.' : ''}`,
+        '',
+        `⚽ Canal de palpites: ${canal(cfg.canal_palpites_id)}`,
+        `📋 Canal de resultados: ${canal(cfg.canal_resultados_id)}${cfg.canal_resultados_id ? '' : ' (usa o de palpites)'}`,
+        oficial ? null : `📣 Canal de anúncios (rei da rodada, divisões, copa, resumo): ${canal(s.canal_anuncios_id)}`,
+        oficial ? null : `🔴 Canal de gols ao vivo: ${canal(s.canal_ao_vivo_id)}`,
+        `🔔 Cargo marcado quando a rodada abre: ${cargo(cfg.cargo_palpites_id)}`,
+        oficial ? null : `👑 Cargo do Rei da rodada: ${cargo(s.cargo_rei_id)}`,
+        '',
+        r ? `Rodada aberta: **${r.numero_rodada}ª** · ${oficial || pub ? 'publicada aqui ✅' : 'ainda não publicada aqui'}` : 'Nenhuma rodada aberta agora.',
+    ].filter((x) => x !== null).join('\n'));
+}
+function passoAPasso(guild) {
+    const s = site();
+    return new discord_js_1.EmbedBuilder().setColor(COR).setTitle('⚽ Olá! Eu sou o Palpito')
+        .setDescription([
+        'O bolão do **Brasileirão** jogado por comunidades no Discord. Todo mundo, de todos os servidores, palpita na mesma rodada e disputa o mesmo ranking.',
+        '',
+        '**Para começar (admins do servidor):**',
+        '**1.** `/servidor canais palpites:#canal` define onde a rodada aparece (dá para escolher resultados, anúncios e gols ao vivo também).',
+        '**2.** `/setup-painel` publica a **Central do Palpito**: botões para palpitar e usar tudo sem digitar comandos. Fixe a mensagem.',
+        '**3.** Pronto! A rodada aberta chega no canal em até 15 minutos, e as próximas chegam sozinhas.',
+        '',
+        '**Para todo mundo:** `/palpite`, `/perfil`, `/ranking`, `/ajuda`.',
+        s ? `\nSite: ${s} · palpite pelo navegador em ${s}/palpites` : '',
+    ].join('\n'))
+        .setFooter({ text: `Servidor: ${guild.name}` });
+}
+
+const servidorCommand = {
+    data: new discord_js_1.SlashCommandBuilder().setName('servidor').setDescription('Configura o Palpito neste servidor (canais e cargos)')
+        .setDefaultMemberPermissions(discord_js_1.PermissionFlagsBits.ManageGuild)
+        .setDMPermission(false)
+        .addSubcommand((s) => s.setName('ver').setDescription('Mostra como o Palpito está configurado aqui'))
+        .addSubcommand((s) => s.setName('canais').setDescription('Canais da rodada, resultados, anúncios e gols ao vivo')
+        .addChannelOption((o) => o.setName('palpites').setDescription('Onde a rodada aparece com os botões de palpite').addChannelTypes(...TIPOS_CANAL))
+        .addChannelOption((o) => o.setName('resultados').setDescription('Onde saem os resultados (padrão: o de palpites)').addChannelTypes(...TIPOS_CANAL))
+        .addChannelOption((o) => o.setName('anuncios').setDescription('Rei da rodada, divisões, copa e resumo da semana').addChannelTypes(...TIPOS_CANAL))
+        .addChannelOption((o) => o.setName('ao-vivo').setDescription('Gols e fim de jogo durante a rodada').addChannelTypes(...TIPOS_CANAL)))
+        .addSubcommand((s) => s.setName('cargos').setDescription('Cargos usados pelo Palpito')
+        .addRoleOption((o) => o.setName('palpites').setDescription('Marcado quando a rodada abre'))
+        .addRoleOption((o) => o.setName('rei').setDescription('Dado ao Rei da rodada que for membro daqui'))
+        .addBooleanOption((o) => o.setName('limpar').setDescription('Tirar os cargos configurados')))
+        .addSubcommand((s) => s.setName('publicar-rodada').setDescription('Publica a rodada aberta no canal de palpites daqui')),
+    execute: async (i) => {
+        if (!i.guild)
+            return i.reply({ embeds: [aviso('Use dentro de um servidor.')], ...efemero });
+        const sub = i.options.getSubcommand();
+        L.registrarServidor(i.guild);
+        const oficial = L.ehOficial(i.guildId);
+        if (sub === 'canais') {
+            const p = i.options.getChannel('palpites');
+            const r = i.options.getChannel('resultados');
+            const a = i.options.getChannel('anuncios');
+            const v = i.options.getChannel('ao-vivo');
+            const campos = {};
+            if (p)
+                campos.canal_palpites_id = p.id;
+            if (r)
+                campos.canal_resultados_id = r.id;
+            if (Object.keys(campos).length)
+                configService_1.configService.update(i.guildId, campos);
+            if (!oficial)
+                L.setServidor(i.guildId, { canal_anuncios_id: a?.id, canal_ao_vivo_id: v?.id });
+            else if (a || v)
+                return i.reply({ embeds: [aviso('No servidor oficial, anúncios e gols ao vivo ficam em `/comunidade-config canal-resumo` e `/equipe canais`.', COR), embedServidor(i.guild)], ...efemero });
+            let extra = '';
+            if (p && !oficial) {
+                const rodada = rodadaService_1.rodadaService.getRodadaAberta(L.ligaId());
+                if (rodada) {
+                    try {
+                        await (0, publicarRodada_1.publicarRodadaNoServidor)(i.client, rodada, rodadaService_1.rodadaService.getPartidasRodada(rodada.id), i.guildId);
+                        extra = `\n✅ A ${rodada.numero_rodada}ª rodada já foi publicada em ${canal(p.id)}.`;
+                    }
+                    catch (e) {
+                        extra = `\n⚠️ Não consegui publicar a rodada em ${canal(p.id)}: ${e.message} Confira se eu posso ver o canal, enviar mensagens e inserir links.`;
+                    }
+                }
+            }
+            return i.reply({ embeds: [aviso(`✅ Canais salvos.${extra}`, VERDE), embedServidor(i.guild)], ...efemero });
+        }
+        if (sub === 'cargos') {
+            if (i.options.getBoolean('limpar')) {
+                configService_1.configService.update(i.guildId, { cargo_palpites_id: null });
+                L.setServidor(i.guildId, { cargo_rei_id: null });
+            }
+            else {
+                const p = i.options.getRole('palpites');
+                const r = i.options.getRole('rei');
+                if (p)
+                    configService_1.configService.update(i.guildId, { cargo_palpites_id: p.id });
+                if (r) {
+                    if (oficial)
+                        return i.reply({ embeds: [aviso('No servidor oficial, o cargo do rei fica em `/config-jogos rei`.', COR)], ...efemero });
+                    const eu = i.guild.members.me;
+                    if (eu && r.position >= eu.roles.highest.position)
+                        return i.reply({ embeds: [aviso(`❌ Coloque o cargo ${cargo(r.id)} abaixo do meu cargo nas configurações do servidor, senão não consigo dá-lo.`)], ...efemero });
+                    L.setServidor(i.guildId, { cargo_rei_id: r.id });
+                }
+            }
+            return i.reply({ embeds: [aviso('✅ Cargos salvos.', VERDE), embedServidor(i.guild)], ...efemero });
+        }
+        if (sub === 'publicar-rodada') {
+            const rodada = rodadaService_1.rodadaService.getRodadaAberta(L.ligaId());
+            if (!rodada)
+                return i.reply({ embeds: [aviso('Não há rodada aberta agora. Ela chega sozinha quando abrir.', COR)], ...efemero });
+            if (oficial)
+                return i.reply({ embeds: [aviso('No servidor oficial, use `/reenviar-rodada`.', COR)], ...efemero });
+            try {
+                const msg = await (0, publicarRodada_1.publicarRodadaNoServidor)(i.client, rodada, rodadaService_1.rodadaService.getPartidasRodada(rodada.id), i.guildId);
+                return i.reply({ embeds: [aviso(`✅ ${rodada.numero_rodada}ª rodada publicada. [Ver mensagem](${msg.url})`, VERDE)], ...efemero });
+            }
+            catch (e) {
+                return i.reply({ embeds: [aviso(`❌ ${e.message}`)], ...efemero });
+            }
+        }
+        return i.reply({ embeds: [embedServidor(i.guild)], ...efemero });
+    },
+};
+
+const parceirosCommand = {
+    data: new discord_js_1.SlashCommandBuilder().setName('parceiros').setDescription('(Equipe oficial) Servidores parceiros: eventos, quiz e relâmpago de lá dão pontos')
+        .setDefaultMemberPermissions(discord_js_1.PermissionFlagsBits.ManageGuild)
+        .setDMPermission(false)
+        .addSubcommand((s) => s.setName('lista').setDescription('Servidores com o Palpito e quem é parceiro'))
+        .addSubcommand((s) => s.setName('adicionar').setDescription('Torna um servidor parceiro')
+        .addStringOption((o) => o.setName('servidor').setDescription('ID do servidor').setRequired(true).setMinLength(15).setMaxLength(22)))
+        .addSubcommand((s) => s.setName('remover').setDescription('Tira um servidor da lista de parceiros')
+        .addStringOption((o) => o.setName('servidor').setDescription('ID do servidor').setRequired(true).setMinLength(15).setMaxLength(22))),
+    execute: async (i) => {
+        const sub = i.options.getSubcommand();
+        if (sub === 'lista') {
+            const lista = L.servidoresAtivos().filter((s) => !L.ehOficial(s.guild_id));
+            const linhas = lista.slice(0, 40).map((s) => `${Number(s.parceiro) ? '🤝' : '▫️'} **${String(s.nome ?? '?').replace(/([*_`~|>\\])/g, '\\$1')}** · \`${s.guild_id}\`${s.membros ? ` · ${s.membros} membros` : ''}`);
+            return i.reply({
+                embeds: [new discord_js_1.EmbedBuilder().setColor(COR).setTitle(`🌐 Servidores com o Palpito: ${lista.length}`)
+                        .setDescription(linhas.join('\n') || '_Só o servidor oficial por enquanto._')
+                        .setFooter({ text: '🤝 = parceiro (eventos, quiz, relâmpago e bingo de lá dão pontos da liga)' })],
+                ...efemero,
+            });
+        }
+        const id = i.options.getString('servidor', true).trim();
+        if (!/^\d{15,22}$/.test(id))
+            return i.reply({ embeds: [aviso('❌ ID inválido. No Discord: clique com o botão direito no servidor → Copiar ID.')], ...efemero });
+        if (L.ehOficial(id))
+            return i.reply({ embeds: [aviso('O servidor oficial já pode tudo.', COR)], ...efemero });
+        const s = L.setServidor(id, { parceiro: sub === 'adicionar' ? 1 : 0 });
+        return i.reply({ embeds: [aviso(sub === 'adicionar' ? `✅ **${s.nome ?? id}** agora é parceiro.` : `**${s.nome ?? id}** deixou de ser parceiro.`, VERDE)], ...efemero });
+    },
+};
+
+/** Primeiro canal onde o bot pode escrever: o de sistema ou o primeiro de texto com permissão. */
+async function canalDeBoasVindas(guild) {
+    const pode = (c) => c?.isSendable?.() && c.permissionsFor?.(guild.members.me)?.has([discord_js_1.PermissionFlagsBits.SendMessages, discord_js_1.PermissionFlagsBits.EmbedLinks]);
+    if (pode(guild.systemChannel))
+        return guild.systemChannel;
+    const canais = await guild.channels.fetch().catch(() => null);
+    return canais ? [...canais.values()].filter((c) => c?.type === discord_js_1.ChannelType.GuildText).sort((a, b) => a.rawPosition - b.rawPosition).find(pode) ?? null : null;
+}
+async function rotinaPublicar(client) {
+    if ((0, maintenanceMode_1.isMaintenanceActive)())
+        return;
+    const r = rodadaService_1.rodadaService.getRodadaAberta(L.ligaId());
+    if (r)
+        await (0, publicarRodada_1.publicarNosServidores)(client, r);
+}
+
+exports.servidoresModule = {
+    id: 'servidores',
+    label: 'Servidores da liga',
+    commands: [servidorCommand, parceirosCommand],
+    onReady: async (client) => {
+        L.db();
+        const vistos = new Set();
+        for (const g of client.guilds.cache.values()) {
+            L.registrarServidor(g);
+            vistos.add(g.id);
+        }
+        for (const s of L.servidoresAtivos())
+            if (!vistos.has(s.guild_id))
+                L.sairServidor(s.guild_id);
+        client.on(discord_js_1.Events.GuildCreate, async (guild) => {
+            try {
+                const novo = !L.db().prepare(`SELECT 1 FROM servidores WHERE guild_id = ?`).get(guild.id);
+                L.registrarServidor(guild);
+                logger_1.log.info(`[palpito] Entrei no servidor ${guild.name} (${guild.id}, ${guild.memberCount} membros)`);
+                if (novo) {
+                    const ch = await canalDeBoasVindas(guild);
+                    await ch?.send({ embeds: [passoAPasso(guild)] }).catch(() => null);
+                }
+            }
+            catch (e) {
+                logger_1.log.warn('GuildCreate:', e?.message ?? e);
+            }
+        });
+        client.on(discord_js_1.Events.GuildDelete, (guild) => {
+            L.sairServidor(guild.id);
+            logger_1.log.info(`[palpito] Saí do servidor ${guild.name ?? guild.id}`);
+        });
+    },
+    registerJobs: (client) => {
+        node_cron_1.default.schedule('2,17,32,47 * * * *', async () => {
+            try {
+                await rotinaPublicar(client);
+            }
+            catch (e) {
+                logger_1.log.error('[servidores] publicar rodada nos servidores falhou:', e);
+            }
+        }, { timezone: 'America/Sao_Paulo' });
+    },
+};
+exports._interno = { embedServidor, passoAPasso, rotinaPublicar };

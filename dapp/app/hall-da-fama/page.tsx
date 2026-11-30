@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Pagina, Abertura, Secao, ForaDoAr, Rosto, NomeMembro } from "@/components/comunidade/Base";
 import { carregarHall, nomeTemporada } from "@/lib/comunidade";
 import { dataCurta, numero } from "@/lib/estatisticas";
+import { Lista, Item, Subir } from "@/components/anim/Anim";
 
 /* Hall da fama: pódio de cada temporada encerrada e os recordes da comunidade. */
 
@@ -30,9 +31,9 @@ export default async function HallPage() {
 
       <Secao titulo="Recordes" sub="As marcas mais altas desde que o Palpito começou a contar.">
         {d.recordes.length ? (
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Lista className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {d.recordes.map((r) => (
-              <li key={r.titulo} className="flex flex-col rounded-2xl bg-[#0A1C15] p-6 ring-1 ring-white/[0.08]">
+              <Item subindo key={r.titulo} className="cartao-vivo flex flex-col rounded-2xl bg-[#0A1C15] p-6 ring-1 ring-white/[0.08]">
                 <h3 className="text-sm text-[#8A9A90]">{r.titulo}</h3>
                 <p className="mt-2 font-[family-name:var(--fonte-titulo)] text-4xl font-black text-[#F7B731]">{r.valor}</p>
                 <div className="mt-auto flex items-center gap-3 pt-6">
@@ -42,9 +43,9 @@ export default async function HallPage() {
                     <span className="block truncate text-xs text-[#8A9A90]">{r.detalhe}</span>
                   </div>
                 </div>
-              </li>
+              </Item>
             ))}
-          </ul>
+          </Lista>
         ) : (
           <p className="text-[#C0CAC3]">Ainda não há recordes.</p>
         )}
@@ -68,14 +69,15 @@ export default async function HallPage() {
                         <Rosto p={p} className={i === 0 ? "h-16 w-16 text-xl" : "h-12 w-12 text-base"} />
                         <NomeMembro p={p} className="mt-2 w-full truncate text-sm font-semibold" />
                         <span className="text-xs text-[#C0CAC3]">{numero(p.pontos)} pts</span>
-                        <span
+                        <Subir
+                          atraso={i === 0 ? 0.35 : i === 1 ? 0.15 : 0.25}
                           className={`mt-3 flex w-full items-start justify-center rounded-t-lg pt-2 font-[family-name:var(--fonte-titulo)] text-2xl font-black ${ALTURA[i]} ${
                             i === 0 ? "bg-[#F7B731] text-[#05110C]" : "bg-[#122C21] text-[#C0CAC3]"
                           }`}
                         >
                           <span className="sr-only">{i + 1}º lugar</span>
                           <span aria-hidden="true">{i + 1}</span>
-                        </span>
+                        </Subir>
                       </li>
                     );
                   })}

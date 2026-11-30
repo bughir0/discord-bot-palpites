@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Pagina, Abertura, Secao, Rosto, NomeMembro } from "@/components/comunidade/Base";
 import { carregarLiga } from "@/lib/temporada";
 import { dataCurta, numero } from "@/lib/estatisticas";
+import { Lista, Item, Contador } from "@/components/anim/Anim";
 
 /* Ranking de uma liga entre amigos. Só quem tem o código chega aqui (a página não é indexada). */
 
@@ -33,9 +34,9 @@ export default async function LigaPage({ params }: { params: { codigo: string } 
         }
       />
       <Secao titulo="Ranking" sub="Para entrar: Central do Palpito → Ligas → Entrar com código, ou /liga entrar no Discord.">
-        <ol className="overflow-hidden rounded-2xl bg-[#0A1C15] ring-1 ring-white/[0.08]">
+        <Lista as="ol" className="overflow-hidden rounded-2xl bg-[#0A1C15] ring-1 ring-white/[0.08]">
           {l.ranking.map((r) => (
-            <li key={r.posicao} className="flex items-center gap-3 border-t border-white/[0.06] px-4 py-3 first:border-t-0 sm:gap-4 sm:px-5">
+            <Item key={r.posicao} className="flex items-center gap-3 border-t border-white/[0.06] px-4 py-3 first:border-t-0 sm:gap-4 sm:px-5">
               <span className={`w-7 text-right font-[family-name:var(--fonte-titulo)] text-xl font-black tabular-nums ${r.posicao === 1 ? "text-[#F7B731]" : "text-[#8A9A90]"}`}>
                 {r.posicao}
               </span>
@@ -44,10 +45,10 @@ export default async function LigaPage({ params }: { params: { codigo: string } 
               <span className="hidden text-sm tabular-nums text-[#8A9A90] sm:inline">
                 {r.palpites} palpites · {r.exatos} exatos
               </span>
-              <span className="shrink-0 text-right font-semibold tabular-nums sm:w-20">{numero(r.pontos)} pts</span>
-            </li>
+              <span className="shrink-0 text-right font-semibold tabular-nums sm:w-20"><Contador valor={r.pontos} /> pts</span>
+            </Item>
           ))}
-        </ol>
+        </Lista>
       </Secao>
     </Pagina>
   );

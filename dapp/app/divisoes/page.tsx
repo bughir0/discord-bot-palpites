@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Pagina, Abertura, Secao, ForaDoAr, Rosto, NomeMembro } from "@/components/comunidade/Base";
 import { carregarDivisoes, carregarReis, type LinhaDivisao } from "@/lib/temporada";
 import { numero } from "@/lib/estatisticas";
+import { Lista, Item, Contador } from "@/components/anim/Anim";
 
 /* Divisões do mês: Séries A, B e C, com acesso e rebaixamento, e os últimos reis da rodada. */
 
@@ -53,9 +54,9 @@ export default async function DivisoesPage() {
           sub={`${div.tabela.length} ${div.tabela.length === 1 ? "pessoa" : "pessoas"}${div.premio ? ` · o campeão do mês ganha ${numero(div.premio)} pts` : ""}.`}
         >
           {div.tabela.length ? (
-            <ol className="overflow-hidden rounded-2xl bg-[#0A1C15] ring-1 ring-white/[0.08]">
+            <Lista as="ol" className="overflow-hidden rounded-2xl bg-[#0A1C15] ring-1 ring-white/[0.08]">
               {div.tabela.map((l) => (
-                <li
+                <Item
                   key={l.posicao}
                   className={`flex items-center gap-3 border-t border-white/[0.06] px-4 py-3 first:border-t-0 sm:gap-4 sm:px-5 ${
                     l.zona === "sobe" ? "bg-[#2ECC71]/[0.05]" : l.zona === "cai" ? "bg-[#E8735F]/[0.05]" : ""
@@ -68,12 +69,12 @@ export default async function DivisoesPage() {
                     {l.exatos ? `${l.exatos} exato${l.exatos === 1 ? "" : "s"}` : ""}
                   </span>
                   <span className="shrink-0 text-right font-semibold tabular-nums sm:w-20">
-                    {numero(l.pontos)} {l.pontos === 1 ? "pt" : "pts"}
+                    <Contador valor={l.pontos} /> {l.pontos === 1 ? "pt" : "pts"}
                   </span>
                   <Zona z={l.zona} />
-                </li>
+                </Item>
               ))}
-            </ol>
+            </Lista>
           ) : (
             <p className="text-[#C0CAC3]">Ninguém nesta série ainda. Quem palpita pela primeira vez no mês entra na Série C.</p>
           )}
@@ -82,9 +83,9 @@ export default async function DivisoesPage() {
 
       {reis?.reis.length ? (
         <Secao titulo="Reis da rodada" sub="Quem fez mais pontos de palpite em cada rodada. O rei ganha cargo e coroa até a rodada seguinte.">
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <Lista className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {reis.reis.map((r) => (
-              <li key={r.numero} className="flex items-center gap-4 rounded-2xl bg-[#0A1C15] p-5 ring-1 ring-white/[0.08]">
+              <Item subindo key={r.numero} className="cartao-vivo flex items-center gap-4 rounded-2xl bg-[#0A1C15] p-5 ring-1 ring-white/[0.08]">
                 <span className="font-[family-name:var(--fonte-titulo)] text-3xl font-black text-[#F7B731]">{r.numero}ª</span>
                 <div className="min-w-0 flex-1">
                   {r.pessoas.map((p, i) => (
@@ -92,9 +93,9 @@ export default async function DivisoesPage() {
                   ))}
                   <span className="text-sm text-[#8A9A90]">{numero(r.pontos)} pts na rodada</span>
                 </div>
-              </li>
+              </Item>
             ))}
-          </ul>
+          </Lista>
         </Secao>
       ) : null}
 

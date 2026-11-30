@@ -6,6 +6,7 @@ import { Pagina, Secao, Rosto } from "@/components/comunidade/Base";
 import { Compartilhar } from "@/components/comunidade/Compartilhar";
 import { carregarMembro, nomeTemporada, type Membro } from "@/lib/comunidade";
 import { dataCurta, numero } from "@/lib/estatisticas";
+import { Lista, Item, Contador, Barra } from "@/components/anim/Anim";
 
 /* Perfil público de um membro (só aparece para quem ativou com /preferencias perfil-no-site). */
 
@@ -100,7 +101,9 @@ export default async function MembroPage({ params }: { params: { slug: string } 
           ].map((i) => (
             <div key={i.r}>
               <dt className="sr-only">{i.r}</dt>
-              <dd className="font-[family-name:var(--fonte-titulo)] text-3xl font-black tabular-nums sm:text-4xl">{numero(i.n)}</dd>
+              <dd className="font-[family-name:var(--fonte-titulo)] text-3xl font-black tabular-nums sm:text-4xl">
+                <Contador valor={i.n} />
+              </dd>
               <dd className="mt-1 text-sm text-[#8A9A90]">{i.r}</dd>
             </div>
           ))}
@@ -125,9 +128,10 @@ export default async function MembroPage({ params }: { params: { slug: string } 
       {m.numerosPorTime?.times.length ? <PorTime n={m.numerosPorTime} /> : null}
 
       <Secao titulo="Conquistas" sub={`${ganhas.length} de ${m.conquistas.length}. As apagadas mostram quanto falta.`}>
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <Lista className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[...ganhas, ...m.conquistas.filter((c) => !c.obtida).sort((a, b) => b.progresso / b.alvo - a.progresso / a.alvo)].map((c) => (
-            <li
+            <Item
+              subindo
               key={c.id}
               className={`flex items-start gap-4 rounded-2xl p-5 ring-1 ${c.obtida ? "bg-[#0A1C15] ring-[#F7B731]/40" : "bg-[#0A1C15]/50 ring-white/[0.06]"}`}
             >
@@ -141,7 +145,7 @@ export default async function MembroPage({ params }: { params: { slug: string } 
                 {!c.obtida ? (
                   <div className="mt-3 flex items-center gap-3">
                     <span className="h-1.5 flex-1 rounded-full bg-white/[0.06]">
-                      <span className="block h-full rounded-full bg-[#F7B731]/70" style={{ width: `${Math.max(2, (c.progresso / c.alvo) * 100)}%` }} />
+                      <Barra pct={(c.progresso / c.alvo) * 100} className="block h-full rounded-full bg-[#F7B731]/70" />
                     </span>
                     <span className="text-xs tabular-nums text-[#8A9A90]">
                       {numero(c.progresso)}/{numero(c.alvo)}
@@ -149,9 +153,9 @@ export default async function MembroPage({ params }: { params: { slug: string } 
                   </div>
                 ) : null}
               </div>
-            </li>
+            </Item>
           ))}
-        </ul>
+        </Lista>
       </Secao>
 
       {t.temporadas.length ? (
@@ -241,19 +245,19 @@ function PorTime({ n }: { n: NonNullable<Membro["numerosPorTime"]> }) {
           : "Acerto de resultado nos jogos de cada time."
       }
     >
-      <ul className="grid gap-x-10 gap-y-3 md:grid-cols-2">
+      <Lista className="grid gap-x-10 gap-y-3 md:grid-cols-2">
         {n.times.slice(0, 16).map((t) => (
-          <li key={t.time} className="flex items-center gap-4">
+          <Item key={t.time} className="flex items-center gap-4">
             <span className="w-32 shrink-0 truncate text-sm font-semibold sm:w-40">{t.time}</span>
             <span className="h-2 flex-1 rounded-full bg-white/[0.06]">
-              <span className="block h-full rounded-full bg-[#F7B731]/80" style={{ width: `${Math.max(2, t.aproveitamento)}%` }} />
+              <Barra pct={t.aproveitamento} className="block h-full rounded-full bg-[#F7B731]/80" />
             </span>
             <span className="w-24 shrink-0 text-right text-xs tabular-nums text-[#8A9A90]">
               {t.aproveitamento}% · {t.jogos} jogos
             </span>
-          </li>
+          </Item>
         ))}
-      </ul>
+      </Lista>
     </Secao>
   );
 }

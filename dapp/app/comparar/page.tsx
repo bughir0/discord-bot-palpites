@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Pagina, Abertura, Secao, Rosto, NomeMembro } from "@/components/comunidade/Base";
 import { carregarComparacao, type ComparacaoBruta } from "@/lib/temporada";
 import { numero } from "@/lib/estatisticas";
+import { Lista, Item, Contador } from "@/components/anim/Anim";
 
 /* Cara a cara entre dois perfis públicos: /comparar?a=slug&b=slug */
 
@@ -74,9 +75,9 @@ export default async function CompararPage({ searchParams }: { searchParams: Rec
           <div className="grid items-center gap-8 sm:grid-cols-[1fr_auto_1fr]">
             <Coluna p={c.a} lado="a" venceu={c.placar.a > c.placar.b} />
             <p className="text-center font-[family-name:var(--fonte-titulo)] text-6xl font-black tabular-nums">
-              {c.placar.a}
+              <Contador valor={c.placar.a} />
               <span className="mx-3 text-[#8A9A90]">x</span>
-              {c.placar.b}
+              <Contador valor={c.placar.b} />
             </p>
             <Coluna p={c.b} lado="b" venceu={c.placar.b > c.placar.a} />
           </div>
@@ -100,9 +101,9 @@ export default async function CompararPage({ searchParams }: { searchParams: Rec
           <tbody>
             {linhas.map(([r, x, y]) => (
               <tr key={r} className="border-t border-white/[0.08]">
-                <td className={`py-3 text-right font-[family-name:var(--fonte-titulo)] text-2xl font-black tabular-nums ${x > y ? "text-[#F7B731]" : ""}`}>{numero(x)}</td>
+                <td className={`py-3 text-right font-[family-name:var(--fonte-titulo)] text-2xl font-black tabular-nums ${x > y ? "text-[#F7B731]" : ""}`}><Contador valor={x} /></td>
                 <th scope="row" className="px-4 py-3 text-center text-sm font-normal text-[#8A9A90]">{r}</th>
-                <td className={`py-3 font-[family-name:var(--fonte-titulo)] text-2xl font-black tabular-nums ${y > x ? "text-[#F7B731]" : ""}`}>{numero(y)}</td>
+                <td className={`py-3 font-[family-name:var(--fonte-titulo)] text-2xl font-black tabular-nums ${y > x ? "text-[#F7B731]" : ""}`}><Contador valor={y} /></td>
               </tr>
             ))}
           </tbody>
@@ -110,16 +111,16 @@ export default async function CompararPage({ searchParams }: { searchParams: Rec
       </Secao>
       {c.rodadas.length ? (
         <Secao titulo="Últimas rodadas em comum">
-          <ul className="flex flex-wrap gap-2">
+          <Lista className="flex flex-wrap gap-2">
             {c.rodadas.map((r) => (
-              <li key={r.numero} className="rounded-xl bg-[#0A1C15] px-4 py-3 text-center ring-1 ring-white/[0.08]">
+              <Item subindo key={r.numero} className="rounded-xl bg-[#0A1C15] px-4 py-3 text-center ring-1 ring-white/[0.08]">
                 <p className="text-xs text-[#8A9A90]">{r.numero}ª</p>
                 <p className="font-semibold tabular-nums">
                   <span className={r.a > r.b ? "text-[#F7B731]" : ""}>{r.a}</span> x <span className={r.b > r.a ? "text-[#F7B731]" : ""}>{r.b}</span>
                 </p>
-              </li>
+              </Item>
             ))}
-          </ul>
+          </Lista>
         </Secao>
       ) : null}
       <section className="mx-auto max-w-6xl px-5 pb-20 sm:px-8">

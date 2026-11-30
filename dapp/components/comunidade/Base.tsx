@@ -1,6 +1,7 @@
 /* Peças comuns das páginas públicas da comunidade (rodada, hall da fama, agenda, membro). */
 import { Topo, Rodape } from "@/components/home/Moldura";
 import type { Pessoa } from "@/lib/estatisticas";
+import { Entrada } from "@/components/anim/Anim";
 
 export function Pagina({ children }: { children: React.ReactNode }) {
   return (
@@ -26,16 +27,26 @@ export function Abertura({
 }) {
   return (
     <section className="home-gramado relative overflow-hidden">
-      <div aria-hidden="true" className="home-refletor pointer-events-none absolute inset-0" />
+      <div aria-hidden="true" className="home-refletor refletor-acende pointer-events-none absolute inset-0" />
       <div className="relative mx-auto max-w-6xl px-5 pb-14 pt-14 sm:px-8 sm:pt-20">
         <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div className="min-w-0">
-            <h1 className="font-[family-name:var(--fonte-titulo)] text-5xl font-black leading-[0.95] sm:text-7xl">{titulo}</h1>
-            {sub ? <p className="mt-4 max-w-xl text-lg text-[#C0CAC3]">{sub}</p> : null}
+            <Entrada atraso={0.15}>
+              <h1 className="font-[family-name:var(--fonte-titulo)] text-5xl font-black leading-[0.95] sm:text-7xl">{titulo}</h1>
+            </Entrada>
+            {sub ? (
+              <Entrada atraso={0.35}>
+                <p className="mt-4 max-w-xl text-lg text-[#C0CAC3]">{sub}</p>
+              </Entrada>
+            ) : null}
           </div>
-          {lado ? <div className="shrink-0">{lado}</div> : null}
+          {lado ? (
+            <Entrada atraso={0.5} className="shrink-0">
+              {lado}
+            </Entrada>
+          ) : null}
         </div>
-        {children}
+        {children ? <Entrada atraso={0.5}>{children}</Entrada> : null}
       </div>
     </section>
   );

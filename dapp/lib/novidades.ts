@@ -9,6 +9,18 @@ export type Atualizacao = { data: string; titulo: string; resumo: string; itens:
 export const ATUALIZACOES: Atualizacao[] = [
   {
     data: "2026-11-30",
+    titulo: "Site com animações",
+    resumo: "As páginas da comunidade ganharam movimento e pararam de aparecer fora do ar no primeiro acesso.",
+    itens: [
+      { titulo: "Luz do estádio", texto: "Ao abrir cada página, o refletor acende e o título aparece saindo do escuro." },
+      { titulo: "Números que contam", texto: "Pontos, placares e números do perfil contam até o valor quando aparecem na tela." },
+      { titulo: "Rankings e pódios em movimento", texto: "Tabelas das divisões e das ligas chegam em cascata, o pódio do hall da fama sobe do chão e as barras crescem." },
+      { titulo: "Copa ao vivo", texto: "As fases chegam da esquerda para a direita e a parcial da rodada tem um ponto pulsando." },
+      { titulo: "Sem tela de fora do ar à toa", texto: "Quando o bot demora a responder, o site tenta de novo na próxima visita em vez de guardar o erro." },
+    ],
+  },
+  {
+    data: "2026-11-30",
     titulo: "Divisões, copa, álbum de figurinhas e loja de visuais",
     resumo: "Palpitar pela Central, novas competições, coleção de figurinhas e jeitos de mostrar seu estilo.",
     itens: [

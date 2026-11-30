@@ -283,10 +283,58 @@ select {
   outline-offset: 3px;
   border-radius: 6px;
 }
+/* Ao abrir a página, o refletor acende (uma vez) e depois respira devagar. */
+.refletor-acende {
+  animation:
+    refletor-acende 1.4s cubic-bezier(0.22, 1, 0.36, 1) both,
+    home-refletor 9s ease-in-out 1.4s infinite alternate;
+}
+@keyframes refletor-acende {
+  0% { opacity: 0; }
+  35% { opacity: 0.55; }
+  45% { opacity: 0.2; }
+  100% { opacity: 1; }
+}
+/* Parcial ao vivo: ponto pulsando. */
+.ao-vivo-ponto {
+  position: relative;
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #f7b731;
+}
+.ao-vivo-ponto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: ao-vivo 1.6s ease-out infinite;
+}
+@keyframes ao-vivo {
+  from { transform: scale(1); opacity: 0.7; }
+  to { transform: scale(3.2); opacity: 0; }
+}
+/* Cartões clicáveis: sobem um pouco e acendem a borda. */
+.cartao-vivo {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+.cartao-vivo:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 0 1px rgba(247, 183, 49, 0.45), 0 12px 30px -12px rgba(247, 183, 49, 0.25);
+}
 @media (prefers-reduced-motion: reduce) {
   .home-faixa,
-  .home-refletor {
+  .home-refletor,
+  .refletor-acende,
+  .ao-vivo-ponto::after {
     animation: none;
+  }
+  .cartao-vivo,
+  .cartao-vivo:hover {
+    transform: none;
+    transition: none;
   }
 }
 html:has(.home) { scroll-behavior: smooth; }

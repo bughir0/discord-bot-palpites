@@ -3,6 +3,7 @@ import { Pagina, Abertura, Secao, ForaDoAr, Rosto, NomeMembro } from "@/componen
 import { carregarCopa, type JogoCopa } from "@/lib/temporada";
 import { numero } from "@/lib/estatisticas";
 import type { Pessoa } from "@/lib/estatisticas";
+import { Lista, Item } from "@/components/anim/Anim";
 
 /* Copa do servidor: mata-mata entre membros decidido pelos pontos de palpite de cada rodada. */
 
@@ -33,6 +34,7 @@ function Confronto({ j }: { j: JogoCopa }) {
       <Lado p={j.b} pontos={j.folga ? null : j.pontosB} venceu={j.venceu === "b"} decidido={j.decidido} />
       {!j.folga ? (
         <p className="border-t border-white/[0.06] px-4 py-1.5 text-xs text-[#8A9A90]">
+          {!j.decidido && j.rodada ? <span className="ao-vivo-ponto mr-2 align-middle" aria-hidden="true" /> : null}
           {j.rodada ? `${j.rodada}ª rodada${j.decidido ? "" : " · parcial"}` : "esperando a rodada abrir"}
         </p>
       ) : null}
@@ -84,18 +86,18 @@ export default async function CopaPage() {
       {d.fases?.length ? (
         <Secao titulo="Chaveamento" sub="As fases vão da esquerda para a direita. Placar em destaque é parcial da rodada em andamento.">
           <div className="-mx-5 overflow-x-auto px-5 pb-4 sm:mx-0 sm:px-0">
-            <div className="flex min-w-max gap-6">
+            <Lista as="div" className="flex min-w-max gap-6">
               {d.fases.map((f) => (
-                <section key={f.nome} className="w-64 shrink-0" aria-label={f.nome}>
+                <Item as="section" subindo key={f.nome} className="w-64 shrink-0" aria-label={f.nome}>
                   <h3 className="mb-4 font-[family-name:var(--fonte-titulo)] text-2xl font-black">{f.nome}</h3>
                   <ol className="flex flex-col justify-around gap-4">
                     {f.jogos.map((j, i) => (
                       <Confronto key={i} j={j} />
                     ))}
                   </ol>
-                </section>
+                </Item>
               ))}
-            </div>
+            </Lista>
           </div>
         </Secao>
       ) : (

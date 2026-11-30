@@ -2294,6 +2294,259 @@
    ]
   },
   {
+   "modulo": "temporada",
+   "nome": "visuais",
+   "descricao": "Loja de visuais: título, moldura, selo e cor do nome",
+   "equipe": false,
+   "subcomandos": [],
+   "opcoes": []
+  },
+  {
+   "modulo": "temporada",
+   "nome": "divisao",
+   "descricao": "Sua série do mês (A, B ou C), com acesso e rebaixamento",
+   "equipe": false,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "serie",
+     "descricao": "Ver outra série",
+     "obrigatoria": false
+    }
+   ]
+  },
+  {
+   "modulo": "temporada",
+   "nome": "copa",
+   "descricao": "Copa do servidor: mata-mata entre membros",
+   "equipe": false,
+   "subcomandos": [
+    {
+     "nome": "ver",
+     "descricao": "Inscrição, seu jogo e o chaveamento",
+     "opcoes": []
+    },
+    {
+     "nome": "criar",
+     "descricao": "(Staff) Abre as inscrições de uma copa",
+     "opcoes": [
+      {
+       "nome": "nome",
+       "descricao": "Ex.: Copa de Verão",
+       "obrigatoria": true
+      },
+      {
+       "nome": "vagas",
+       "descricao": "Número máximo de inscritos",
+       "obrigatoria": true
+      },
+      {
+       "nome": "premio",
+       "descricao": "Pontos para o campeão",
+       "obrigatoria": false
+      },
+      {
+       "nome": "canal",
+       "descricao": "Onde anunciar (padrão: este canal)",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "iniciar",
+     "descricao": "(Staff) Fecha as inscrições e sorteia o chaveamento",
+     "opcoes": []
+    },
+    {
+     "nome": "cancelar",
+     "descricao": "(Staff) Cancela a copa atual",
+     "opcoes": []
+    }
+   ],
+   "opcoes": []
+  },
+  {
+   "modulo": "temporada",
+   "nome": "album",
+   "descricao": "Álbum de figurinhas dos times: abra pacotes e troque repetidas",
+   "equipe": false,
+   "subcomandos": [],
+   "opcoes": []
+  },
+  {
+   "modulo": "temporada",
+   "nome": "meus-numeros",
+   "descricao": "Em quais times você mais acerta e mais erra",
+   "equipe": false,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "membro",
+     "descricao": "Ver de outra pessoa",
+     "obrigatoria": false
+    }
+   ]
+  },
+  {
+   "modulo": "temporada",
+   "nome": "comparar",
+   "descricao": "Cara a cara entre você e outra pessoa",
+   "equipe": false,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "membro",
+     "descricao": "Com quem comparar",
+     "obrigatoria": true
+    }
+   ]
+  },
+  {
+   "modulo": "temporada",
+   "nome": "retrospectiva",
+   "descricao": "Seus melhores momentos da temporada",
+   "equipe": false,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "membro",
+     "descricao": "Ver de outra pessoa",
+     "obrigatoria": false
+    }
+   ]
+  },
+  {
+   "modulo": "temporada",
+   "nome": "config-jogos",
+   "descricao": "(Admin) Rei da rodada, divisões, álbum, loja de visuais e antifraude",
+   "equipe": true,
+   "subcomandos": [
+    {
+     "nome": "ver",
+     "descricao": "Mostra a configuração atual",
+     "opcoes": []
+    },
+    {
+     "nome": "rei",
+     "descricao": "Cargo e prêmio do Rei da rodada",
+     "opcoes": [
+      {
+       "nome": "cargo",
+       "descricao": "Cargo temporário do rei (vazio = sem cargo)",
+       "obrigatoria": false
+      },
+      {
+       "nome": "premio",
+       "descricao": "Pontos para o rei a cada rodada",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "divisoes",
+     "descricao": "Tamanho das séries e prêmios dos campeões do mês",
+     "opcoes": [
+      {
+       "nome": "tamanho",
+       "descricao": "Pessoas nas Séries A e B (padrão 20)",
+       "obrigatoria": false
+      },
+      {
+       "nome": "premio-a",
+       "descricao": "Campeão da Série A",
+       "obrigatoria": false
+      },
+      {
+       "nome": "premio-b",
+       "descricao": "Campeão da Série B",
+       "obrigatoria": false
+      },
+      {
+       "nome": "premio-c",
+       "descricao": "Campeão da Série C",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "album",
+     "descricao": "Preço do pacote de figurinhas (0 = não vende)",
+     "opcoes": [
+      {
+       "nome": "preco",
+       "descricao": "Pontos por pacote",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "loja",
+     "descricao": "Abre ou fecha a loja de visuais",
+     "opcoes": [
+      {
+       "nome": "aberta",
+       "descricao": "Loja aberta?",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "cor-adicionar",
+     "descricao": "Põe um cargo de cor à venda na loja de visuais",
+     "opcoes": [
+      {
+       "nome": "cargo",
+       "descricao": "Cargo com a cor (fique abaixo do cargo do bot)",
+       "obrigatoria": true
+      },
+      {
+       "nome": "preco",
+       "descricao": "Preço em pontos",
+       "obrigatoria": true
+      },
+      {
+       "nome": "nome",
+       "descricao": "Nome na loja (padrão: nome do cargo)",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "cor-remover",
+     "descricao": "Tira um cargo de cor da loja",
+     "opcoes": [
+      {
+       "nome": "cargo",
+       "descricao": "Cargo",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "antifraude",
+     "descricao": "Regras de duelo e alerta de transferências",
+     "opcoes": [
+      {
+       "nome": "idade-conta",
+       "descricao": "Dias mínimos de conta do Discord para duelar (0 = sem regra)",
+       "obrigatoria": false
+      },
+      {
+       "nome": "duelos-por-dupla",
+       "descricao": "Máximo de duelos entre as mesmas 2 pessoas em 30 dias (0 = sem limite)",
+       "obrigatoria": false
+      },
+      {
+       "nome": "alerta-transferencia",
+       "descricao": "Avisar quando uma pessoa mandar isso ou mais para outra em 24h (0 = desliga)",
+       "obrigatoria": false
+      }
+     ]
+    }
+   ],
+   "opcoes": []
+  },
+  {
    "modulo": "manutencao",
    "nome": "modo-manutencao",
    "descricao": "Liga ou desliga o modo manutenção do bot (apenas owner)",

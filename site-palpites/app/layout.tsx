@@ -11,6 +11,9 @@ const led = Doto({ subsets: ['latin'], weight: ['700', '900'], variable: '--font
 export const metadata: Metadata = {
   title: 'Palpito · Palpites do Brasileirão',
   description: 'Crave o placar da rodada do Brasileirão: Palpito Grátis, Pimentinhas e CHZ/Fan Token, com a mesma conta do Discord.',
+  manifest: '/manifest.webmanifest',
+  icons: { apple: '/icone-192.png' },
+  appleWebApp: { capable: true, title: 'Palpito', statusBarStyle: 'black-translucent' },
 };
 
 export const viewport: Viewport = {

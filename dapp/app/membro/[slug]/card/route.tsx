@@ -20,17 +20,33 @@ async function fonteGoogle(familia: string): Promise<ArrayBuffer | null> {
 
 const fmt = (n: number) => n.toLocaleString("pt-BR");
 
-export async function GET(_req: Request, { params }: { params: { slug: string } }) {
+export async function GET(req: Request, { params }: { params: { slug: string } }) {
+  const retro = new URL(req.url).searchParams.get("tipo") === "retro";
   const m = await carregarMembro(params.slug);
   if (!m) return new Response("Perfil não encontrado", { status: 404 });
   const t = m.metricas;
   const ganhas = m.conquistas.filter((c) => c.obtida);
-  const casas = [
-    { v: fmt(t.saldo), r: "pontos" },
-    { v: fmt(t.exatos), r: t.exatos === 1 ? "placar exato" : "placares exatos" },
-    { v: fmt(t.eventos), r: t.eventos === 1 ? "evento" : "eventos" },
-    { v: `${ganhas.length}/${m.conquistas.length}`, r: "conquistas" },
-  ];
+  const x = m.retrospectivaCompleta;
+  const comRetro = retro && x && !x.vazio;
+  const moldura = m.visuais?.moldura?.cor ?? "#F7B731";
+  const casas = comRetro
+    ? [
+        { v: fmt(x.pontos ?? 0), r: "pontos em palpites" },
+        { v: fmt(x.exatos ?? 0), r: x.exatos === 1 ? "placar exato" : "placares exatos" },
+        { v: `${x.aproveitamento ?? 0}%`, r: "resultados certos" },
+        { v: x.melhorRodada ? fmt(x.melhorRodada.pontos) : "-", r: x.melhorRodada ? `pts na ${x.melhorRodada.numero}ª rodada` : "melhor rodada" },
+      ]
+    : [
+        { v: fmt(t.saldo), r: "pontos" },
+        { v: fmt(t.exatos), r: t.exatos === 1 ? "placar exato" : "placares exatos" },
+        { v: fmt(t.eventos), r: t.eventos === 1 ? "evento" : "eventos" },
+        { v: `${ganhas.length}/${m.conquistas.length}`, r: "conquistas" },
+      ];
+  const subtitulo = comRetro
+    ? `Retrospectiva${x.temporada ? ` da temporada ${x.temporada}` : ""}${x.placarFavorito ? ` · placar favorito ${x.placarFavorito.placar}` : ""}`
+    : (m.visuais?.titulo ? `${m.visuais.titulo} · ` : "") +
+      (t.posicao ? `${t.posicao}º no ranking da comunidade` : "na comunidade do Palpito") +
+      (t.sequencia > 1 ? ` · ${t.sequencia} dias seguidos` : "");
   const [fonte, fonteTexto] = await Promise.all([fonteGoogle("Big+Shoulders+Display:wght@900"), fonteGoogle("Instrument+Sans:wght@500")]);
   const titulo = fonte ? "Titulo" : undefined;
   const avatar = m.pessoa.avatar ? m.pessoa.avatar.replace(/size=\d+/, "size=256") : null;
@@ -53,7 +69,7 @@ export async function GET(_req: Request, { params }: { params: { slug: string } 
         <div style={{ display: "flex", alignItems: "center", gap: 36 }}>
           {avatar ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={avatar} width={148} height={148} style={{ borderRadius: 999, border: "6px solid #F7B731" }} alt="" />
+            <img src={avatar} width={148} height={148} style={{ borderRadius: 999, border: `6px solid ${moldura}` }} alt="" />
           ) : (
             <div
               style={{
@@ -61,7 +77,7 @@ export async function GET(_req: Request, { params }: { params: { slug: string } 
                 height: 148,
                 borderRadius: 999,
                 background: "#122C21",
-                border: "6px solid #F7B731",
+                border: `6px solid ${moldura}`,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -75,7 +91,7 @@ export async function GET(_req: Request, { params }: { params: { slug: string } 
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontSize: m.pessoa.nome.length > 14 ? 76 : 96, fontWeight: 900, lineHeight: 1, fontFamily: titulo }}>{m.pessoa.nome}</div>
             <div style={{ marginTop: 12, fontSize: 30, color: "#C0CAC3" }}>
-              {(t.posicao ? `${t.posicao}º no ranking da comunidade` : "na comunidade do Palpito") + (t.sequencia > 1 ? ` · ${t.sequencia} dias seguidos` : "")}
+              {subtitulo}
             </div>
           </div>
         </div>

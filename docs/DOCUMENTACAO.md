@@ -35,6 +35,8 @@ criadas e migradas sozinhas ao iniciar (`dist/db/*` e, para os recursos novos, d
 | comunidade | Perfil, conquistas, sequência, ligas, duelos, relâmpago, lembretes, resumo semanal | `services/comunidade.js`, `modules/comunidade/module.js` |
 | painel | Central do Palpito (`/setup-painel`): botões e menus que chamam as mesmas funções dos comandos (`pn:*`) | `modules/painel/module.js` |
 | extras | Missões, coringa, bolão da temporada, times, indicação, zebra, ao vivo, backup, alertas, economia, relatório | `services/extras.js`, `modules/extras/module.js` |
+| temporada | Loja de visuais, Rei da rodada, divisões, Copa do servidor, álbum de figurinhas, números por time, comparação, retrospectiva e `/config-jogos` (telas `tp:*`, também usadas pela Central) | `services/visuais.js`, `services/competicoes.js`, `services/album.js`, `services/analise.js`, `modules/temporada/module.js` |
+| antifraude / push | Regras de duelo e indicação, alertas de fraude; notificações no celular (Web Push, chaves VAPID geradas no banco) | `services/antifraude.js`, `services/push.js` |
 
 ### Regras que valem para todo código novo
 - Pontos só mudam por `addSaldo`/`debitSaldo` (gravam o extrato `points_ledger` com `source` e `reference`).
@@ -58,6 +60,9 @@ criadas e migradas sozinhas ao iniciar (`dist/db/*` e, para os recursos novos, d
 | 4h | Backup `data/backups/palpites-*.db.gz` (guarda 14) | extras |
 | Segunda 12h | Resumo semanal | comunidade |
 | Dia 1–3, 10h | Relatório do mês anterior (uma vez por mês) | extras |
+| :05, :15, :25... | Coroa o Rei da rodada, avança a copa e distribui pacotes do álbum | temporada |
+| :08, :18, :28... | Avisos no celular de jogo sem palpite (até 2h antes) | temporada |
+| Dia 1, 0h10 (e todo dia 6h30, se perdeu) | Fecha o mês das divisões, paga os campeões e monta as séries novas | temporada |
 
 A cota da API Futebol (`API_DAILY_LIMIT`, padrão 100/dia) é contada em `data/api-quota.json`.
 
@@ -75,6 +80,8 @@ Porta `BOT_API_PORT`/`PORT`. CORS por `BOT_API_CORS_ORIGIN`.
 | `GET/POST /api/carteira*` | Verificação de carteira por assinatura |
 | `GET /api/estatisticas` | Página de estatísticas (cache 5 min) |
 | `GET /api/comunidade/rodada` · `/hall` · `/agenda` · `/membro/:slug` | Rodada ao vivo, hall da fama, agenda e perfil público |
+| `GET /api/temporada/divisoes` · `/copa` · `/reis` · `/liga/:codigo` · `/comparar?a=&b=` | Divisões, copa, reis da rodada, ranking de liga e comparação (só perfis públicos) |
+| `GET /api/push/chave`; `POST /api/push/inscrever`, `/api/push/sair` | Notificações no celular (Bearer do Discord nas rotas de inscrição) |
 
 **Da equipe** (sessão do painel repassada pelo proxy `/bot-api` do dApp, ou cabeçalho `x-bot-api-key` = `BOT_API_KEY`)
 
@@ -111,6 +118,7 @@ Nunca coloque o `.env` no Git nem em canais do Discord.
 - Troca completa (com banco): zip com tudo acima + `.env` + `data/`. O banco precisa estar consolidado (sem `-wal`/`-shm` soltos).
 - Gere zips com `tar.exe -a` do Windows ou `npm run squarecloud:zip` (o `Compress-Archive` usa barra invertida e quebra no Linux).
 - Os comandos novos se registram sozinhos ao reiniciar.
+- Dependência `web-push` (notificações no celular): a Square Cloud instala pelo `package.json`. Sem ela, o bot funciona e só os avisos no celular ficam desligados.
 
 **dApp (Vercel):** push na `main` publica sozinho.
 
@@ -125,6 +133,16 @@ Nunca coloque o `.env` no Git nem em canais do Discord.
   coloque em `data/` (apague `palpites.db-wal` e `palpites.db-shm` antigos) e suba.
 
 ## Testar localmente
+
+**Antes de cada envio para a Square Cloud:** `node scripts/testar.js caminho/para/palpites.db`. O script copia o banco para uma
+pasta temporária (o original não muda), simula cliques em todos os botões e menus da Central e das telas novas, confere os
+limites do Discord e testa palpite, coringa, duelo, ligas, bolão, visuais, rei, divisões, copa, álbum, trocas, antifraude e as
+rotas do site. Sai com código 1 se algo falhar. Precisa das dependências do bot instaladas e de um banco com pelo menos 8
+pessoas que já palpitaram (use um backup de `data/backups`).
+
+**Bot de teste (recomendado):** crie um segundo aplicativo no Discord Developer Portal e um servidor pequeno só para testes. Rode
+o bot com um `.env` próprio (`DISCORD_TOKEN`, `DISCORD_CLIENT_ID` e `DISCORD_GUILD_ID` do servidor de teste e uma cópia do banco
+em `DATABASE_PATH`). Assim cada mudança é testada no Discord de verdade antes de chegar à comunidade.
 
 - `node` com as dependências do bot e variáveis falsas (`DISCORD_TOKEN=x`, `DISCORD_CLIENT_ID=x`, `API_FUTEBOL_KEY=x`)
   carrega os serviços e o servidor HTTP sem conectar ao Discord, contra uma **cópia** do banco.

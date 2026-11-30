@@ -198,7 +198,7 @@ export default function Pagina() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <Topo user={estado?.user ?? null} demo={demo} onEntrar={entrar} onSair={sair} />
+      <Topo user={estado?.user ?? null} demo={demo} onEntrar={entrar} onSair={sair} avisar={avisar} />
       <main>
         <Placar estado={estado} modo={modo} carregando={carregando} enviando={enviando} aceso={aceso} onEnviar={(e) => cravar(e)} onErro={(m) => avisar(m, true)} onEntrar={entrar} />
 

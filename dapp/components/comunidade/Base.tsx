@@ -80,12 +80,19 @@ export function Rosto({ p, className = "h-10 w-10 text-sm" }: { p: Pessoa; class
 
 /** Nome que vira link para o perfil quando a pessoa deixou o perfil público. */
 export function NomeMembro({ p, className = "" }: { p: Pessoa; className?: string }) {
+  const selo = p.selo ? <span aria-hidden="true">{p.selo} </span> : null;
   if (p.slug) {
     return (
       <a href={`/membro/${p.slug}`} className={`${className} underline decoration-white/20 underline-offset-4 transition hover:decoration-[#F7B731]`}>
+        {selo}
         {p.nome}
       </a>
     );
   }
-  return <span className={className}>{p.nome}</span>;
+  return (
+    <span className={className}>
+      {selo}
+      {p.nome}
+    </span>
+  );
 }

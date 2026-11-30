@@ -63,16 +63,22 @@ async function embedPerfil(userId) {
     const m = p.metricas;
     const ganhas = p.conquistas.filter((c) => c.obtida);
     const prefs = C.getPrefs(userId);
+    let vis = null;
+    try {
+        vis = require("../../services/visuais").visuaisDe(userId);
+    }
+    catch { /* sem visuais */ }
     const e = new discord_js_1.EmbedBuilder()
         .setColor(COR)
         .setAuthor({ name: 'Perfil na comunidade' })
-        .setTitle(p.pessoa.nome)
+        .setTitle(`${vis?.selo ? `${vis.selo} ` : ''}${p.pessoa.nome}`)
         .setDescription([
+        vis?.titulo ? `*${esc(vis.titulo)}*${vis.rei ? ' 👑' : ''}` : (vis?.rei ? '👑 *Rei da rodada*' : null),
         `💰 **${fmt(m.saldo)} pts**${m.posicao ? ` · ${m.posicao}º no ranking` : ''}${p.time ? ` · torce pelo **${esc(p.time)}**` : ''}`,
         m.sequencia
             ? `🔥 **${pl(m.sequencia, 'dia seguido', 'dias seguidos')}** participando${m.ativoHoje ? '' : ' · participe hoje para não perder'}`
             : `🔥 Sem sequência agora · melhor: ${pl(m.melhorSequencia, 'dia', 'dias')}`,
-    ].join('\n'))
+    ].filter((x) => x !== null).join('\n'))
         .addFields({
         name: '⚽ Palpites',
         value: m.palpites
@@ -325,6 +331,9 @@ function prepararDuelo(uid, alvo, valor) {
         AND ((desafiante_id = ? AND desafiado_id = ?) OR (desafiante_id = ? AND desafiado_id = ?))`).get(r.id, uid, alvo.id, alvo.id, uid);
     if (existe)
         return { erro: 'Vocês já têm um duelo nesta rodada.' };
+    const regra = require("../../services/antifraude").checarDuelo(uid, alvo.id);
+    if (regra)
+        return { erro: regra };
     return { rodada: r };
 }
 function registrarDuelo(r, uid, alvoId, valor, channelId) {

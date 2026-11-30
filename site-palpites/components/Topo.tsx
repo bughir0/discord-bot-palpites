@@ -1,6 +1,7 @@
 'use client';
 import { LogOut } from 'lucide-react';
 import type { Usuario } from '@/lib/types';
+import { AvisosCelular } from '@/components/AvisosCelular';
 
 const LINKS = [
   { href: '#jogos', rotulo: 'Jogos' },
@@ -10,7 +11,7 @@ const LINKS = [
   { href: '#regras', rotulo: 'Regras' },
 ];
 
-export function Topo({ user, demo, onEntrar, onSair }: { user: Usuario | null; demo: boolean; onEntrar: () => void; onSair: () => void }) {
+export function Topo({ user, demo, onEntrar, onSair, avisar }: { user: Usuario | null; demo: boolean; onEntrar: () => void; onSair: () => void; avisar: (texto: string, erro?: boolean) => void }) {
   return (
     <header className="sticky z-40 border-b border-linha bg-campo-950/85 backdrop-blur-md" style={{ top: 'env(safe-area-inset-top, 0px)' }}>
       <div className="gutter mx-auto flex h-14 max-w-6xl items-center gap-8">

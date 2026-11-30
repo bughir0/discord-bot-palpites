@@ -143,6 +143,12 @@ function verificarAlertas() {
         if (primeiraVez(`rotina:${f.nome}:${f.em.slice(0, 13)}`))
             alertas.push(`⚠️ **Rotina "${f.nome}" falhou:** ${f.erro}`);
     }
+    try {
+        alertas.push(...require("./antifraude").verificarSuspeitas(primeiraVez));
+    }
+    catch (e) {
+        registrarFalhaRotina('antifraude', e);
+    }
     const ultimo = kv('ultimo_backup');
     if (ultimo && Date.now() - Date.parse(ultimo) > 36 * 3600_000 && primeiraVez(`backup:${hoje}`))
         alertas.push('💾 **Backup:** o último backup do banco tem mais de 36 horas.');
@@ -588,6 +594,9 @@ function registrarIndicacao(convidado, padrinho, entrouEm, contaCriadaEm) {
         throw new Error('A indicação só vale para quem entrou no servidor nos últimos 14 dias.');
     if (Date.now() - contaCriadaEm < 30 * 86400_000)
         throw new Error('Sua conta do Discord precisa ter pelo menos 30 dias para registrar uma indicação.');
+    const regra = require("./antifraude").checarIndicacao(padrinho);
+    if (regra)
+        throw new Error(regra);
     const d = db();
     if (d.prepare(`SELECT 1 FROM indicacoes WHERE convidado_id = ?`).get(convidado))
         throw new Error('Você já registrou quem te indicou.');

@@ -10,6 +10,7 @@ type Comando = { modulo: string; nome: string; descricao: string; equipe: boolea
 const GRUPOS: { id: string; rotulo: string; modulos: string[] }[] = [
   { id: "palpites", rotulo: "Palpites e rodadas", modulos: ["palpites"] },
   { id: "comunidade", rotulo: "Comunidade", modulos: ["comunidade", "extras", "estatisticas"] },
+  { id: "temporada", rotulo: "Visuais, divisões, copa, álbum e análises", modulos: ["temporada"] },
   { id: "pontos", rotulo: "Pontos, loja e temporadas", modulos: ["points", "seasons"] },
   { id: "jogos", rotulo: "Eventos, quiz e bingo", modulos: ["events", "quiz", "bingo"] },
   { id: "chz", rotulo: "CHZ e carteiras", modulos: ["chz", "wallets"] },

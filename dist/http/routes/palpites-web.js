@@ -459,6 +459,41 @@ function registerPalpitesWebRoutes(fastify) {
             return responderErro(reply, error);
         }
     });
+    // Notificações no celular (Web Push) de quem entrou com o Discord no site.
+    fastify.get('/api/push/chave', async (request, reply) => {
+        const chave = require("../../services/push").chavePublica();
+        if (!chave)
+            return reply.code(503).send({ ok: false, error: 'push_indisponivel', message: 'Notificações indisponíveis agora.' });
+        return { ok: true, chave };
+    });
+    fastify.post('/api/push/inscrever', async (request, reply) => {
+        try {
+            limitar(`ip:${request.ip}:push`, 20);
+            const user = await usuarioDoToken(request);
+            await exigirMembro(user.id);
+            try {
+                require("../../services/push").inscrever(user.id, request.body?.inscricao);
+            }
+            catch (e) {
+                throw new HttpError(400, 'inscricao_invalida', e.message);
+            }
+            return { ok: true };
+        }
+        catch (error) {
+            return responderErro(reply, error);
+        }
+    });
+    fastify.post('/api/push/sair', async (request, reply) => {
+        try {
+            limitar(`ip:${request.ip}:push`, 20);
+            const user = await usuarioDoToken(request);
+            require("../../services/push").sair(user.id, request.body?.endpoint ?? '');
+            return { ok: true };
+        }
+        catch (error) {
+            return responderErro(reply, error);
+        }
+    });
     fastify.get('/api/palpites/publico', async (request, reply) => {
         try {
             limitar(`ip:${request.ip}:pub`, 60);

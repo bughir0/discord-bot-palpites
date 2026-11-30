@@ -31,17 +31,30 @@ export default async function MembroPage({ params }: { params: { slug: string } 
   if (!m) notFound();
   const t = m.metricas;
   const ganhas = m.conquistas.filter((c) => c.obtida);
+  const v = m.visuais;
   return (
     <Pagina>
       <section className="home-gramado relative overflow-hidden">
         <div aria-hidden="true" className="home-refletor pointer-events-none absolute inset-0" />
         <div className="relative mx-auto max-w-6xl px-5 pb-14 pt-14 sm:px-8 sm:pt-20">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-            <Rosto p={m.pessoa} className="h-24 w-24 text-4xl ring-4 ring-[#F7B731]/60 sm:h-28 sm:w-28" />
+            <span className="inline-flex shrink-0 self-start rounded-full p-[7px] sm:self-center" style={{ background: v?.moldura?.cor ?? "rgba(247,183,49,0.6)" }}>
+              <Rosto p={m.pessoa} className="h-24 w-24 text-4xl ring-[3px] ring-[#05110C] sm:h-28 sm:w-28" />
+            </span>
             <div className="min-w-0">
-              <h1 className="break-words font-[family-name:var(--fonte-titulo)] text-5xl font-black leading-[0.95] sm:text-7xl">{m.pessoa.nome}</h1>
+              {v?.titulo || v?.rei ? (
+                <p className="mb-2 font-semibold text-[#F7B731]">
+                  {v.rei ? <span aria-hidden="true">👑 </span> : null}
+                  {v.titulo ?? "Rei da rodada"}
+                </p>
+              ) : null}
+              <h1 className="break-words font-[family-name:var(--fonte-titulo)] text-5xl font-black leading-[0.95] sm:text-7xl">
+                {v?.selo ? <span aria-hidden="true">{v.selo} </span> : null}
+                {m.pessoa.nome}
+              </h1>
               <p className="mt-3 text-[#C0CAC3]">
                 {t.posicao ? `${t.posicao}º no ranking de pontos` : "Ainda sem pontos nesta temporada"}
+                {m.divisao ? ` · ${m.divisao.nome}${m.divisao.posicao ? ` (${m.divisao.posicao}º no mês)` : ""}` : ""}
                 {t.desde ? ` · na comunidade desde ${dataCurta(t.desde)}` : ""}
               </p>
             </div>
@@ -60,8 +73,11 @@ export default async function MembroPage({ params }: { params: { slug: string } 
             ))}
           </div>
 
-          <div className="mt-8">
+          <div className="mt-8 flex flex-wrap items-center gap-4">
             <Compartilhar slug={m.slug} nome={m.pessoa.nome} />
+            <a href={`/comparar?a=${m.slug}`} className="text-sm font-semibold text-[#C0CAC3] underline decoration-white/20 underline-offset-4 transition hover:text-[#F2EFE6] hover:decoration-[#F7B731]">
+              Comparar com outro perfil
+            </a>
           </div>
         </div>
       </section>
@@ -79,6 +95,8 @@ export default async function MembroPage({ params }: { params: { slug: string } 
             { n: t.fichasBingo, r: `fichas de bingo${t.bingosGanhos ? ` · ${t.bingosGanhos} vitória(s)` : ""}` },
             { n: t.duelosVencidos, r: `duelos vencidos de ${t.duelosJogados}` },
             { n: t.diasAtivos, r: "dias com participação" },
+            ...(m.album?.tenho ? [{ n: m.album.tenho, r: `de ${m.album.total} figurinhas no álbum` }] : []),
+            ...(v?.vezesRei ? [{ n: v.vezesRei, r: v.vezesRei === 1 ? "vez rei da rodada" : "vezes rei da rodada" }] : []),
           ].map((i) => (
             <div key={i.r}>
               <dt className="sr-only">{i.r}</dt>
@@ -103,6 +121,8 @@ export default async function MembroPage({ params }: { params: { slug: string } 
           </div>
         </Secao>
       ) : null}
+
+      {m.numerosPorTime?.times.length ? <PorTime n={m.numerosPorTime} /> : null}
 
       <Secao titulo="Conquistas" sub={`${ganhas.length} de ${m.conquistas.length}. As apagadas mostram quanto falta.`}>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -160,6 +180,7 @@ export default async function MembroPage({ params }: { params: { slug: string } 
 
 function Retrospectiva({ m }: { m: Membro }) {
   const r = m.retrospectiva!;
+  const x = m.retrospectivaCompleta;
   const frases = [
     r.palpites ? `palpitou ${pl(r.palpites, "vez", "vezes")} e fez ${pl(r.pontosPalpites, "ponto", "pontos")}` : null,
     r.exatos ? `cravou ${pl(r.exatos, "placar exato", "placares exatos")}` : null,
@@ -179,6 +200,60 @@ function Retrospectiva({ m }: { m: Membro }) {
           Melhor rodada: a {r.melhorRodada.numero}ª, com {pl(r.melhorRodada.pontos, "ponto", "pontos")}.
         </p>
       ) : null}
+      {x && !x.vazio ? (
+        <dl className="mt-10 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            x.aproveitamento != null ? { t: `${x.aproveitamento}%`, r: "dos resultados acertados" } : null,
+            x.mediaPorPalpite != null ? { t: String(x.mediaPorPalpite).replace(".", ","), r: `pontos por palpite (comunidade: ${String(x.mediaComunidade ?? 0).replace(".", ",")})` } : null,
+            x.placarFavorito ? { t: x.placarFavorito.placar, r: `placar favorito, palpitado ${pl(x.placarFavorito.vezes, "vez", "vezes")}` } : null,
+            x.timeMaisPalpitado ? { t: x.timeMaisPalpitado.time, r: "time que mais apareceu nos palpites" } : null,
+            x.zebra ? { t: `${x.zebra.pct}%`, r: `acertaram o resultado de ${x.zebra.jogo}, cravado por ${m.pessoa.nome}` } : null,
+            x.vezesRei ? { t: String(x.vezesRei), r: x.vezesRei === 1 ? "vez rei da rodada" : "vezes rei da rodada" } : null,
+          ]
+            .filter((i): i is { t: string; r: string } => !!i)
+            .map((i) => (
+              <div key={i.r}>
+                <dt className="sr-only">{i.r}</dt>
+                <dd className="truncate font-[family-name:var(--fonte-titulo)] text-3xl font-black">{i.t}</dd>
+                <dd className="mt-1 text-sm text-[#8A9A90]">{i.r}</dd>
+              </div>
+            ))}
+        </dl>
+      ) : null}
+      <a
+        href={`/membro/${m.slug}/card?tipo=retro`}
+        download={`retrospectiva-${m.slug}.png`}
+        className="mt-10 inline-block rounded-md bg-[#F7B731] px-5 py-2.5 text-sm font-semibold text-[#05110C] transition hover:bg-[#ffc94d]"
+      >
+        Baixar a retrospectiva em imagem
+      </a>
+    </Secao>
+  );
+}
+
+function PorTime({ n }: { n: NonNullable<Membro["numerosPorTime"]> }) {
+  return (
+    <Secao
+      titulo="Por time"
+      sub={
+        n.melhor
+          ? `Acerta mais nos jogos do ${n.melhor.time} (${n.melhor.aproveitamento}% dos resultados)${n.pior ? ` e erra mais nos do ${n.pior.time} (${n.pior.aproveitamento}%)` : ""}.`
+          : "Acerto de resultado nos jogos de cada time."
+      }
+    >
+      <ul className="grid gap-x-10 gap-y-3 md:grid-cols-2">
+        {n.times.slice(0, 16).map((t) => (
+          <li key={t.time} className="flex items-center gap-4">
+            <span className="w-32 shrink-0 truncate text-sm font-semibold sm:w-40">{t.time}</span>
+            <span className="h-2 flex-1 rounded-full bg-white/[0.06]">
+              <span className="block h-full rounded-full bg-[#F7B731]/80" style={{ width: `${Math.max(2, t.aproveitamento)}%` }} />
+            </span>
+            <span className="w-24 shrink-0 text-right text-xs tabular-nums text-[#8A9A90]">
+              {t.aproveitamento}% · {t.jogos} jogos
+            </span>
+          </li>
+        ))}
+      </ul>
     </Secao>
   );
 }

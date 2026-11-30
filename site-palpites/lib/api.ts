@@ -143,3 +143,17 @@ export function lembrarModo(m?: Modo): Modo | null {
   const v = ls('palpito.mode');
   return v === 'chz' || v === 'pimentinhas' || v === 'gratis' ? v : null;
 }
+
+/* Notificações no celular: chave pública do bot e inscrição do aparelho. */
+export async function chavePush(): Promise<string | null> {
+  try {
+    const r = await fetch(`${BASE}/api/push/chave`);
+    const j = await r.json();
+    return j?.ok ? String(j.chave) : null;
+  } catch {
+    return null;
+  }
+}
+export const inscreverPush = (inscricao: PushSubscriptionJSON) =>
+  api<{ ok: true }>('/api/push/inscrever', { method: 'POST', body: JSON.stringify({ inscricao }) });
+export const sairPush = (endpoint: string) => api<{ ok: true }>('/api/push/sair', { method: 'POST', body: JSON.stringify({ endpoint }) });

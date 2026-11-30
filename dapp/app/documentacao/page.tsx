@@ -164,6 +164,29 @@ export default function DocumentacaoPage() {
               <li>Entrou por convite? <C>/indicacao quem-me-indicou</C> até 14 dias depois de entrar. Quando você palpitar em 3 rodadas, quem te convidou ganha 50 pts e você ganha 25. A conta do Discord precisa ter 30 dias ou mais.</li>
               <li>Toda segunda sai o resumo da semana: quem mais somou pontos, a maior zebra, o placar que quase ninguém cravou, a torcida da rodada e as conquistas novas.</li>
             </ul>
+            <h3>Central do Palpito (sem comandos)</h3>
+            <p>A mensagem fixa com botões faz tudo isso sem digitar nada, inclusive palpitar: toque em <strong>⚽ Palpitar</strong>, escolha o jogo e digite o placar (e, se quiser, as Pimentinhas no mesmo formulário). As respostas aparecem só para quem tocou.</p>
+            <h3>Rei da rodada e divisões</h3>
+            <ul>
+              <li><strong>Rei da rodada:</strong> quem fizer mais pontos de palpite na rodada ganha coroa 👑 nos rankings, o título “Rei da rodada”, um prêmio (padrão 50 pts) e, se a equipe configurar, um cargo até a rodada seguinte. Empate: todos são reis.</li>
+              <li><C>/divisao</C>: Série A, B e C do mês. Contam os pontos de palpite dos jogos do mês. No fim do mês, os 3 primeiros de cada série sobem e os 3 últimos caem; o campeão de cada série ganha pontos. Quem palpita pela primeira vez entra na Série C.</li>
+            </ul>
+            <h3>Copa do servidor</h3>
+            <p>Mata-mata entre membros. A equipe abre as inscrições; você entra pela Central (Copa → Quero participar) ou <C>/copa ver</C>. Em cada fase você enfrenta uma pessoa: passa quem fizer mais pontos de palpite na rodada daquela fase (empate: mais placares exatos). Se a chave não fechar, algumas pessoas sorteadas passam de folga na primeira fase.</p>
+            <h3>Loja de visuais</h3>
+            <p><C>/visuais</C> vende <strong>títulos</strong> (aparecem no perfil), <strong>molduras</strong> (cor da borda no site e na imagem do perfil), <strong>selos</strong> (emoji ao lado do nome nos rankings) e <strong>cores do nome</strong> (cargos cadastrados pela equipe). Comprou, é seu para sempre: troque entre os seus itens quando quiser.</p>
+            <h3>Álbum de figurinhas</h3>
+            <ul>
+              <li><C>/album</C>: cada time do campeonato tem 3 figurinhas (⚪ Escudo, 🔵 Torcida, 🟡 Lenda) e há 5 especiais do Palpito.</li>
+              <li>Pacotes de 3 figurinhas: um de boas-vindas, um por rodada com 5 palpites ou mais, um por semana de missões completa e um por conquista nova. Também dá para comprar (padrão 60 pts, até 5 por dia).</li>
+              <li>Time completo: +25 pts. Álbum completo: +500 pts. Repetidas servem para trocar: você oferece uma repetida e pede uma figurinha da outra pessoa, que aceita ou recusa no canal em até 24h.</li>
+            </ul>
+            <h3>Seus números</h3>
+            <ul>
+              <li><C>/meus-numeros</C>: em quais times você mais acerta e mais erra o resultado.</li>
+              <li><C>/comparar</C>: cara a cara com outra pessoa (rodadas que os dois jogaram, palpites iguais e duelos).</li>
+              <li><C>/retrospectiva</C>: os melhores momentos da temporada, com imagem para postar no seu perfil do site.</li>
+            </ul>
           </Bloco>
 
           <Bloco id="jogos" titulo="Eventos, quiz e bingo">
@@ -193,8 +216,13 @@ export default function DocumentacaoPage() {
                 [<a key="c" className="underline" href="/estatisticas">Estatísticas</a>, "Mais ativos, top pontos, eventos, palpiteiros, quiz e uso do bot."],
                 [<a key="d" className="underline" href="/hall-da-fama">Hall da fama</a>, "Pódio de cada temporada e os recordes da comunidade."],
                 [<a key="e" className="underline" href="/agenda">Agenda</a>, "Próximos jogos e sorteios, com botão para o calendário do celular."],
+                [<a key="h" className="underline" href="/divisoes">Divisões</a>, "Séries A, B e C do mês e os últimos reis da rodada."],
+                [<a key="i" className="underline" href="/copa">Copa</a>, "Chaveamento da copa do servidor, com parciais da rodada."],
+                [<a key="j" className="underline" href="/comparar">Comparar</a>, "Cara a cara entre dois perfis públicos."],
+                ["Página da liga", "Ranking de uma liga em /liga/CÓDIGO. Só quem tem o código encontra."],
                 [<a key="f" className="underline" href="/novidades">Novidades</a>, "Notas de cada atualização."],
-                ["Perfil de membro", "Página pessoal de quem ativou em /preferencias, com imagem para compartilhar."],
+                ["Perfil de membro", "Página pessoal de quem ativou em /preferencias, com título, moldura, números por time, retrospectiva e imagens para compartilhar."],
+                ["App no celular", "No navegador do celular, “Adicionar à tela inicial” instala o Palpito. No site de palpites, o sino liga avisos de jogo começando sem palpite seu (no iPhone, só pelo app instalado)."],
                 [<a key="g" className="underline" href="/equipe">Equipe</a>, "Só com login da equipe: relâmpago, anúncios, pontos da semana e backups."],
               ]}
             />
@@ -213,6 +241,8 @@ export default function DocumentacaoPage() {
               <li><C>/equipe canais</C>: canal da equipe (relatório mensal e alertas), canal de backup (privado!) e canal de avisos ao vivo.</li>
               <li><C>/equipe premios</C>, <C>/equipe zebra</C>, <C>/equipe cargo-time</C> e <C>/comunidade-config bonus-sequencia</C>. Zebra e sequência vêm desligados.</li>
               <li><C>/setup-painel</C> publica a Central do Palpito (botões para tudo, sem comandos). Fixe a mensagem no canal.</li>
+              <li><C>/config-jogos</C>: cargo e prêmio do Rei da rodada, tamanho e prêmios das divisões, preço do pacote do álbum, loja de visuais (abrir, fechar e cadastrar cores de nome) e regras antifraude. Os anúncios de rei, divisões e copa saem no canal do resumo semanal (a copa usa o canal escolhido em <C>/copa criar</C>).</li>
+              <li><C>/copa criar</C> abre as inscrições, <C>/copa iniciar</C> sorteia o chaveamento e <C>/copa cancelar</C> encerra sem prêmio. As fases avançam sozinhas quando cada rodada termina.</li>
               <li>Loja: <C>/loja item-adicionar</C> e <C>/setup-loja</C>. Tickets: <C>/ticket config</C>, <C>/ticket tipo</C> e <C>/ticket setup</C>. Carteiras: <C>/setup-wallets</C>.</li>
             </ul>
             <h3>O que o bot faz sozinho</h3>
@@ -253,7 +283,8 @@ export default function DocumentacaoPage() {
           <Bloco id="privacidade" titulo="Privacidade e segurança">
             <ul>
               <li>As páginas públicas mostram só o nome e a foto do Discord. O perfil completo no site existe apenas para quem ativou, e sai do ar com <C>/preferencias perfil-no-site:False</C>.</li>
-              <li>Lembretes por DM só para quem ligou.</li>
+              <li>Lembretes por DM e avisos no celular só para quem ligou. Os avisos podem ser desligados no próprio sino do site.</li>
+              <li>Contra contas falsas: duelos só entre contas do Discord com pelo menos 14 dias e no máximo 3 duelos entre as mesmas duas pessoas em 30 dias; indicação só vale se quem convidou já palpita. A equipe recebe alerta de transferências grandes entre as mesmas pessoas e de duelos sempre ganhos pelo mesmo lado.</li>
               <li>A equipe nunca pede senha, chave privada ou frase de recuperação.</li>
             </ul>
           </Bloco>

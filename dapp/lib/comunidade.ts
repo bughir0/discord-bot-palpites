@@ -105,6 +105,34 @@ export type Membro = {
     principalFonte: string | null;
     melhorRodada: { numero: number; pontos: number } | null;
   };
+  visuais?: { titulo: string | null; moldura: { nome: string; cor: string } | null; selo: string | null; rei: boolean; vezesRei: number };
+  numerosPorTime?: {
+    total: number;
+    times: { time: string; jogos: number; acertos: number; exatos: number; pontos: number; aproveitamento: number }[];
+    melhor: { time: string; aproveitamento: number; jogos: number } | null;
+    pior: { time: string; aproveitamento: number; jogos: number } | null;
+  };
+  retrospectivaCompleta?: {
+    temporada: number | null;
+    vazio?: boolean;
+    palpites?: number;
+    rodadas?: number;
+    pontos?: number;
+    exatos?: number;
+    aproveitamento?: number;
+    melhorRodada?: { numero: number; pontos: number } | null;
+    placarFavorito?: { placar: string; vezes: number } | null;
+    timeMaisPalpitado?: { time: string; vezes: number } | null;
+    zebra?: { jogo: string; pct: number; rodada: number } | null;
+    mediaPorPalpite?: number;
+    mediaComunidade?: number;
+    conquistas?: number;
+    vezesRei?: number;
+    duelos?: { jogados: number; vencidos: number };
+    posicao?: number | null;
+  };
+  album?: { total: number; tenho: number; timesCompletos: number; times: number };
+  divisao?: { nome: string; posicao: number | null } | null;
 };
 
 function baseBot() {

@@ -9,6 +9,27 @@ export type Atualizacao = { data: string; titulo: string; resumo: string; itens:
 export const ATUALIZACOES: Atualizacao[] = [
   {
     data: "2026-11-30",
+    titulo: "Divisões, copa, álbum de figurinhas e loja de visuais",
+    resumo: "Palpitar pela Central, novas competições, coleção de figurinhas e jeitos de mostrar seu estilo.",
+    itens: [
+      { titulo: "Palpitar pela Central", texto: "Toque em Palpitar, escolha o jogo e digite o placar. Dá para apostar Pimentinhas no mesmo formulário." },
+      { comando: "/divisao", titulo: "Divisões do mês", texto: "Séries A, B e C. No fim de cada mês, os 3 primeiros sobem, os 3 últimos caem e o campeão de cada série ganha pontos." },
+      { comando: "/copa", titulo: "Copa do servidor", texto: "Mata-mata entre membros: em cada fase, passa quem fizer mais pontos de palpite na rodada." },
+      { titulo: "Rei da rodada", texto: "Quem fizer mais pontos na rodada ganha coroa nos rankings, título, prêmio e cargo até a próxima rodada." },
+      { comando: "/visuais", titulo: "Loja de visuais", texto: "Títulos para o perfil, molduras para o cartão do site, selos ao lado do nome e cores do nome." },
+      { comando: "/album", titulo: "Álbum de figurinhas", texto: "Três figurinhas por time e cinco especiais. Ganhe pacotes jogando, troque repetidas e complete times para ganhar pontos." },
+      { comando: "/meus-numeros", titulo: "Seus números por time", texto: "Em quais times você mais acerta e mais erra o resultado." },
+      { comando: "/comparar", titulo: "Cara a cara", texto: "Compare com outra pessoa: rodadas em comum, palpites iguais e duelos. No site também, em /comparar." },
+      { comando: "/retrospectiva", titulo: "Retrospectiva da temporada", texto: "Placar favorito, maior zebra cravada, melhor rodada e uma imagem para postar." },
+      { titulo: "Páginas novas no site", texto: "Divisões, copa, ranking de cada liga e comparação. O perfil ganhou números por time, retrospectiva e sua moldura." },
+      { titulo: "Palpito no celular", texto: "Adicione o site à tela inicial e ligue o sino para receber aviso de jogo começando sem palpite seu." },
+      { titulo: "Proteção contra contas falsas", texto: "Duelos e indicações com regras de idade de conta e limites entre as mesmas pessoas." },
+      { equipe: true, titulo: "Configurar os jogos", texto: "/config-jogos ajusta rei da rodada, divisões, preço do pacote, loja de visuais, cores de nome e antifraude. /copa criar abre uma copa." },
+      { equipe: true, titulo: "Alertas de fraude", texto: "Transferências altas entre as mesmas pessoas, duelos sempre ganhos pelo mesmo lado e indicações em massa chegam no canal da equipe." },
+    ],
+  },
+  {
+    data: "2026-11-30",
     titulo: "Central do Palpito: tudo sem digitar comando",
     resumo: "Um painel com botões e menus no Discord para quem não curte comandos.",
     itens: [

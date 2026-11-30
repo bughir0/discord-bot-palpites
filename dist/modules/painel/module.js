@@ -30,6 +30,7 @@ const S = discord_js_1.ButtonStyle;
 const linha = (...c) => new discord_js_1.ActionRowBuilder().addComponents(...c);
 const botao = (id, rotulo, emoji, estilo = S.Secondary) => new B().setCustomId(`pn:${id}`).setLabel(rotulo).setEmoji(emoji).setStyle(estilo);
 const voltar = () => botao('inicio', 'Voltar ao menu', '↩️');
+const botaoTp = (id, rotulo, emoji, estilo = S.Secondary) => new B().setCustomId(`tp:${id}`).setLabel(rotulo).setEmoji(emoji).setStyle(estilo);
 const aviso = (texto, cor = 0xe74c3c) => new discord_js_1.EmbedBuilder().setColor(cor).setDescription(texto);
 const guildId = () => config_1.env.discordGuildId;
 function rodadaAberta() {
@@ -68,8 +69,12 @@ function mensagemPainel() {
         '📊 **Comunidade acha**: o que a galera palpitou em cada jogo',
         '🔔 **Lembretes e site**: aviso antes dos jogos e sua página no site',
         '🎁 **Indicação**: ganhe pontos trazendo amigos',
+        '🎨 **Visuais**: título, moldura, selo e cor do nome',
+        '🏟️ **Divisões**: Série A, B e C do mês, com acesso e rebaixamento',
+        '🏆 **Copa**: mata-mata entre membros',
+        '📒 **Álbum**: figurinhas dos times para colecionar e trocar',
         '',
-        'Para palpitar, use os botões da mensagem da rodada ou **Ir para a rodada** aqui embaixo.',
+        'Para palpitar, toque em **⚽ Palpitar**: escolha o jogo e digite o placar.',
     ].join('\n'))
         .setFooter({ text: 'Palpito · palpites do Brasileirão da comunidade' });
     const linhas = [
@@ -77,7 +82,7 @@ function mensagemPainel() {
         linha(botao('duelo', 'Duelo', '⚔️'), botao('ligas', 'Ligas', '🤝'), botao('bolao', 'Bolão da temporada', '🏆'), botao('time', 'Meu time', '🏟️')),
         linha(botao('tendencia', 'Comunidade acha', '📊'), botao('prefs', 'Lembretes e site', '🔔'), botao('indicacao', 'Indicação', '🎁'), botao('stats', 'Estatísticas', '📈')),
     ];
-    const ultima = [botao('rodada', 'Ir para a rodada', '⚽', S.Success)];
+    const ultima = [botao('palpitar', 'Palpitar', '⚽', S.Success), botao('rodada', 'Mensagem da rodada', '📣')];
     const site = siteUrl('/palpites');
     const docs = siteUrl('/documentacao');
     if (site)
@@ -85,6 +90,7 @@ function mensagemPainel() {
     if (docs)
         ultima.push(new B().setStyle(S.Link).setLabel('Como funciona').setURL(docs));
     linhas.push(linha(...ultima));
+    linhas.push(linha(botaoTp('visuais', 'Visuais', '🎨'), botaoTp('divisao', 'Divisões', '🏟️'), botaoTp('copa', 'Copa', '🏆'), botaoTp('album', 'Álbum', '📒'), botaoTp('numeros', 'Meus números', '📊')));
     return { embeds: [e], components: linhas };
 }
 const setupCommand = {
@@ -112,7 +118,8 @@ const BOAS_VINDAS = () => ({ embeds: [new discord_js_1.EmbedBuilder().setColor(C
 async function telaPerfil(uid) {
     const p = await comunidade().embedPerfil(uid);
     const extrasBotoes = [botao('conquistas', 'Conquistas', '🏅'), botao('missoes', 'Missões', '🗓️'), botao('prefs', 'Perfil no site', '🌐'), voltar()];
-    return { embeds: p.embeds, components: [...p.components, linha(...extrasBotoes)] };
+    const analises = [botaoTp('retro', 'Retrospectiva', '📼'), botaoTp('numeros', 'Números por time', '📊'), botaoTp('comparar', 'Comparar', '🆚'), botaoTp('visuais', 'Visuais', '🎨')];
+    return { embeds: p.embeds, components: [...p.components, linha(...extrasBotoes), linha(...analises)].slice(0, 5) };
 }
 function telaCoringa(uid) {
     if (!Number(X.cfg().coringa_ativo))
@@ -269,6 +276,55 @@ function telaIndicacao(uid) {
         components: [linha(new discord_js_1.UserSelectMenuBuilder().setCustomId('pn:indicacao-quem').setPlaceholder('Quem te convidou para o servidor?').setMinValues(1).setMaxValues(1)), linha(voltar())],
     };
 }
+const quando = (iso) => new Date(iso).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
+function telaPalpitar(uid) {
+    const r = rodadaAberta();
+    if (!r)
+        return { embeds: [aviso('Não há rodada aberta agora. Você recebe aviso quando a próxima abrir.', COR)], components: [linha(botao('rodada', 'Mensagem da rodada', '📣'), voltar())] };
+    const meus = new Map(rodadaService_1.rodadaService.getPalpitesUsuario(r.id, uid).map((p) => [p.partida_id, p]));
+    const jogos = [...rodadaService_1.rodadaService.getPartidasRodada(r.id)].sort((a, b) => String(a.data_realizacao_iso ?? '').localeCompare(String(b.data_realizacao_iso ?? '')));
+    const abertos = jogos.filter((p) => (0, pontuacao_1.partidaAbertaParaPalpite)(p.status, p.data_realizacao_iso, p.processada));
+    const linhasJogos = jogos.map((p) => {
+        const m = meus.get(p.partida_id);
+        const aberto = abertos.includes(p);
+        const palpite = m ? `**${m.palpite_mandante} x ${m.palpite_visitante}**${m.aposta ? ` 🌶️${m.aposta}` : ''}` : aberto ? '_sem palpite_' : '_fechado_';
+        return `${m ? '✅' : aberto ? '⬜' : '🔒'} ${esc(p.time_mandante)} x ${esc(p.time_visitante)} · ${palpite}`;
+    });
+    const faltam = abertos.filter((p) => !meus.has(p.partida_id)).length;
+    const e = new discord_js_1.EmbedBuilder().setColor(COR).setTitle(`⚽ Palpitar · ${r.numero_rodada}ª rodada`)
+        .setDescription([
+        abertos.length ? (faltam ? `Faltam **${faltam}** jogo(s) sem palpite seu.` : '✅ Você palpitou em todos os jogos abertos. Dá para mudar até o apito.') : 'Todos os jogos já começaram.',
+        'Escolha o jogo no menu e digite o placar. Se quiser, aposte Pimentinhas no mesmo formulário.',
+        '',
+        linhasJogos.join('\n').slice(0, 3500),
+    ].join('\n'));
+    const comps = [];
+    if (abertos.length) {
+        comps.push(linha(new discord_js_1.StringSelectMenuBuilder().setCustomId('pn:palpite-jogo').setPlaceholder(faltam ? 'Escolha um jogo para palpitar' : 'Mudar o palpite de um jogo')
+            .addOptions(abertos.slice(0, 25).map((p) => {
+            const m = meus.get(p.partida_id);
+            return {
+                label: `${p.time_mandante} x ${p.time_visitante}`.slice(0, 100),
+                description: `${quando(p.data_realizacao_iso)} · ${m ? `seu palpite: ${m.palpite_mandante} x ${m.palpite_visitante}` : 'sem palpite'}`.slice(0, 100),
+                value: String(p.partida_id),
+                emoji: m ? '✅' : '⬜',
+            };
+        }))));
+    }
+    comps.push(linha(botao('coringa', 'Coringa', '🃏'), botao('tendencia', 'Comunidade acha', '📊'), voltar()));
+    return { embeds: [e], components: comps };
+}
+function modalPalpite(uid, p, atual) {
+    const m = new discord_js_1.ModalBuilder().setCustomId(`pn:palpite-ok:${p.partida_id}`).setTitle(`${p.time_mandante} x ${p.time_visitante}`.slice(0, 45));
+    const campo = (id, rotulo, valor, obrig, max, dica) => {
+        const t = new discord_js_1.TextInputBuilder().setCustomId(id).setLabel(rotulo.slice(0, 45)).setStyle(discord_js_1.TextInputStyle.Short).setRequired(obrig).setMaxLength(max).setPlaceholder(dica.slice(0, 100));
+        if (valor)
+            t.setValue(valor);
+        return new discord_js_1.ActionRowBuilder().addComponents(t);
+    };
+    m.addComponents(campo('gm', `Gols do ${p.time_mandante}`, atual ? String(atual.palpite_mandante) : '', true, 2, 'Ex.: 2'), campo('gv', `Gols do ${p.time_visitante}`, atual ? String(atual.palpite_visitante) : '', true, 2, 'Ex.: 1'), campo('aposta', 'Pimentinhas (opcional)', '', false, 7, `Aposte pontos da carteira. Seu saldo: ${fmt((0, store_1.getSaldo)(uid))}`));
+    return m;
+}
 function telaRodada() {
     const r = rodadaAberta() ?? C.db().prepare(`SELECT * FROM rodadas WHERE guild_id = ? ORDER BY id DESC LIMIT 1`).get(guildId());
     const link = r?.message_id ? `https://discord.com/channels/${r.guild_id}/${r.channel_id}/${r.message_id}` : null;
@@ -328,6 +384,7 @@ async function tela(i, nome, arg) {
         case 'prefs': return telaPrefs(uid);
         case 'indicacao': return telaIndicacao(uid);
         case 'rodada': return telaRodada();
+        case 'palpitar': return telaPalpitar(uid);
         case 'stats': {
             const d = await (0, estatisticas_1.montarEstatisticas)();
             const url = siteUrl('/estatisticas');
@@ -401,6 +458,17 @@ async function lidar(i) {
                 return responder(i, { embeds: [aviso(`❌ ${e.message}`)], components: [linha(voltar())] });
             }
         }
+        if (acao === 'palpite-jogo') {
+            const r = rodadaAberta();
+            const p = r ? rodadaService_1.rodadaService.getPartida(r.id, Number(v[0])) : null;
+            if (!p || !(0, pontuacao_1.partidaAbertaParaPalpite)(p.status, p.data_realizacao_iso, p.processada)) {
+                const t = telaPalpitar(uid);
+                t.embeds.unshift(aviso('❌ Esse jogo já começou. Escolha outro.'));
+                return responder(i, t);
+            }
+            const atual = rodadaService_1.rodadaService.getPalpitesUsuario(r.id, uid).find((x) => x.partida_id === p.partida_id) ?? null;
+            return i.showModal(modalPalpite(uid, p, atual));
+        }
         if (acao === 'duelo-valor')
             return responder(i, await enviarDuelo(i, rascunho(uid, 'duelo') ?? '', Number(v[0])));
         if (acao === 'liga-ver')
@@ -457,6 +525,34 @@ async function lidar(i) {
     if (i.isModalSubmit()) {
         const campo = (id) => i.fields.getTextInputValue(id).trim();
         try {
+            if (acao === 'palpite-ok') {
+                const r = rodadaAberta();
+                const partidaId = Number(arg);
+                const gm = campo('gm');
+                const gv = campo('gv');
+                const ap = campo('aposta').replace(/\D/g, '');
+                const valido = (x) => /^\d{1,2}$/.test(x) && Number(x) <= 20;
+                let erroPalpite = null;
+                if (!r)
+                    erroPalpite = 'A rodada fechou.';
+                else if (!valido(gm) || !valido(gv))
+                    erroPalpite = 'Digite só números de 0 a 20 nos gols.';
+                if (!erroPalpite) {
+                    try {
+                        if (Number(ap) > 0)
+                            require("../../services/apostas").registrarPalpiteComAposta(r.id, partidaId, uid, i.user.username, Number(gm), Number(gv), Number(ap));
+                        else
+                            rodadaService_1.rodadaService.salvarPalpite(r.id, partidaId, uid, i.user.username, Number(gm), Number(gv));
+                    }
+                    catch (e) {
+                        erroPalpite = e.message;
+                    }
+                }
+                const t = telaPalpitar(uid);
+                const p = r ? rodadaService_1.rodadaService.getPartida(r.id, partidaId) : null;
+                t.embeds.unshift(erroPalpite ? aviso(`❌ ${erroPalpite}`) : aviso(`✅ Palpite salvo: **${esc(p?.time_mandante)} ${Number(gm)} x ${Number(gv)} ${esc(p?.time_visitante)}**${Number(ap) > 0 ? ` com 🌶️ ${fmt(ap)} Pimentinhas` : ''}.`, VERDE));
+                return responder(i, t);
+            }
             if (acao === 'liga-criar-ok') {
                 const l = C.criarLiga(uid, campo('nome'));
                 return responder(i, {
@@ -506,4 +602,4 @@ exports.painelModule = {
         return true;
     },
 };
-exports._interno = { mensagemPainel, tela, telaCoringa, telaDuelo, telaValorDuelo, telaLigas, telaBolao, telaRebaixados, telaTime, telaPrefs, telaIndicacao, telaRodada };
+exports._interno = { telaPalpitar, modalPalpite, mensagemPainel, tela, telaCoringa, telaDuelo, telaValorDuelo, telaLigas, telaBolao, telaRebaixados, telaTime, telaPrefs, telaIndicacao, telaRodada };

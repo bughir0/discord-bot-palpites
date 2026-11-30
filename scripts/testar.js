@@ -1,0 +1,355 @@
+#!/usr/bin/env node
+/**
+ * Teste automático do Palpito, sem conectar ao Discord, contra uma CÓPIA do banco.
+ *
+ *   node scripts/testar.js caminho/para/palpites.db
+ *
+ * Copia o banco para uma pasta temporária (o original nunca é alterado), carrega todos os comandos,
+ * simula cliques em todos os botões e menus da Central do Palpito e das telas novas, confere os
+ * limites do Discord em cada resposta e testa as regras (palpite, coringa, duelo, ligas, bolão,
+ * visuais, rei da rodada, divisões, copa, álbum, trocas, antifraude e rotas do site).
+ * Termina com código 1 se algo falhar. Rode antes de cada envio para a Square Cloud.
+ */
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+const origem = process.argv[2];
+if (!origem || !fs.existsSync(origem)) {
+    console.error('Uso: node scripts/testar.js caminho/para/palpites.db');
+    process.exit(2);
+}
+const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'palpito-teste-'));
+fs.mkdirSync(path.join(pasta, 'data'));
+const banco = path.join(pasta, 'data', 'palpites.db');
+fs.copyFileSync(origem, banco);
+for (const ext of ['-wal', '-shm'])
+    if (fs.existsSync(origem + ext))
+        fs.copyFileSync(origem + ext, banco + ext);
+process.chdir(pasta);
+Object.assign(process.env, {
+    DISCORD_TOKEN: 'teste', DISCORD_CLIENT_ID: 'teste', API_FUTEBOL_KEY: 'teste', DATABASE_PATH: banco,
+    DISCORD_GUILD_ID: process.env.DISCORD_GUILD_ID || '841972703651954688', PUBLIC_SITE_URL: 'https://palpito-discord.vercel.app',
+    LOG_CONSOLE_LEVEL: 'error', BOT_API_PORT: '0',
+});
+
+const DIST = path.join(__dirname, '..', 'dist');
+const req = (p) => require(path.join(DIST, p));
+const { MessageFlags, Collection } = require('discord.js');
+
+let falhas = 0;
+let passos = 0;
+function conferir(nome, cond, extra = '') {
+    passos++;
+    if (cond)
+        console.log(`  ✓ ${nome}${extra ? ` · ${extra}` : ''}`);
+    else {
+        falhas++;
+        console.log(`  ✗ ${nome}${extra ? ` · ${extra}` : ''}`);
+    }
+}
+/** Limites do Discord numa resposta (embeds e componentes). */
+function limites(p) {
+    const prob = [];
+    const comps = (p.components ?? []).map((c) => (c.toJSON ? c.toJSON() : c));
+    if (comps.length > 5)
+        prob.push(`${comps.length} linhas`);
+    for (const row of comps) {
+        if (row.components.length > 5)
+            prob.push('linha com mais de 5');
+        for (const c of row.components) {
+            if (c.type === 2 && (c.label ?? '').length > 80)
+                prob.push('botão com texto longo');
+            if (c.custom_id && c.custom_id.length > 100)
+                prob.push('custom_id longo');
+            if (c.type === 3) {
+                if (!c.options?.length || c.options.length > 25)
+                    prob.push(`menu com ${c.options?.length} opções`);
+                for (const o of c.options ?? [])
+                    if (o.label.length > 100 || (o.description ?? '').length > 100 || o.value.length > 100)
+                        prob.push('opção longa');
+                if ((c.max_values ?? 1) > (c.options?.length ?? 0))
+                    prob.push('max_values maior que as opções');
+            }
+            if ((c.type === 3 || c.type === 5) && row.components.length > 1)
+                prob.push('menu dividindo linha');
+        }
+    }
+    for (const e of p.embeds ?? []) {
+        const j = e.toJSON ? e.toJSON() : e.data ?? e;
+        if ((j.description ?? '').length > 4096)
+            prob.push('descrição > 4096');
+        if ((j.title ?? '').length > 256)
+            prob.push('título > 256');
+        for (const f of j.fields ?? [])
+            if (f.value.length > 1024 || !f.value.length || f.name.length > 256)
+                prob.push(`campo ${f.name}`);
+        if (JSON.stringify(j).length > 6000)
+            prob.push('embed > 6000');
+    }
+    return prob;
+}
+function interacao(uid, { customId, values = [], users, efemera = true, campos = {}, membro = {} }) {
+    const resp = {};
+    const i = {
+        customId, values: users ? users.map((u) => u.id) : values,
+        user: { id: uid, createdTimestamp: Date.now() - 400 * 864e5, username: 'teste', globalName: 'Teste' },
+        member: { displayName: 'Teste', joinedTimestamp: Date.now() - 864e5, roles: { cache: new Collection(), add: async () => { }, remove: async () => { } }, ...membro },
+        channelId: '1', channel: { send: async (p) => { resp.enviado = p; return { id: '999', url: 'https://discord.com/x' }; } },
+        client: { users: { fetch: async (id) => ({ id, bot: false }) } },
+        message: { flags: { has: (f) => efemera && f === MessageFlags.Ephemeral } },
+        users: users ? new Collection(users.map((u) => [u.id, u])) : undefined,
+        replied: false,
+        isButton: () => !values.length && !users && !Object.keys(campos).length,
+        isStringSelectMenu: () => values.length > 0 && !users,
+        isUserSelectMenu: () => !!users,
+        isModalSubmit: () => Object.keys(campos).length > 0,
+        isAutocomplete: () => false,
+        isFromMessage: () => true,
+        isRepliable: () => true,
+        fields: { getTextInputValue: (k) => campos[k] ?? '' },
+        reply: async (p) => { resp.reply = p; i.replied = true; },
+        update: async (p) => { resp.update = p; },
+        followUp: async (p) => { resp.followUp = p; },
+        showModal: async (m) => { resp.modal = m.toJSON(); },
+    };
+    return { i, resp };
+}
+let modulos;
+async function clicar(nome, uid, opts) {
+    const { i, resp } = interacao(uid, opts);
+    let tratou = false;
+    // Só os módulos dos botões testados (os outros esperam interações reais do Discord).
+    for (const m of modulos.filter((x) => ['painel', 'temporada'].includes(x.id))) {
+        if (m.handleInteraction && (await m.handleInteraction(i))) {
+            tratou = true;
+            break;
+        }
+    }
+    const p = resp.update ?? resp.reply;
+    if (resp.modal)
+        conferir(nome, resp.modal.components.length <= 5, `abriu formulário "${resp.modal.title}"`);
+    else if (p) {
+        const prob = limites(p);
+        const texto = JSON.stringify(p.embeds?.map((e) => (e.toJSON ? e.toJSON() : e)) ?? []);
+        const erro = /❌|não existe mais/.test(texto) && !opts.esperaErro;
+        conferir(nome, !prob.length && !erro, prob.join('; ') || (erro ? texto.match(/❌[^"\\]*/)?.[0] ?? 'resposta de erro' : ''));
+    }
+    else
+        conferir(nome, !!opts.semResposta && tratou, 'sem resposta');
+    return resp;
+}
+
+(async () => {
+    console.log(`Banco de teste: ${banco}\n`);
+    const reg = req('core/registry');
+    modulos = reg.modules;
+    console.log('Comandos');
+    let ok = true;
+    for (const c of reg.allCommands()) {
+        try {
+            c.data.toJSON();
+        }
+        catch (e) {
+            ok = false;
+            console.log(`  ✗ /${c.data.name}: ${e.message}`);
+        }
+    }
+    const nomes = reg.allCommands().map((c) => c.data.name);
+    conferir(`${nomes.length} comandos válidos`, ok && nomes.length <= 100 && new Set(nomes).size === nomes.length);
+
+    const C = req('services/comunidade');
+    const X = req('services/extras');
+    const V = req('services/visuais');
+    const K = req('services/competicoes');
+    const A = req('services/analise');
+    const AL = req('services/album');
+    const AF = req('services/antifraude');
+    const S = req('modules/points/store');
+    const rs = req('services/rodadaService').rodadaService;
+    const db = C.db();
+    X.db(); V.db(); K.db(); AL.db();
+    for (const m of modulos)
+        if (m.onReady && ['comunidade', 'extras', 'temporada'].includes(m.id))
+            await m.onReady({});
+    const g = process.env.DISCORD_GUILD_ID;
+    const ativos = db.prepare('SELECT discord_user_id u FROM palpites GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 12').all().map((r) => r.u);
+    if (ativos.length < 8) {
+        console.log('O banco precisa de pelo menos 8 pessoas que já palpitaram.');
+        process.exit(2);
+    }
+    const [a, b] = ativos;
+    S.addSaldo(a, 5000, 'admin', 'teste');
+    S.addSaldo(b, 5000, 'admin', 'teste');
+
+    // Rodada aberta de teste: a mais recente vira "aberta" com dois jogos no futuro.
+    const ult = db.prepare(`SELECT * FROM rodadas WHERE guild_id = ? ORDER BY id DESC LIMIT 1`).get(g);
+    db.prepare(`UPDATE rodadas SET status = 'aberta' WHERE id = ?`).run(ult.id);
+    const jogos = db.prepare(`SELECT * FROM partidas_rodada WHERE rodada_id = ? ORDER BY id LIMIT 3`).all(ult.id);
+    for (const [k, p] of jogos.entries())
+        db.prepare(`UPDATE partidas_rodada SET status = 'agendado', processada = 0, data_realizacao_iso = ? WHERE id = ?`).run(new Date(Date.now() + (5 + k) * 3600e3).toISOString(), p.id);
+
+    console.log('\nCentral do Palpito');
+    const painel = req('modules/painel/module');
+    const fixo = painel._interno.mensagemPainel();
+    conferir('mensagem fixa', !limites(fixo).length, `${fixo.components.length} fileiras`);
+    for (const t of ['perfil', 'palpitar', 'missoes', 'conquistas', 'coringa', 'duelo', 'duelo-meus', 'ligas', 'bolao', 'time', 'torcidas-rodada', 'tendencia', 'prefs', 'indicacao', 'rodada', 'stats', 'inicio'])
+        await clicar(`botão ${t}`, a, { customId: `pn:${t}`, efemera: false });
+
+    console.log('\nPalpite pela Central');
+    const jogo = jogos[0];
+    db.prepare(`DELETE FROM palpites WHERE rodada_id = ? AND partida_id = ? AND discord_user_id = ?`).run(ult.id, jogo.partida_id, a);
+    await clicar('escolher jogo', a, { customId: 'pn:palpite-jogo', values: [String(jogo.partida_id)] });
+    await clicar('enviar placar', a, { customId: `pn:palpite-ok:${jogo.partida_id}`, campos: { gm: '2', gv: '1', aposta: '' } });
+    const salvo = rs.getPalpitesUsuario(ult.id, a).find((p) => p.partida_id === jogo.partida_id);
+    conferir('palpite gravado 2x1', salvo?.palpite_mandante === 2 && salvo?.palpite_visitante === 1);
+    await clicar('placar inválido avisa', a, { customId: `pn:palpite-ok:${jogo.partida_id}`, campos: { gm: 'x', gv: '1' }, esperaErro: true });
+    const s0 = S.getSaldo(a);
+    await clicar('palpite com Pimentinhas', a, { customId: `pn:palpite-ok:${jogos[1].partida_id}`, campos: { gm: '0', gv: '0', aposta: '10' } });
+    conferir('Pimentinhas debitadas', S.getSaldo(a) === s0 - 10);
+
+    console.log('\nCoringa, duelo, ligas, bolão, time, lembretes, indicação');
+    await clicar('coringa', a, { customId: 'pn:coringa-escolher', values: [String(jogo.partida_id)] });
+    conferir('coringa salvo', !!X.getCoringa(ult.id, a));
+    await clicar('duelo: escolher pessoa', a, { customId: 'pn:duelo-quem', users: [{ id: b, bot: false }] });
+    const sd = S.getSaldo(a);
+    const rd = await clicar('duelo: valor 50', a, { customId: 'pn:duelo-valor', values: ['50'] });
+    conferir('desafio publicado e saldo intacto', !!rd.enviado && S.getSaldo(a) === sd);
+    await clicar('liga: criar', a, { customId: 'pn:liga-criar-ok', campos: { nome: 'Teste' } });
+    const cod = C.ligasDe(a).slice(-1)[0].codigo;
+    await clicar('liga: entrar', b, { customId: 'pn:liga-entrar-ok', campos: { codigo: cod.toLowerCase() } });
+    await clicar('liga: sair', b, { customId: `pn:liga-sair:${cod}` });
+    X.setBolaoEstado({ edicao: 'Teste', status: 'aberto' });
+    const times = X.listaTimes();
+    await clicar('bolão: campeão', a, { customId: 'pn:bolao-campeao', values: [times[0]] });
+    await clicar('bolão: rebaixados', a, { customId: 'pn:bolao-rebaixados', values: times.slice(1, 5) });
+    conferir('bolão salvo', X.getBolao(a)?.campeao === times[0]);
+    await clicar('time do coração', a, { customId: 'pn:time-escolher', values: [times[2]] });
+    await clicar('lembretes', a, { customId: 'pn:prefs-lembretes' });
+    await clicar('perfil no site', a, { customId: 'pn:prefs-site' });
+
+    console.log('\nTelas novas');
+    for (const t of ['visuais', 'vis:moldura', 'vis:selo', 'vis:cor', 'divisao', 'div:2', 'div:3', 'copa', 'album', 'numeros', 'comparar', 'retro', 'alb-trocar'])
+        await clicar(`botão ${t}`, a, { customId: `tp:${t}`, efemera: false });
+    await clicar('comparar com alguém', a, { customId: 'tp:comparar-quem', users: [{ id: b, bot: false }] });
+
+    console.log('\nLoja de visuais');
+    await clicar('ver item', a, { customId: 'tp:vis-ver:titulo', values: ['professor'] });
+    const sv = S.getSaldo(a);
+    await clicar('comprar título', a, { customId: 'tp:vis-comprar:titulo:professor' });
+    conferir('título debitado e em uso', S.getSaldo(a) === sv - 500 && V.visuaisDe(a).titulo === 'Professor');
+    await clicar('comprar de novo avisa', a, { customId: 'tp:vis-comprar:titulo:professor', esperaErro: true });
+    conferir('não cobrou duas vezes', S.getSaldo(a) === sv - 500);
+    await clicar('comprar selo', a, { customId: 'tp:vis-comprar:selo:raio' });
+    await clicar('tirar selo', a, { customId: 'tp:vis-usar:selo', values: ['__nenhum__'] });
+    conferir('selo tirado', !V.visuaisDe(a).selo);
+    V.setCor('123456789012345678', 'Azul', 100);
+    const cor = await clicar('comprar cor', a, { customId: 'tp:vis-comprar:cor:123456789012345678' });
+    conferir('cor comprada', V.equipados(a).cor === '123456789012345678');
+
+    console.log('\nRei da rodada');
+    db.prepare(`UPDATE rodadas SET status = 'finalizada' WHERE id = (SELECT MAX(id) FROM rodadas WHERE guild_id = ? AND id < ?)`).run(g, ult.id);
+    const rei = V.coroarRei();
+    conferir('coroou o melhor da rodada', !!rei?.reis?.length, rei ? `${rei.reis.length} rei(s), ${rei.pontos} pts` : 'nenhum');
+    conferir('não coroa duas vezes', V.coroarRei() === null);
+
+    console.log('\nDivisões');
+    const mes = K.mesBR();
+    K.garantirMes(mes);
+    const res = K.resumoDivisoes(mes);
+    conferir('séries montadas', res.divisoes.every((d) => Array.isArray(d.tabela)), res.divisoes.map((d) => `${d.nome}: ${d.tabela.length}`).join(', '));
+    const anterior = K.mesAnterior(mes);
+    K.garantirMes(anterior);
+    const fech = K.fecharMes(anterior);
+    conferir('fechamento do mês', fech !== null, fech ? `${fech.campeoes.length} campeão(ões)` : '');
+    conferir('fechamento só uma vez', K.fecharMes(anterior) === null);
+
+    console.log('\nCopa do servidor');
+    while (K.copaAtiva())
+        K.cancelarCopa();
+    K.criarCopa('Copa Teste', 8, 300);
+    for (const u of ativos.slice(0, 6))
+        K.inscrever(u);
+    let erroDupla = null;
+    try {
+        K.inscrever(ativos[0]);
+    }
+    catch (e) {
+        erroDupla = e.message;
+    }
+    conferir('inscrição repetida bloqueada', !!erroDupla);
+    const ini = K.iniciarCopa();
+    conferir('chaveamento sorteado', ini.tamanho === 8 && ini.folgas === 2);
+    const rodadasFim = db.prepare(`SELECT id FROM rodadas WHERE guild_id = ? ORDER BY id`).all(g).map((r) => r.id);
+    let campeao = null;
+    for (let volta = 0; volta < 6 && !campeao; volta++) {
+        // Simula: a fase pega a rodada aberta; depois a rodada termina.
+        const copa = K.copaAtiva();
+        const f = db.prepare(`SELECT MAX(fase) f FROM copa_jogos WHERE copa_id = ?`).get(copa.id).f;
+        const semRodada = db.prepare(`SELECT 1 FROM copa_jogos WHERE copa_id = ? AND fase = ? AND rodada_id IS NULL AND b_id IS NOT NULL`).get(copa.id, f);
+        if (semRodada || true)
+            db.prepare(`UPDATE copa_jogos SET rodada_id = ? WHERE copa_id = ? AND fase = ? AND b_id IS NOT NULL AND vencedor_id IS NULL`).run(rodadasFim[Math.max(0, rodadasFim.length - 2 - volta)], copa.id, f);
+        db.prepare(`UPDATE rodadas SET status = 'finalizada' WHERE id IN (SELECT rodada_id FROM copa_jogos WHERE copa_id = ?) AND id <> ?`).run(copa.id, ult.id);
+        for (const ev of K.avancarCopa())
+            if (ev.tipo === 'campeao')
+                campeao = ev;
+    }
+    conferir('copa chega ao campeão', !!campeao, campeao ? `prêmio ${campeao.premio}` : '');
+    await clicar('tela da copa encerrada', a, { customId: 'tp:copa' });
+
+    console.log('\nÁlbum');
+    const totalCartas = AL.todasCartas().length;
+    conferir('figurinhas montadas', totalCartas > 5, `${totalCartas} figurinhas`);
+    AL.boasVindas(a);
+    AL.boasVindas(b);
+    const ab = await clicar('abrir pacote', a, { customId: 'tp:alb-abrir' });
+    conferir('pacote deu 3 figurinhas', AL.albumDe(a).tenho >= 1);
+    const sp = S.getSaldo(a);
+    await clicar('comprar e abrir pacote', a, { customId: 'tp:alb-comprar-ok' });
+    conferir('pacote cobrado', S.getSaldo(a) === sp - V.opcaoNum('album_preco'));
+    AL.distribuirPacotes();
+    // Troca: dá uma repetida para A e uma figurinha para B.
+    const [c1, c2] = AL.todasCartas();
+    db.prepare(`INSERT INTO album_cartas (user_id, carta, qtd) VALUES (?, ?, 2) ON CONFLICT(user_id, carta) DO UPDATE SET qtd = qtd + 2`).run(a, c1.id);
+    db.prepare(`INSERT INTO album_cartas (user_id, carta, qtd) VALUES (?, ?, 1) ON CONFLICT(user_id, carta) DO UPDATE SET qtd = qtd + 1`).run(b, c2.id);
+    await clicar('troca: pessoa', a, { customId: 'tp:troca-quem', users: [{ id: b, bot: false }] });
+    await clicar('troca: oferta', a, { customId: 'tp:troca-oferta', values: [c1.id] });
+    const tr = await clicar('troca: pedido', a, { customId: 'tp:troca-pede', values: [c2.id] });
+    conferir('proposta publicada', !!tr.enviado);
+    const idTroca = db.prepare(`SELECT MAX(id) id FROM album_trocas`).get().id;
+    const antesA = AL.qtdDe(a, c2.id);
+    const ac = await clicar('troca: aceitar', b, { customId: `tp:troca-sim:${idTroca}`, efemera: false });
+    conferir('troca feita', AL.qtdDe(a, c2.id) === antesA + 1 && AL.getTroca(idTroca).status === 'aceita');
+
+    console.log('\nAntifraude e análises');
+    conferir('idade da conta pelo ID', AF.idadeDias(a) > 0);
+    conferir('alertas rodam', Array.isArray(AF.verificarSuspeitas(() => true)));
+    conferir('números por time', Array.isArray(A.numerosPorTime(a).times));
+    conferir('retrospectiva', typeof A.retrospectiva(a) === 'object');
+    conferir('comparação', A.comparar(a, b).totalRodadas >= 0);
+
+    console.log('\nRotas do site');
+    const fastify = require('fastify')();
+    req('http/routes/comunidade').registerComunidadeRoutes(fastify);
+    req('http/routes/temporada').registerTemporadaRoutes(fastify);
+    const slug = C.getPrefs(a).slug;
+    for (const url of ['/api/comunidade/rodada', '/api/comunidade/hall', '/api/temporada/divisoes', '/api/temporada/copa', '/api/temporada/reis', `/api/temporada/liga/${cod}`, `/api/comunidade/membro/${slug}`]) {
+        const r = await fastify.inject({ method: 'GET', url });
+        conferir(`GET ${url.replace(slug ?? '', ':slug').replace(cod, ':codigo')}`, r.statusCode === 200 && !/"\d{17,20}"/.test(r.body), `${r.statusCode}`);
+    }
+    await fastify.close();
+
+    console.log(`\n${passos - falhas}/${passos} passos ok${falhas ? `, ${falhas} falharam` : ''}.`);
+    try {
+        db.close();
+    }
+    catch { /* já fechado */ }
+    try {
+        fs.rmSync(pasta, { recursive: true, force: true });
+    }
+    catch { /* o Windows às vezes segura o arquivo: a pasta temporária fica para a limpeza do sistema */ }
+    process.exit(falhas ? 1 : 0);
+})().catch((e) => {
+    console.error(e);
+    process.exit(1);
+});

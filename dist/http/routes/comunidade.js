@@ -49,7 +49,21 @@ function registerComunidadeRoutes(fastify) {
             if (!uid)
                 return null;
             const p = await C.perfil(uid);
-            return { ok: true, geradoEm: new Date().toISOString(), slug, ...p };
+            const extra = {};
+            try {
+                extra.visuais = require("../../services/visuais").visuaisDe(uid);
+                extra.numerosPorTime = require("../../services/analise").numerosPorTime(uid);
+                extra.retrospectivaCompleta = require("../../services/analise").retrospectiva(uid);
+                const al = require("../../services/album").albumDe(uid);
+                extra.album = { total: al.total, tenho: al.tenho, timesCompletos: al.timesCompletos, times: al.times.length };
+                const K = require("../../services/competicoes");
+                const div = K.divisaoDe(uid);
+                extra.divisao = div ? { nome: K.NOMES_DIV[div], posicao: K.tabela(div).find((l) => l.userId === uid)?.posicao ?? null } : null;
+            }
+            catch (e) {
+                logger_1.log.warn('Perfil público: dados extras indisponíveis:', e?.message ?? e);
+            }
+            return { ok: true, geradoEm: new Date().toISOString(), slug, ...p, ...extra };
         });
     });
 }

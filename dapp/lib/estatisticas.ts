@@ -1,3 +1,4 @@
+import { buscarBot } from "@/lib/bot";
 /** Estatísticas da comunidade (rota /api/estatisticas do bot). Pessoas aparecem só com nome e avatar. */
 export type Pessoa = { nome: string; avatar: string | null; slug?: string | null; selo?: string | null };
 
@@ -38,24 +39,8 @@ export type Estatisticas = {
   porHora: number[];
 };
 
-function baseBot() {
-  return (process.env.BOT_API_URL || process.env.NEXT_PUBLIC_BOT_API_URL || "https://palpito-api.squareweb.app").replace(/\/+$/, "");
-}
-
 /** null se o bot não respondeu (ou ainda não tem a rota). */
-export async function carregarEstatisticas(): Promise<Estatisticas | null> {
-  try {
-    const r = await fetch(`${baseBot()}/api/estatisticas`, {
-      next: { revalidate: 300 },
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!r.ok) return null;
-    const j = (await r.json()) as Estatisticas;
-    return j?.ok ? j : null;
-  } catch {
-    return null;
-  }
-}
+export const carregarEstatisticas = () => buscarBot<Estatisticas>("/api/estatisticas", 300);
 
 export const numero = (n: number) => n.toLocaleString("pt-BR");
 

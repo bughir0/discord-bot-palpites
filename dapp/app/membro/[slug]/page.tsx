@@ -9,7 +9,7 @@ import { dataCurta, numero } from "@/lib/estatisticas";
 
 /* Perfil público de um membro (só aparece para quem ativou com /preferencias perfil-no-site). */
 
-export const revalidate = 120;
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const m = await carregarMembro(params.slug);

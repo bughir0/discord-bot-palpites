@@ -8,7 +8,7 @@ import { numero } from "@/lib/estatisticas";
 
 /* Rodada ao vivo: placar de cada jogo, o que a comunidade palpitou e quem lidera a rodada. */
 
-export const revalidate = 30;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Rodada ao vivo · Palpito",

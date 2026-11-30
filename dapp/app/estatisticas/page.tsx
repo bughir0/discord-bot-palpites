@@ -7,7 +7,7 @@ import { carregarEstatisticas, dataCurta, mesCurto, numero, type Estatisticas } 
 
 /* Estatísticas da comunidade: o "placar" do servidor. Dados do bot, atualizados a cada 5 minutos. */
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Estatísticas · Palpito",

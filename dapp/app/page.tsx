@@ -8,7 +8,7 @@ import { carregarPublico, diaCurto, diaLongo, hora, type JogoPublico, type Publi
 
 /* Home do Palpito: "jogo noturno", o mesmo visual do site de palpites (gramado à noite + LED de placar). */
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const dados = await carregarPublico();

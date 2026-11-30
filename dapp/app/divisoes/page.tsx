@@ -5,7 +5,7 @@ import { numero } from "@/lib/estatisticas";
 
 /* Divisões do mês: Séries A, B e C, com acesso e rebaixamento, e os últimos reis da rodada. */
 
-export const revalidate = 120;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Divisões · Palpito",

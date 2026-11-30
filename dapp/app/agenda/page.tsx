@@ -6,7 +6,7 @@ import { carregarAgenda, chaveDiaBR, diaBR, horaBR, type ItemAgenda } from "@/li
 
 /* Agenda: próximos jogos da rodada, sorteios do bingo e fim da temporada, com botão para a agenda do celular. */
 
-export const revalidate = 120;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Agenda · Palpito",

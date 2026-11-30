@@ -6,7 +6,7 @@ import type { Pessoa } from "@/lib/estatisticas";
 
 /* Copa do servidor: mata-mata entre membros decidido pelos pontos de palpite de cada rodada. */
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Copa do servidor · Palpito",

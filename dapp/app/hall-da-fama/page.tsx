@@ -5,7 +5,7 @@ import { dataCurta, numero } from "@/lib/estatisticas";
 
 /* Hall da fama: pódio de cada temporada encerrada e os recordes da comunidade. */
 
-export const revalidate = 600;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Hall da fama · Palpito",

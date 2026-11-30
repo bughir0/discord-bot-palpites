@@ -1,5 +1,6 @@
 /** Competições e análises vindas do bot (rotas /api/temporada/*). Pessoas só com nome, foto, link e selo. */
 import type { Pessoa } from "@/lib/estatisticas";
+import { buscarBot } from "@/lib/bot";
 
 export type LinhaDivisao = { posicao: number; pontos: number; exatos: number; palpites: number; zona: "sobe" | "cai" | null; pessoa: Pessoa };
 export type Divisoes = {
@@ -47,19 +48,7 @@ export type Liga = {
 /** Os números de cada lado vêm em "a" e "b" junto com a pessoa; separados aqui para tipar. */
 export type LadoComparacao = { pontosPalpites: number; palpites: number; exatos: number; posicao: number | null; aproveitamento: number };
 
-function baseBot() {
-  return (process.env.BOT_API_URL || process.env.NEXT_PUBLIC_BOT_API_URL || "https://palpito-api.squareweb.app").replace(/\/+$/, "");
-}
-async function buscar<T extends { ok: true }>(caminho: string, revalidate: number): Promise<T | null> {
-  try {
-    const r = await fetch(`${baseBot()}${caminho}`, { next: { revalidate }, signal: AbortSignal.timeout(10000) });
-    if (!r.ok) return null;
-    const j = (await r.json()) as T;
-    return j?.ok ? j : null;
-  } catch {
-    return null;
-  }
-}
+const buscar = buscarBot;
 
 export const carregarDivisoes = () => buscar<Divisoes>("/api/temporada/divisoes", 120);
 export const carregarCopa = () => buscar<Copa>("/api/temporada/copa", 60);

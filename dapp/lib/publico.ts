@@ -1,3 +1,4 @@
+import { buscarBot } from "@/lib/bot";
 /** Dados públicos da rodada (rota /api/palpites/publico do bot). Sem nada de usuário. */
 export type JogoPublico = {
   mandante: string;
@@ -20,24 +21,8 @@ export type Publico = {
   partidas: JogoPublico[];
 };
 
-function baseBot() {
-  return (process.env.BOT_API_URL || process.env.NEXT_PUBLIC_BOT_API_URL || "https://palpito-api.squareweb.app").replace(/\/+$/, "");
-}
-
 /** null se o bot não respondeu: a home mostra a versão sem dados ao vivo. */
-export async function carregarPublico(): Promise<Publico | null> {
-  try {
-    const r = await fetch(`${baseBot()}/api/palpites/publico`, {
-      next: { revalidate: 60 },
-      signal: AbortSignal.timeout(4000),
-    });
-    if (!r.ok) return null;
-    const j = (await r.json()) as Publico;
-    return j?.ok ? j : null;
-  } catch {
-    return null;
-  }
-}
+export const carregarPublico = () => buscarBot<Publico>("/api/palpites/publico", 60, 4000);
 
 const TZ = "America/Sao_Paulo";
 export const hora = (iso: string | null) =>

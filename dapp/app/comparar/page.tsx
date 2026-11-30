@@ -5,7 +5,7 @@ import { numero } from "@/lib/estatisticas";
 
 /* Cara a cara entre dois perfis públicos: /comparar?a=slug&b=slug */
 
-export const revalidate = 120;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Comparar · Palpito",

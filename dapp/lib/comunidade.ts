@@ -1,5 +1,6 @@
 /** Dados públicos da comunidade vindos do bot (rotas /api/comunidade/*). Pessoas só com nome e avatar. */
 import type { Pessoa } from "@/lib/estatisticas";
+import { buscarBot } from "@/lib/bot";
 
 export type Time = { nome: string; sigla: string | null; escudo: string | null };
 
@@ -135,21 +136,7 @@ export type Membro = {
   divisao?: { nome: string; posicao: number | null } | null;
 };
 
-function baseBot() {
-  return (process.env.BOT_API_URL || process.env.NEXT_PUBLIC_BOT_API_URL || "https://palpito-api.squareweb.app").replace(/\/+$/, "");
-}
-
-/** null quando o bot não respondeu, não tem a rota ou o recurso não existe. */
-async function buscar<T extends { ok: true }>(caminho: string, revalidate: number): Promise<T | null> {
-  try {
-    const r = await fetch(`${baseBot()}${caminho}`, { next: { revalidate }, signal: AbortSignal.timeout(10000) });
-    if (!r.ok) return null;
-    const j = (await r.json()) as T;
-    return j?.ok ? j : null;
-  } catch {
-    return null;
-  }
-}
+const buscar = buscarBot;
 
 export const carregarRodada = () => buscar<RodadaAoVivo>("/api/comunidade/rodada", 30);
 export const carregarHall = () => buscar<Hall>("/api/comunidade/hall", 600);

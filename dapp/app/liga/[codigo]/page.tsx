@@ -6,7 +6,7 @@ import { dataCurta, numero } from "@/lib/estatisticas";
 
 /* Ranking de uma liga entre amigos. Só quem tem o código chega aqui (a página não é indexada). */
 
-export const revalidate = 120;
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: { codigo: string } }): Promise<Metadata> {
   const l = await carregarLiga(params.codigo);

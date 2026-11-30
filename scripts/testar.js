@@ -403,6 +403,33 @@ async function clicar(nome, uid, opts) {
     }
     await fastify.close();
 
+    console.log('\nPainel do dono e troca do servidor oficial');
+    const servDono = req('modules/servidores/module')._interno;
+    const G3 = '999999999999999003';
+    const guildas = new Map([[g, { id: g, name: 'Comunidade', memberCount: 900 }], [G2, { id: G2, name: 'Servidor de teste', memberCount: 50 }], [G3, { id: G3, name: 'Palpito', memberCount: 10 }]]);
+    const clienteDono = { guilds: { cache: guildas } };
+    const painelDono = servDono.telaDono(clienteDono);
+    conferir('painel do dono lista os servidores', !limites(painelDono).length && JSON.stringify(painelDono.embeds[0].toJSON()).includes('Palpito'));
+    conferir('confirmação da troca', !limites(servDono.telaConfirmarOficial(clienteDono, G3)).length);
+    const rodadasAntes = db.prepare(`SELECT COUNT(*) AS n FROM rodadas WHERE guild_id = ?`).get(g).n;
+    const pontosLiga = cfgS.getOrCreate(g).pontos_exato;
+    L.moverLiga(G3);
+    conferir('novo servidor oficial', L.ligaId() === G3 && L.ehOficial(G3) && !L.ehOficial(g));
+    conferir('rodadas foram para o novo oficial', db.prepare(`SELECT COUNT(*) AS n FROM rodadas WHERE guild_id = ?`).get(G3).n === rodadasAntes && rodadasAntes > 0);
+    conferir('regras da liga foram junto', cfgS.getOrCreate(G3).pontos_exato === pontosLiga && cfgS.getOrCreate(G2).pontos_exato === pontosLiga);
+    conferir('CHZ ficou no servidor antigo', L.chzId() === g && L.bloqueio(cmd(g, 'chz', 'apostar')) === null && L.bloqueio(cmd(G3, 'chz', 'apostar')) === L.MSG_CHZ);
+    conferir('comandos da liga trocaram de servidor', L.bloqueio(cmd(G3, 'adicionar-pontos')) === null && !!L.bloqueio(cmd(g, 'adicionar-pontos')));
+    conferir('servidor antigo virou parceiro', Number(L.getServidor(g).parceiro) === 1);
+    conferir('ranking continua o mesmo', rs.getRankingGeral(G3).length > 0);
+    let erroMesmo = null;
+    try {
+        L.moverLiga(G3);
+    }
+    catch (e) {
+        erroMesmo = e.message;
+    }
+    conferir('não troca para o mesmo servidor', !!erroMesmo);
+
     console.log(`\n${passos - falhas}/${passos} passos ok${falhas ? `, ${falhas} falharam` : ''}.`);
     try {
         db.close();

@@ -133,10 +133,11 @@ const meuTimeCommand = {
 /** Grava o time e troca o cargo do time, se a administração configurou (/equipe cargo-time). */
 async function aplicarTime(membro, userId, time) {
     const anterior = X.setTime(userId, time);
-    // Os cargos de time são do servidor oficial.
-    if (membro?.guild && !require("../../services/liga").ehOficial(membro.guild.id))
-        return anterior;
+    // Os cargos de time existem num servidor só: só mexe se o cargo for deste servidor.
+    const deste = (id) => !!id && (!membro?.guild || membro.guild.roles.cache.has(id));
     try {
+        if (!deste(X.cargoDoTime(anterior)) && !deste(X.cargoDoTime(time)))
+            return anterior;
         const velho = X.cargoDoTime(anterior);
         if (velho && velho !== X.cargoDoTime(time))
             await membro?.roles?.remove(velho);

@@ -19,12 +19,14 @@ function db() {
         obtido_em TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (user_id, item));
       CREATE TABLE IF NOT EXISTS visuais_equipados (
         user_id TEXT PRIMARY KEY, titulo TEXT, moldura TEXT, selo TEXT, cor TEXT);
-      CREATE TABLE IF NOT EXISTS visuais_cores (role_id TEXT PRIMARY KEY, nome TEXT NOT NULL, preco INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS visuais_cores (role_id TEXT PRIMARY KEY, nome TEXT NOT NULL, preco INTEGER NOT NULL, guild_id TEXT);
       CREATE TABLE IF NOT EXISTS reis_rodada (
         rodada_id INTEGER NOT NULL, user_id TEXT NOT NULL, pontos INTEGER NOT NULL, numero INTEGER,
         coroado_em TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (rodada_id, user_id));
       CREATE TABLE IF NOT EXISTS jogos_config (k TEXT PRIMARY KEY, v TEXT);
     `);
+        if (!d.prepare(`PRAGMA table_info(visuais_cores)`).all().some((c) => c.name === 'guild_id'))
+            d.exec(`ALTER TABLE visuais_cores ADD COLUMN guild_id TEXT`);
         pronto = true;
     }
     return d;
@@ -77,19 +79,24 @@ const SELOS = [
 ];
 const TIPOS = { titulo: TITULOS, moldura: MOLDURAS, selo: SELOS };
 function cores() {
-    return db().prepare(`SELECT * FROM visuais_cores ORDER BY preco, nome`).all().map((c) => ({ id: c.role_id, nome: c.nome, preco: num(c.preco), roleId: c.role_id }));
+    return db().prepare(`SELECT * FROM visuais_cores ORDER BY preco, nome`).all().map((c) => ({ id: c.role_id, nome: c.nome, preco: num(c.preco), roleId: c.role_id, guildId: c.guild_id ?? null }));
 }
 function itensDoTipo(tipo) {
-    return tipo === 'cor' ? cores() : (TIPOS[tipo] ?? []);
+    if (tipo !== 'cor')
+        return TIPOS[tipo] ?? [];
+    // Cores de nome são cargos de um servidor: mostra só as do servidor da interação.
+    const L = require("./liga");
+    const g = L.guildDoContexto();
+    return cores().filter((c) => !g || (c.guildId ?? L.ligaId()) === g);
 }
 function acharItem(tipo, id) {
     return itensDoTipo(tipo).find((x) => x.id === id) ?? null;
 }
-function setCor(roleId, nome, preco) {
+function setCor(roleId, nome, preco, guildId = null) {
     if (preco == null)
         db().prepare(`DELETE FROM visuais_cores WHERE role_id = ?`).run(roleId);
     else
-        db().prepare(`INSERT INTO visuais_cores (role_id, nome, preco) VALUES (?, ?, ?) ON CONFLICT(role_id) DO UPDATE SET nome = excluded.nome, preco = excluded.preco`).run(roleId, nome, preco);
+        db().prepare(`INSERT INTO visuais_cores (role_id, nome, preco, guild_id) VALUES (?, ?, ?, ?) ON CONFLICT(role_id) DO UPDATE SET nome = excluded.nome, preco = excluded.preco, guild_id = COALESCE(excluded.guild_id, visuais_cores.guild_id)`).run(roleId, nome, preco, guildId);
 }
 Object.assign(exports, { TITULOS, MOLDURAS, SELOS, cores, itensDoTipo, acharItem, setCor });
 

@@ -16,10 +16,12 @@ criadas e migradas sozinhas ao iniciar (`dist/db/*` e, para os recursos novos, d
 
 ## Bot público (vários servidores, uma liga)
 
-- `DISCORD_GUILD_ID` é o **servidor oficial**, dono da liga: as rodadas, os palpites, o ranking, as regras de pontuação, CHZ e a configuração dos prêmios ficam nele.
+- O **servidor oficial** (dono da liga: rodadas, palpites, ranking, regras de pontuação e prêmios) e o **servidor do CHZ** são escolhidos pelo dono do bot com `/dono`, que lista todos os servidores. A escolha fica no banco (`liga_definicoes`); `DISCORD_GUILD_ID` e `CHZ_GUILD_ID` no `.env` só valem enquanto ninguém escolheu. `config.env.discordGuildId` é lido do banco a cada uso.
+- Trocar o oficial (`liga.moverLiga`) leva as rodadas e as regras e configurações da liga para o novo servidor; o antigo vira parceiro, mantém os canais, a mensagem da rodada aberta e os cargos de cor/rei, e o CHZ fica onde estava. Depois, configure os canais no novo oficial.
+- O dono do bot é `MAINTENANCE_OWNER_ID`.
 - Cada servidor que adiciona o bot recebe a mensagem da rodada no próprio canal (`/servidor canais`) e joga a mesma liga. A publicação fica em `rodada_publicacoes`; a rotina de 15 em 15 min leva a rodada aberta a servidores novos. Resultados vão para cada servidor (`resultado_publicacoes`).
 - `guild_config` guarda canais e cargos de cada servidor; os campos da liga (`campeonato_id`, `pontos_*`, `aposta_mult_*`, `auto_*`) sempre vêm do oficial (`configService.getOrCreate`) e só o oficial os muda.
-- Comandos da liga (abrir/fechar rodada, pontos manuais, CHZ, `/equipe`, `/config-jogos`, `/parceiros`...) são registrados só no servidor oficial; `services/liga.js` também bloqueia esses comandos, subcomandos (`/copa criar`, `/bolao-temporada abrir`...) e os botões de CHZ fora do oficial.
+- Comandos da liga (abrir/fechar rodada, pontos manuais, `/equipe`, `/config-jogos`, `/parceiros`...) são registrados só no servidor oficial, e os de CHZ (`/chz`, `/setup-wallets`, `/admin-wallets`) só no servidor do CHZ; `services/liga.js` também bloqueia esses comandos, subcomandos (`/copa criar`, `/bolao-temporada abrir`...) e os botões de CHZ fora do oficial.
 - **Parceiros:** pontos criados pela equipe de um servidor (evento, quiz, relâmpago, prêmio de bingo, ajustes) só valem se o servidor for parceiro (`/parceiros`). O controle é feito em `addSaldo` pelo contexto da interação (`AsyncLocalStorage`).
 - Anúncios da liga (rei, divisões, copa, resumo semanal) e gols ao vivo vão para o canal do oficial e para os canais de anúncios/ao vivo de cada servidor (tabela `servidores`). Cargo do rei: `/config-jogos rei` no oficial e `/servidor cargos rei` nos outros. Cargos de time e cores de nome existem só no oficial.
 - Site: qualquer conta do Discord com 7+ dias palpita (Grátis e Pimentinhas); CHZ e carteira exigem ser membro do oficial. `GET /api/convite` devolve o link para adicionar o bot (permissões 268823632).

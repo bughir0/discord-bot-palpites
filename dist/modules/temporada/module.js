@@ -61,6 +61,11 @@ function rascunho(uid, chave, valor) {
 }
 
 /* ================================================================ loja de visuais */
+/** A cor (cargo) pertence a este servidor? */
+function i_temCargo(roleId, guildId) {
+    const c = V.cores().find((x) => x.roleId === roleId);
+    return !!c && (c.guildId ?? require("../../services/liga").ligaId()) === guildId;
+}
 const ROTULO_TIPO = { titulo: 'Títulos', moldura: 'Molduras', selo: 'Selos', cor: 'Cor do nome' };
 const DICA_TIPO = {
     titulo: 'Aparece embaixo do seu nome no `/perfil` e no seu perfil do site.',
@@ -98,7 +103,7 @@ function telaVisuais(uid, tipo = 'titulo') {
     const comps = [linha(...['titulo', 'moldura', 'selo', 'cor'].map((t) => botao(`vis:${t}`, ROTULO_TIPO[t], null, t === tipo ? S.Primary : S.Secondary)))];
     const Lg = require("../../services/liga");
     const g = Lg.guildDoContexto();
-    if (tipo === 'cor' && g && !Lg.ehOficial(g)) {
+    if (tipo === 'cor' && g && !V.cores().some((c) => i_temCargo(c.roleId, g))) {
         e.setDescription(`Seu saldo: **${fmt(saldo)} pts**\n\n🎨 As **cores de nome** são cargos do servidor oficial do Palpito, então só dá para comprar e usar lá. Títulos, molduras e selos valem em qualquer servidor e no site.`);
         comps.push(linha(menu()));
         return { embeds: [e], components: comps };
@@ -132,10 +137,10 @@ function telaConfirmarCompra(uid, tipo, id) {
 async function aplicarCor(membro, roleId) {
     if (!membro?.roles)
         return;
-    // Os cargos de cor são do servidor oficial.
-    if (membro.guild && !require("../../services/liga").ehOficial(membro.guild.id))
-        return;
-    const todas = V.cores().map((c) => c.roleId);
+    // Cada cor é um cargo de um servidor: só mexe nas que existem neste.
+    const todas = V.cores().map((c) => c.roleId).filter((id) => !membro.guild || membro.guild.roles.cache.has(id));
+    if (roleId && !todas.includes(roleId))
+        throw new Error('Essa cor é um cargo de outro servidor do Palpito, então só aparece lá.');
     try {
         const tirar = todas.filter((r) => r !== roleId && membro.roles.cache?.has?.(r));
         if (tirar.length)
@@ -499,7 +504,7 @@ const configCommand = {
             V.opcao('visuais_ativo', i.options.getBoolean('aberta', true) ? '1' : '0');
         else if (sub === 'cor-adicionar') {
             const r = i.options.getRole('cargo', true);
-            V.setCor(r.id, i.options.getString('nome') ?? r.name, i.options.getInteger('preco', true));
+            V.setCor(r.id, i.options.getString('nome') ?? r.name, i.options.getInteger('preco', true), i.guildId);
         }
         else if (sub === 'cor-remover')
             V.setCor(i.options.getRole('cargo', true).id, null, null);

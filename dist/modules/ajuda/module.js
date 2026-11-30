@@ -333,6 +333,7 @@ function temasStaff(guildId) {
                 'Duelos são acertados sozinhos quando a rodada termina. Desafios não aceitos expiram quando a rodada fecha.',
                 '',
                 '**🌐 Palpito em vários servidores:** todos jogam a mesma liga. Em cada servidor, `/servidor canais` define onde a rodada aparece (e resultados, anúncios e gols ao vivo); `/servidor cargos` define o cargo marcado na rodada e o do Rei da rodada; `/servidor publicar-rodada` publica a rodada aberta na hora.',
+                '**👑 `/dono`** (só o dono do bot): lista todos os servidores onde o Palpito está e escolhe o **servidor oficial** (dono da liga) e o **servidor do CHZ**. Trocar o oficial leva as rodadas e as regras da liga junto; o antigo vira parceiro.',
                 '**🤝 Parceiros:** eventos, quiz, relâmpago e bingo com prêmio só dão pontos da liga em servidores parceiros. A equipe do servidor oficial aprova com `/parceiros adicionar` (veja todos com `/parceiros lista`).',
                 '**🎮 `/setup-painel`** publica a Central do Palpito: botões e menus para tudo (perfil, missões, coringa, duelo, ligas, bolão, time, lembretes, indicação). Fixe a mensagem.',
                 '**⚙️ `/equipe`:** canal da equipe (relatório mensal no dia 1 e alertas), canal de backup (arquivo do banco todo dia às 4h; deixe **privado**), canal de avisos ao vivo (gols), prêmios de missão e indicação, coringa, bônus de zebra e cargo por time. `/equipe backup` faz um backup na hora.',

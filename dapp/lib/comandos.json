@@ -2649,6 +2649,14 @@
    "opcoes": []
   },
   {
+   "modulo": "servidores",
+   "nome": "dono",
+   "descricao": "(Dono do bot) Servidores do Palpito: escolher o oficial e o do CHZ",
+   "equipe": true,
+   "subcomandos": [],
+   "opcoes": []
+  },
+  {
    "modulo": "manutencao",
    "nome": "modo-manutencao",
    "descricao": "Liga ou desliga o modo manutenção do bot (apenas owner)",

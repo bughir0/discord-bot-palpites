@@ -138,13 +138,13 @@ async function exigirMembro(userId, oficial = false) {
             throw new HttpError(403, 'conta_nova', 'Sua conta do Discord precisa ter pelo menos 7 dias para palpitar.');
         return;
     }
-    const guildId = config_1.env.discordGuildId;
+    const guildId = require("../../services/liga").chzId();
     if (!guildId)
-        throw new HttpError(503, 'guild_nao_configurado', 'DISCORD_GUILD_ID não configurado no bot.');
+        throw new HttpError(503, 'guild_nao_configurado', 'Servidor do CHZ não configurado no bot (/dono chz).');
     const cached = memberCache.get(userId);
     if (cached && cached.exp > Date.now()) {
         if (!cached.ok)
-            throw new HttpError(403, 'nao_membro', 'CHZ/Fan Token é só para membros do servidor oficial do Palpito.');
+            throw new HttpError(403, 'nao_membro', 'CHZ/Fan Token é só para membros do servidor do CHZ do Palpito.');
         return;
     }
     const client = (0, discord_client_1.getHttpDiscordClient)();
@@ -161,7 +161,7 @@ async function exigirMembro(userId, oficial = false) {
     }
     memberCache.set(userId, { ok, exp: Date.now() + MEMBER_TTL_MS });
     if (!ok)
-        throw new HttpError(403, 'nao_membro', 'CHZ/Fan Token é só para membros do servidor oficial do Palpito.');
+        throw new HttpError(403, 'nao_membro', 'CHZ/Fan Token é só para membros do servidor do CHZ do Palpito.');
 }
 function montarEstado(user) {
     const guildId = config_1.env.discordGuildId;

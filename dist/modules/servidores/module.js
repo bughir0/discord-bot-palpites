@@ -189,6 +189,104 @@ const parceirosCommand = {
     },
 };
 
+/* ================================================================ /dono */
+const POR_PAGINA = 25;
+const dono = (id) => require("../../services/maintenanceMode").isMaintenanceOwner(id);
+const escapar = (t) => String(t ?? '').replace(/([*_`~|>\\])/g, '\\$1');
+/** Lista de todos os servidores onde o bot está, com menus para escolher o oficial e o do CHZ. */
+function telaDono(client, pagina = 0) {
+    const todos = [...client.guilds.cache.values()].sort((a, b) => (b.memberCount ?? 0) - (a.memberCount ?? 0));
+    const paginas = Math.max(1, Math.ceil(todos.length / POR_PAGINA));
+    pagina = Math.min(Math.max(0, pagina), paginas - 1);
+    const fatia = todos.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA);
+    const marca = (g) => `${L.ehOficial(g.id) ? '⭐' : ''}${L.ehChz(g.id) ? '💰' : ''}${Number(L.getServidor(g.id).parceiro) ? '🤝' : ''}`;
+    const oficial = client.guilds.cache.get(L.ligaId());
+    const chz = client.guilds.cache.get(L.chzId());
+    const e = new discord_js_1.EmbedBuilder().setColor(COR).setTitle(`👑 Painel do dono · ${todos.length} servidores`)
+        .setDescription([
+        `⭐ **Servidor oficial** (dono da liga): ${oficial ? escapar(oficial.name) : L.ligaId() ? `\`${L.ligaId()}\` (o bot não está nele)` : '_nenhum_'}`,
+        `💰 **Servidor do CHZ:** ${chz ? escapar(chz.name) : L.chzId() ? `\`${L.chzId()}\` (o bot não está nele)` : '_nenhum_'}`,
+        '',
+        ...fatia.map((g) => `${marca(g) || '▫️'} **${escapar(g.name)}** · ${(g.memberCount ?? 0).toLocaleString('pt-BR')} membros · \`${g.id}\``),
+        paginas > 1 ? `\nPágina ${pagina + 1} de ${paginas}` : '',
+    ].join('\n').slice(0, 4000))
+        .setFooter({ text: '⭐ oficial · 💰 CHZ · 🤝 parceiro. Trocar o oficial leva as rodadas e as regras da liga junto.' });
+    const opcoes = (atual) => fatia.map((g) => ({ label: g.name.slice(0, 100), description: `${(g.memberCount ?? 0).toLocaleString('pt-BR')} membros · ${g.id}`.slice(0, 100), value: g.id, default: g.id === atual }));
+    const comps = [];
+    if (fatia.length) {
+        comps.push(new discord_js_1.ActionRowBuilder().addComponents(new discord_js_1.StringSelectMenuBuilder().setCustomId(`dono:oficial:${pagina}`).setPlaceholder('⭐ Escolher o servidor oficial da liga').addOptions(opcoes(L.ligaId()))));
+        comps.push(new discord_js_1.ActionRowBuilder().addComponents(new discord_js_1.StringSelectMenuBuilder().setCustomId(`dono:chz:${pagina}`).setPlaceholder('💰 Escolher o servidor do CHZ').addOptions(opcoes(L.chzId()))));
+    }
+    if (paginas > 1) {
+        comps.push(new discord_js_1.ActionRowBuilder().addComponents(new discord_js_1.ButtonBuilder().setCustomId(`dono:pagina:${pagina - 1}`).setLabel('Anteriores').setStyle(discord_js_1.ButtonStyle.Secondary).setDisabled(pagina === 0), new discord_js_1.ButtonBuilder().setCustomId(`dono:pagina:${pagina + 1}`).setLabel('Próximos').setStyle(discord_js_1.ButtonStyle.Secondary).setDisabled(pagina >= paginas - 1)));
+    }
+    return { embeds: [e], components: comps };
+}
+function telaConfirmarOficial(client, para) {
+    const pv = L.previaMudanca(para);
+    const nome = (id) => escapar(client.guilds.cache.get(id)?.name ?? id ?? '—');
+    return {
+        embeds: [new discord_js_1.EmbedBuilder().setColor(0xe67e22).setTitle('⭐ Trocar o servidor oficial?')
+                .setDescription([
+                `De **${nome(pv.de)}** para **${nome(para)}**.`,
+                '',
+                `• As **${pv.rodadas} rodadas** da liga, os palpites e as regras de pontuação passam para o novo oficial.`,
+                pv.rodadaAberta ? `• A ${pv.rodadaAberta}ª rodada (aberta) continua valendo; o antigo mantém a mensagem dele.` : null,
+                '• Os comandos da equipe da liga (abrir rodada, pontos, prêmios, copa, /equipe...) passam a aparecer só no novo oficial.',
+                `• **${nome(pv.de)}** vira parceiro e continua jogando, com os canais e cargos dele.`,
+                `• O CHZ fica em **${nome(pv.chzFica ?? pv.de)}**.`,
+                '',
+                'No novo oficial, configure depois: `/servidor canais`, `/config auto-abrir-rodada`, `/comunidade-config canal-resumo` e `/equipe canais`.',
+            ].filter((x) => x !== null).join('\n'))],
+        components: [new discord_js_1.ActionRowBuilder().addComponents(new discord_js_1.ButtonBuilder().setCustomId(`dono:confirmar:${para}`).setLabel('Trocar o servidor oficial').setStyle(discord_js_1.ButtonStyle.Danger), new discord_js_1.ButtonBuilder().setCustomId('dono:pagina:0').setLabel('Cancelar').setStyle(discord_js_1.ButtonStyle.Secondary))],
+    };
+}
+const donoCommand = {
+    data: new discord_js_1.SlashCommandBuilder().setName('dono').setDescription('(Dono do bot) Servidores do Palpito: escolher o oficial e o do CHZ')
+        .setDefaultMemberPermissions(discord_js_1.PermissionFlagsBits.Administrator),
+    execute: async (i) => {
+        if (!dono(i.user.id))
+            return i.reply({ embeds: [aviso('❌ Só o dono do bot usa este comando.')], ...efemero });
+        return i.reply({ ...telaDono(i.client), ...efemero });
+    },
+};
+async function lidarDono(i) {
+    if (!dono(i.user.id))
+        return i.reply({ embeds: [aviso('❌ Só o dono do bot usa este painel.')], ...efemero });
+    const [, acao, arg] = i.customId.split(':');
+    if (acao === 'pagina')
+        return i.update(telaDono(i.client, Number(arg) || 0));
+    if (acao === 'oficial') {
+        const id = i.values[0];
+        if (L.ehOficial(id))
+            return i.update(telaDono(i.client, Number(arg) || 0));
+        return i.update(telaConfirmarOficial(i.client, id));
+    }
+    if (acao === 'chz') {
+        L.definirChz(i.values[0]);
+        await require("../../events/ready").sincronizarComandos(i.client, true);
+        const t = telaDono(i.client, Number(arg) || 0);
+        t.embeds.unshift(aviso(`✅ O CHZ agora funciona só em **${escapar(i.client.guilds.cache.get(i.values[0])?.name ?? i.values[0])}**. Os comandos de CHZ foram registrados lá (podem levar alguns minutos para aparecer).`, VERDE));
+        return i.update(t);
+    }
+    if (acao === 'confirmar') {
+        if (!i.client.guilds.cache.has(arg))
+            return i.update({ embeds: [aviso('❌ O bot não está mais nesse servidor.')], components: [] });
+        try {
+            const r = L.moverLiga(arg);
+            await require("../../events/ready").sincronizarComandos(i.client, true);
+            const t = telaDono(i.client, 0);
+            t.embeds.unshift(aviso(`✅ Liga movida para **${escapar(i.client.guilds.cache.get(r.para)?.name)}**. Os comandos da equipe da liga foram registrados lá (podem levar alguns minutos). Agora configure os canais no novo oficial.`, VERDE));
+            logger_1.log.warn(`[palpito] Servidor oficial trocado de ${r.de} para ${r.para} por ${i.user.id}`);
+            return i.update(t);
+        }
+        catch (e) {
+            return i.update({ embeds: [aviso(`❌ ${e.message}`)], components: [] });
+        }
+    }
+    return false;
+}
+
 /** Primeiro canal onde o bot pode escrever: o de sistema ou o primeiro de texto com permissão. */
 async function canalDeBoasVindas(guild) {
     const pode = (c) => c?.isSendable?.() && c.permissionsFor?.(guild.members.me)?.has([discord_js_1.PermissionFlagsBits.SendMessages, discord_js_1.PermissionFlagsBits.EmbedLinks]);
@@ -208,7 +306,13 @@ async function rotinaPublicar(client) {
 exports.servidoresModule = {
     id: 'servidores',
     label: 'Servidores da liga',
-    commands: [servidorCommand, parceirosCommand],
+    commands: [servidorCommand, parceirosCommand, donoCommand],
+    handleInteraction: async (i) => {
+        if (!('customId' in i) || typeof i.customId !== 'string' || !i.customId.startsWith('dono:'))
+            return false;
+        await lidarDono(i);
+        return true;
+    },
     onReady: async (client) => {
         L.db();
         const vistos = new Set();
@@ -249,4 +353,4 @@ exports.servidoresModule = {
         }, { timezone: 'America/Sao_Paulo' });
     },
 };
-exports._interno = { embedServidor, passoAPasso, rotinaPublicar };
+exports._interno = { embedServidor, passoAPasso, rotinaPublicar, telaDono, telaConfirmarOficial, lidarDono };

@@ -33,11 +33,19 @@ const CHZ_NETWORKS = {
     },
 };
 const chzNetworkKey = (process.env.CHZ_NETWORK ?? 'mainnet').trim().toLowerCase();
+/** Servidor oficial da liga: o escolhido com /dono (guardado no banco) ou, enquanto ninguém escolheu, DISCORD_GUILD_ID. */
+function servidorOficial() {
+    try {
+        return require("./services/liga").oficialSalvo() ?? process.env.DISCORD_GUILD_ID;
+    }
+    catch {
+        return process.env.DISCORD_GUILD_ID;
+    }
+}
 const chzPreset = CHZ_NETWORKS[chzNetworkKey] ?? CHZ_NETWORKS.mainnet;
 exports.env = {
     discordToken: requireEnv('DISCORD_TOKEN'),
     discordClientId: requireEnv('DISCORD_CLIENT_ID'),
-    discordGuildId: process.env.DISCORD_GUILD_ID,
     apiFutebolKey: requireEnv('API_FUTEBOL_KEY'),
     campeonatoId: Number(process.env.CAMPEONATO_ID ?? '10'),
     databasePath: process.env.DATABASE_PATH ?? './data/palpites.db',
@@ -101,6 +109,7 @@ exports.env = {
     chzWatcherCron: process.env.CHZ_WATCHER_CRON ?? '*/2 * * * *',
     chzExplorerBaseUrl: process.env.CHZ_EXPLORER_BASE_URL ?? chzPreset.explorerBaseUrl,
 };
+Object.defineProperty(exports.env, 'discordGuildId', { get: servidorOficial, enumerable: true });
 exports.API_BASE_URL = 'https://api.api-futebol.com.br/v1';
 exports.DEFAULT_GUILD_CONFIG = {
     campeonato_id: exports.env.campeonatoId,

@@ -3,43 +3,101 @@
 import { useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import type { Estatisticas, Pessoa } from "@/lib/estatisticas";
-import { numero } from "@/lib/estatisticas";
+import { useIdioma } from "@/components/i18n/IdiomaProvider";
+import { formatos, type Idioma } from "@/lib/i18n/idioma";
 
 type Linha = Pessoa & { valor: string; detalhe?: string };
 type Aba = { id: string; rotulo: string; explica: string; linhas: Linha[] };
 
-function abas(d: Estatisticas): Aba[] {
-  const pl = (n: number, um: string, varios: string) => `${numero(n)} ${n === 1 ? um : varios}`;
+const TEXTOS = {
+  pt: {
+    ativos: "Mais ativos",
+    ativosExplica: (dias: number) => `Dias com alguma atividade nos últimos ${dias} dias: palpite, evento, quiz, bingo ou comando do bot.`,
+    dia: ["dia", "dias"],
+    acao: ["ação", "ações"],
+    pontos: "Top pontos",
+    pontosTemporada: (n: number) => `Saldo de pontos na temporada ${n}.`,
+    pontosGeral: "Saldo atual de pontos da comunidade.",
+    eventos: "Eventos",
+    eventosExplica: "Quem esteve em mais eventos da comunidade, desde o primeiro.",
+    evento: ["evento", "eventos"],
+    mensagem: ["mensagem", "mensagens"],
+    palpites: "Palpiteiros",
+    palpitesExplica: "Pontos somados nos palpites de todas as rodadas.",
+    exato: ["placar exato", "placares exatos"],
+    palpite: ["palpite", "palpites"],
+    exatosEm: (exatos: string, palpites: string) => `${exatos} em ${palpites}`,
+    quiz: "Quiz",
+    quizExplica: "Vezes no pódio (top 3) dos quizzes ao vivo.",
+    podio: ["pódio", "pódios"],
+    ptsGanhos: (pts: string) => `${pts} pts ganhos`,
+    rankings: "Rankings",
+    vazio: "Ninguém entrou neste ranking ainda.",
+    podioDe: (aba: string) => `Pódio: ${aba}`,
+    lugar: (n: number) => `${n}º lugar`,
+  },
+  en: {
+    ativos: "Most active",
+    ativosExplica: (dias: number) => `Days with any activity in the last ${dias} days: a prediction, event, quiz, bingo or bot command.`,
+    dia: ["day", "days"],
+    acao: ["action", "actions"],
+    pontos: "Top points",
+    pontosTemporada: (n: number) => `Points balance in season ${n}.`,
+    pontosGeral: "Current points balance across the community.",
+    eventos: "Events",
+    eventosExplica: "Who has been to the most community events, since the very first one.",
+    evento: ["event", "events"],
+    mensagem: ["message", "messages"],
+    palpites: "Predictors",
+    palpitesExplica: "Points added up from predictions across every round.",
+    exato: ["exact score", "exact scores"],
+    palpite: ["prediction", "predictions"],
+    exatosEm: (exatos: string, palpites: string) => `${exatos} in ${palpites}`,
+    quiz: "Quiz",
+    quizExplica: "Times on the podium (top 3) in live quizzes.",
+    podio: ["podium", "podiums"],
+    ptsGanhos: (pts: string) => `${pts} pts earned`,
+    rankings: "Rankings",
+    vazio: "Nobody has made it into this ranking yet.",
+    podioDe: (aba: string) => `Podium: ${aba}`,
+    lugar: (n: number) => `${formatos("en").posicao(n)} place`,
+  },
+};
+
+function abas(d: Estatisticas, idioma: Idioma): Aba[] {
+  const t = TEXTOS[idioma];
+  const { numero } = formatos(idioma);
+  const pl = (n: number, [um, varios]: string[]) => `${numero(n)} ${n === 1 ? um : varios}`;
   return [
     {
       id: "ativos",
-      rotulo: "Mais ativos",
-      explica: `Dias com alguma atividade nos últimos ${d.diasAtivos} dias: palpite, evento, quiz, bingo ou comando do bot.`,
-      linhas: d.maisAtivos.map((p) => ({ ...p, valor: pl(p.dias, "dia", "dias"), detalhe: pl(p.acoes, "ação", "ações") })),
+      rotulo: t.ativos,
+      explica: t.ativosExplica(d.diasAtivos),
+      linhas: d.maisAtivos.map((p) => ({ ...p, valor: pl(p.dias, t.dia), detalhe: pl(p.acoes, t.acao) })),
     },
     {
       id: "pontos",
-      rotulo: "Top pontos",
-      explica: d.temporada ? `Saldo de pontos na temporada ${d.temporada.numero}.` : "Saldo atual de pontos da comunidade.",
+      rotulo: t.pontos,
+      explica: d.temporada ? t.pontosTemporada(d.temporada.numero) : t.pontosGeral,
       linhas: d.topPontos.map((p) => ({ ...p, valor: `${numero(p.pontos)} pts` })),
     },
     {
       id: "eventos",
-      rotulo: "Eventos",
-      explica: "Quem esteve em mais eventos da comunidade, desde o primeiro.",
-      linhas: d.topEventos.map((p) => ({ ...p, valor: pl(p.eventos, "evento", "eventos"), detalhe: pl(p.mensagens, "mensagem", "mensagens") })),
+      rotulo: t.eventos,
+      explica: t.eventosExplica,
+      linhas: d.topEventos.map((p) => ({ ...p, valor: pl(p.eventos, t.evento), detalhe: pl(p.mensagens, t.mensagem) })),
     },
     {
       id: "palpites",
-      rotulo: "Palpiteiros",
-      explica: "Pontos somados nos palpites de todas as rodadas.",
-      linhas: d.topPalpites.map((p) => ({ ...p, valor: `${numero(p.pontos)} pts`, detalhe: `${pl(p.exatos, "placar exato", "placares exatos")} em ${pl(p.palpites, "palpite", "palpites")}` })),
+      rotulo: t.palpites,
+      explica: t.palpitesExplica,
+      linhas: d.topPalpites.map((p) => ({ ...p, valor: `${numero(p.pontos)} pts`, detalhe: t.exatosEm(pl(p.exatos, t.exato), pl(p.palpites, t.palpite)) })),
     },
     {
       id: "quiz",
-      rotulo: "Quiz",
-      explica: "Vezes no pódio (top 3) dos quizzes ao vivo.",
-      linhas: d.topQuiz.map((p) => ({ ...p, valor: pl(p.podios, "pódio", "pódios"), detalhe: `${numero(p.pontos)} pts ganhos` })),
+      rotulo: t.quiz,
+      explica: t.quizExplica,
+      linhas: d.topQuiz.map((p) => ({ ...p, valor: pl(p.podios, t.podio), detalhe: t.ptsGanhos(numero(p.pontos)) })),
     },
   ];
 }
@@ -61,7 +119,9 @@ const ORDEM = [1, 0, 2];
 const ALTURA = ["h-28", "h-20", "h-14"];
 
 export function Podios({ dados }: { dados: Estatisticas }) {
-  const lista = abas(dados);
+  const idioma = useIdioma();
+  const t = TEXTOS[idioma];
+  const lista = abas(dados, idioma);
   const [ativa, setAtiva] = useState(lista[0].id);
   const reduzir = useReducedMotion();
   const aba = lista.find((a) => a.id === ativa) ?? lista[0];
@@ -70,7 +130,7 @@ export function Podios({ dados }: { dados: Estatisticas }) {
 
   return (
     <div>
-      <div role="tablist" aria-label="Rankings" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0">
+      <div role="tablist" aria-label={t.rankings} className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0">
         {lista.map((a) => (
           <button
             key={a.id}
@@ -91,7 +151,7 @@ export function Podios({ dados }: { dados: Estatisticas }) {
       <div id="painel-ranking" role="tabpanel" aria-labelledby={`aba-${aba.id}`} className="mt-6">
         <p className="text-sm text-[#8A9A90]">{aba.explica}</p>
         {aba.linhas.length === 0 ? (
-          <p className="mt-10 rounded-2xl bg-[#0A1C15] p-8 text-center text-[#C0CAC3] ring-1 ring-white/[0.08]">Ninguém entrou neste ranking ainda.</p>
+          <p className="mt-10 rounded-2xl bg-[#0A1C15] p-8 text-center text-[#C0CAC3] ring-1 ring-white/[0.08]">{t.vazio}</p>
         ) : (
           <AnimatePresence mode="wait">
             <motion.div
@@ -103,7 +163,7 @@ export function Podios({ dados }: { dados: Estatisticas }) {
               className="mt-8 grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-end"
             >
               {/* Pódio */}
-              <ol className="grid grid-cols-3 items-end gap-2 sm:gap-4" aria-label={`Pódio: ${aba.rotulo}`}>
+              <ol className="grid grid-cols-3 items-end gap-2 sm:gap-4" aria-label={t.podioDe(aba.rotulo)}>
                 {ORDEM.map((i) => {
                   const p = topo[i];
                   if (!p) return <li key={i} aria-hidden="true" />;
@@ -121,7 +181,7 @@ export function Podios({ dados }: { dados: Estatisticas }) {
                           i === 0 ? "bg-[#F7B731] text-[#05110C]" : "bg-[#122C21] text-[#C0CAC3]"
                         }`}
                       >
-                        <span className="sr-only">{i + 1}º lugar</span>
+                        <span className="sr-only">{t.lugar(i + 1)}</span>
                         <span aria-hidden="true">{i + 1}</span>
                       </span>
                     </li>

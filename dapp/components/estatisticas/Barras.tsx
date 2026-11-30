@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useIdioma } from "@/components/i18n/IdiomaProvider";
+import { formatos } from "@/lib/i18n/idioma";
 
 /**
  * Barras verticais de uma série só (magnitude), em âmbar. Passar o mouse ou focar
@@ -21,7 +23,8 @@ export function Barras({
   destacarUltimo?: boolean;
 }) {
   const [foco, setFoco] = useState<number | null>(null);
-  const fmt = (n: number) => `${n.toLocaleString("pt-BR")} ${n === 1 ? unidade[0] : unidade[1]}`;
+  const { numero } = formatos(useIdioma());
+  const fmt = (n: number) => `${numero(n)} ${n === 1 ? unidade[0] : unidade[1]}`;
   const max = Math.max(1, ...pontos.map((p) => p.valor));
   const mostrarTodos = pontos.length <= 8;
   const passo = Math.ceil(pontos.length / 6);
@@ -79,7 +82,7 @@ export function Barras({
 
 /** Barras horizontais com o nome escrito: para o ranking de comandos. */
 export function BarrasDeitadas({ itens }: { itens: { nome: string; valor: number }[] }) {
-  const unidade = (n: number) => n.toLocaleString("pt-BR");
+  const unidade = formatos(useIdioma()).numero;
   const max = Math.max(1, ...itens.map((i) => i.valor));
   return (
     <ul className="space-y-2.5">

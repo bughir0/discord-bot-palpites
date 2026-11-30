@@ -2,11 +2,36 @@
  * Notas de atualização do Palpito (página /novidades).
  * A cada atualização publicada, adicione uma entrada NO TOPO desta lista.
  * `comando` aparece em destaque (ex.: "/perfil"); `equipe: true` vai para a parte "Para a equipe".
+ * Toda entrada nova DEVE trazer `en` (versão em inglês): título, resumo e os itens na MESMA ordem
+ * dos itens em português (o `comando` e o `equipe` vêm do item em português). Sem `en`, quem usa
+ * o site em inglês vê o texto em português.
  */
 export type ItemNovidade = { titulo: string; texto: string; comando?: string; equipe?: boolean };
-export type Atualizacao = { data: string; titulo: string; resumo: string; itens: ItemNovidade[] };
+export type TextoIngles = { titulo: string; resumo: string; itens: { titulo: string; texto: string }[] };
+export type Atualizacao = { data: string; titulo: string; resumo: string; itens: ItemNovidade[]; en?: TextoIngles };
 
 export const ATUALIZACOES: Atualizacao[] = [
+  {
+    data: "2026-11-30",
+    titulo: "Site em português e inglês",
+    resumo: "Escolha PT ou EN no topo de qualquer página.",
+    itens: [
+      { titulo: "Seletor de idioma", texto: "PT | EN no topo do site e do site de palpites. A escolha fica salva no seu navegador; na primeira visita, o site segue o idioma do navegador." },
+      { titulo: "Tudo traduzido", texto: "Início, rodada ao vivo, estatísticas, hall da fama, agenda, divisões, copa, ligas, comparação, perfis, novidades e documentação, com números e datas no formato de cada idioma." },
+      { titulo: "Imagens em inglês", texto: "O cartão do perfil e a retrospectiva para compartilhar também saem em inglês." },
+      { titulo: "Avisos no celular no topo", texto: "O sino para ligar os avisos agora aparece no site de palpites para quem entrou com o Discord." },
+    ],
+    en: {
+      titulo: "The site in Portuguese and English",
+      resumo: "Pick PT or EN at the top of any page.",
+      itens: [
+        { titulo: "Language switcher", texto: "PT | EN at the top of the site and the prediction page. Your choice is saved in your browser; on the first visit, the site follows your browser's language." },
+        { titulo: "Everything translated", texto: "Home, live round, stats, hall of fame, schedule, divisions, cup, leagues, compare, profiles, what's new and docs, with numbers and dates in each language's format." },
+        { titulo: "Images in English", texto: "The profile card and the season recap image can be shared in English too." },
+        { titulo: "Phone alerts in the header", texto: "The bell to turn on phone alerts now shows up on the prediction page once you sign in with Discord." },
+      ],
+    },
+  },
   {
     data: "2026-11-30",
     titulo: "Site com animações",
@@ -18,6 +43,17 @@ export const ATUALIZACOES: Atualizacao[] = [
       { titulo: "Copa ao vivo", texto: "As fases chegam da esquerda para a direita e a parcial da rodada tem um ponto pulsando." },
       { titulo: "Sem tela de fora do ar à toa", texto: "Quando o bot demora a responder, o site tenta de novo na próxima visita em vez de guardar o erro." },
     ],
+    en: {
+      titulo: "A site with animations",
+      resumo: "The community pages now move, and they no longer show up as offline on the first visit.",
+      itens: [
+        { titulo: "Stadium lights", texto: "When each page opens, the floodlight switches on and the title emerges from the dark." },
+        { titulo: "Numbers that count up", texto: "Points, scores and profile numbers count up to their value as they appear on screen." },
+        { titulo: "Rankings and podiums in motion", texto: "Division and league tables cascade in, the Hall of fame podium rises from the ground and the bars grow." },
+        { titulo: "Live Server Cup", texto: "The stages slide in from left to right and the live round score has a pulsing dot." },
+        { titulo: "No more needless offline screens", texto: "When the bot is slow to respond, the site tries again on the next visit instead of holding on to the error." },
+      ],
+    },
   },
   {
     data: "2026-11-30",
@@ -39,6 +75,26 @@ export const ATUALIZACOES: Atualizacao[] = [
       { equipe: true, titulo: "Configurar os jogos", texto: "/config-jogos ajusta rei da rodada, divisões, preço do pacote, loja de visuais, cores de nome e antifraude. /copa criar abre uma copa." },
       { equipe: true, titulo: "Alertas de fraude", texto: "Transferências altas entre as mesmas pessoas, duelos sempre ganhos pelo mesmo lado e indicações em massa chegam no canal da equipe." },
     ],
+    en: {
+      titulo: "Divisions, Server Cup, sticker album and cosmetics shop",
+      resumo: "Predict from the Palpito Hub, new competitions, a sticker collection and ways to show off your style.",
+      itens: [
+        { titulo: "Predict from the Hub", texto: "Tap Palpitar, pick the match and type the score. You can bet Pimentinhas in the same form." },
+        { titulo: "Monthly divisions", texto: "Série A, B and C. At the end of each month, the top 3 go up, the bottom 3 go down and each division's champion earns points." },
+        { titulo: "Server Cup", texto: "A knockout between members: in each stage, whoever scores more prediction points in the round goes through." },
+        { titulo: "Round King", texto: "Whoever scores the most points in the round gets a crown in the rankings, a title, a prize and a role until the next round." },
+        { titulo: "Cosmetics shop", texto: "Titles for your profile, frames for your site card, badges next to your name and name colors." },
+        { titulo: "Sticker album", texto: "Three stickers per team plus five specials. Earn packs by playing, trade duplicates and complete teams to earn points." },
+        { titulo: "Your numbers by team", texto: "Which teams you get the result right most often, and which ones you miss the most." },
+        { titulo: "Head to head", texto: "Compare yourself with someone else: rounds in common, matching predictions and duels. Also on the site, at /comparar." },
+        { titulo: "Season recap", texto: "Your favorite score, biggest upset you nailed exactly, best round and an image to share." },
+        { titulo: "New pages on the site", texto: "Divisions, Server Cup, rankings for each league and comparison. Profiles now show numbers by team, the season recap and your frame." },
+        { titulo: "Palpito on your phone", texto: "Add the site to your home screen and turn on the bell to get a heads-up when a match is starting without your prediction." },
+        { titulo: "Protection against fake accounts", texto: "Duels and referrals now have account age rules and limits between the same people." },
+        { titulo: "Setting up the games", texto: "/config-jogos adjusts Round King, divisions, pack price, the cosmetics shop, name colors and anti-fraud. /copa criar opens a Server Cup." },
+        { titulo: "Fraud alerts", texto: "Large transfers between the same people, duels always won by the same side and mass referrals are flagged in the staff channel." },
+      ],
+    },
   },
   {
     data: "2026-11-30",
@@ -51,6 +107,17 @@ export const ATUALIZACOES: Atualizacao[] = [
       { titulo: "Ligas e lembretes em um botão", texto: "Crie ou entre numa liga com o código, e ligue os lembretes ou seu perfil no site com um clique." },
       { equipe: true, titulo: "Publicar a Central", texto: "Use /setup-painel no canal escolhido e fixe a mensagem. Os botões continuam funcionando depois de reiniciar o bot." },
     ],
+    en: {
+      titulo: "Palpito Hub: everything without typing a command",
+      resumo: "A panel with buttons and menus on Discord for people who aren't into commands.",
+      itens: [
+        { titulo: "Palpito Hub", texto: "A pinned message with buttons: profile, missions, joker game, achievements, duel, leagues, season pool, my team, reminders, referral and stats. The reply is only visible to whoever clicked." },
+        { titulo: "Joker game and season pool in the menu", texto: "Pick your joker game, the champion and the relegated teams straight from a list, without typing team names." },
+        { titulo: "A duel in two taps", texto: "Pick the person from the menu and the amount from a list. The challenge shows up in the channel for them to accept." },
+        { titulo: "Leagues and reminders in one button", texto: "Create or join a league with its code, and turn on reminders or your site profile with one click." },
+        { titulo: "Publishing the Hub", texto: "Use /setup-painel in the channel you choose and pin the message. The buttons keep working after the bot restarts." },
+      ],
+    },
   },
   {
     data: "2026-11-30",
@@ -60,6 +127,14 @@ export const ATUALIZACOES: Atualizacao[] = [
       { titulo: "Página de novidades", texto: "As notas de cada atualização, da mais nova para a mais antiga." },
       { titulo: "Documentação completa", texto: "Como funciona cada parte do Palpito e todos os comandos do bot, com busca." },
     ],
+    en: {
+      titulo: "What's new and docs on the site",
+      resumo: "Every change to Palpito is now recorded here.",
+      itens: [
+        { titulo: "What's new page", texto: "The notes for every update, from newest to oldest." },
+        { titulo: "Full documentation", texto: "How every part of Palpito works and all the bot's commands, with search." },
+      ],
+    },
   },
   {
     data: "2026-11-30",
@@ -76,6 +151,21 @@ export const ATUALIZACOES: Atualizacao[] = [
       { equipe: true, titulo: "Painel da equipe no site", texto: "Página /equipe para soltar relâmpago, marcar a resposta certa e publicar anúncios." },
       { equipe: true, titulo: "Operação", texto: "Backup diário do banco, alertas por DM ao dono, /economia, /relatorio-mes e /equipe para configurar." },
     ],
+    en: {
+      titulo: "Missions, joker game, season pool and fan bases",
+      resumo: "More ways to earn points every week, and Discord avatars in the rankings.",
+      itens: [
+        { titulo: "Weekly missions", texto: "Three missions a week, refreshed every Monday. Each one is worth 30 pts, and completing all three adds a 30-point bonus." },
+        { titulo: "Joker game", texto: "Pick one match from the round before it starts. Whatever your prediction earns there goes into your wallet a second time." },
+        { titulo: "Season pool", texto: "Predict the champion, the four relegated teams and the top scorer. It pays out at the end of the championship." },
+        { titulo: "Fan base battle", texto: "Choose your favorite team and use /torcidas to see which fan base in the community predicts best." },
+        { titulo: "Referral rewards", texto: "Whoever invited you gets 50 pts and you get 25 once you've predicted in 3 rounds." },
+        { titulo: "Goal alerts", texto: "Goals and full time posted in the Discord channel, with how many predictions can still hit the exact score." },
+        { titulo: "Avatars in the rankings", texto: "Stats and the Hall of fame show each person's Discord avatar." },
+        { titulo: "Staff panel on the site", texto: "The /equipe page to launch flash predictions, mark the right answer and publish announcements." },
+        { titulo: "Operations", texto: "Daily database backup, DM alerts to the owner, plus /economia, /relatorio-mes and /equipe for configuration." },
+      ],
+    },
   },
   {
     data: "2026-11-30",
@@ -92,6 +182,21 @@ export const ATUALIZACOES: Atualizacao[] = [
       { titulo: "Resumo da semana", texto: "Toda segunda: quem mais somou pontos, a maior zebra, o placar raro e as conquistas novas." },
       { titulo: "Páginas novas no site", texto: "Rodada ao vivo, hall da fama, agenda com botão para o calendário e perfil de cada membro. Menu também no celular." },
     ],
+    en: {
+      titulo: "Profiles, achievements, leagues and duels",
+      resumo: "Every member got a profile, and the site got four new pages.",
+      itens: [
+        { titulo: "Your profile", texto: "Points, ranking position, predictions, exact scores, events and your streak of days taking part." },
+        { titulo: "25 achievements", texto: "With a progress bar for the ones still missing. People who were already playing got the achievements from their history." },
+        { titulo: "1v1 duels", texto: "Challenge someone with points on the line. Whoever scores more prediction points in the round takes it all; a draw refunds both." },
+        { titulo: "Leagues with friends", texto: "Create a league with a code and get a ranking just for you and your friends, using the same predictions." },
+        { titulo: "What the community thinks", texto: "How many people predicted each result, and the most predicted score for every match." },
+        { titulo: "Flash predictions", texto: "Quick questions with buttons during matches. Get it right, earn points." },
+        { titulo: "Reminders and public profile", texto: "A DM up to 3h before a match you haven't predicted, and a personal page on the site with an image to share." },
+        { titulo: "Weekly recap", texto: "Every Monday: who added the most points, the biggest upset, the rare score and the new achievements." },
+        { titulo: "New pages on the site", texto: "Live round, Hall of fame, schedule with an add-to-calendar button and a profile for every member. The menu works on phones too." },
+      ],
+    },
   },
   {
     data: "2026-11-30",
@@ -101,6 +206,14 @@ export const ATUALIZACOES: Atualizacao[] = [
       { titulo: "Página de estatísticas", texto: "Mais ativos, top pontos, eventos, palpiteiros e pódios do quiz, com gráficos mês a mês e uso do bot." },
       { comando: "/estatisticas", titulo: "Resumo no Discord", texto: "Os rankings principais direto no Discord, com link para a página completa." },
     ],
+    en: {
+      titulo: "Community stats",
+      resumo: "Who takes part the most, who scores the most and how the server uses the bot.",
+      itens: [
+        { titulo: "Stats page", texto: "Most active, top points, events, predictors and quiz podiums, with month-by-month charts and bot usage." },
+        { titulo: "Summary on Discord", texto: "The main rankings right on Discord, with a link to the full page." },
+      ],
+    },
   },
   {
     data: "2026-11-29",
@@ -111,6 +224,15 @@ export const ATUALIZACOES: Atualizacao[] = [
       { titulo: "Visual novo", texto: "Gramado à noite, placar de LED e o novo ícone do Palpito em todas as páginas." },
       { equipe: true, titulo: "Painel do quiz refeito", texto: "Criar quiz só com o nome, colar várias perguntas de uma vez e gerar perguntas com IA." },
     ],
+    en: {
+      titulo: "New site",
+      resumo: "A stadium-at-night look across the whole site, and a new icon.",
+      itens: [
+        { titulo: "New home page", texto: "The next match with a countdown to kickoff, round numbers, the three modes and a step-by-step guide." },
+        { titulo: "New look", texto: "A pitch at night, an LED scoreboard and the new Palpito icon on every page." },
+        { titulo: "Quiz panel rebuilt", texto: "Create a quiz with just a name, paste several questions at once and generate questions with AI." },
+      ],
+    },
   },
   {
     data: "2026-11-27",
@@ -120,5 +242,13 @@ export const ATUALIZACOES: Atualizacao[] = [
       { titulo: "Palpite pelo site", texto: "Entre com o Discord e palpite nos três modos (Grátis, Pimentinhas e CHZ), cravando vários jogos de uma vez." },
       { titulo: "Escudos na rodada", texto: "A mensagem da rodada no Discord mostra o escudo de cada time." },
     ],
+    en: {
+      titulo: "Predictions on the site and team crests",
+      resumo: "You can predict without opening Discord.",
+      itens: [
+        { titulo: "Predict on the site", texto: "Log in with Discord and predict in all three modes (Free, Pimentinhas and CHZ), filling in several matches at once." },
+        { titulo: "Crests in the round", texto: "The round message on Discord shows each team's crest." },
+      ],
+    },
   },
 ];

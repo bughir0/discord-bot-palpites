@@ -1,13 +1,15 @@
 import type { Estado, Modo, Partida } from './types';
+import { TEXTOS, type Idioma } from './textos';
 
 /** O que impede palpitar neste jogo, neste modo (null = liberado). */
-export function bloqueioDoJogo(partida: Partida, modo: Modo, estado: Estado): string | null {
+export function bloqueioDoJogo(partida: Partida, modo: Modo, estado: Estado, idioma: Idioma = 'pt'): string | null {
+  const t = TEXTOS[idioma];
   const pal = partida.palpite;
-  if (!partida.aberta) return 'Encerrado';
-  if (modo === 'pimentinhas' && pal && pal.aposta > 0 && pal.apostaStatus === 'pending') return `${pal.aposta} pimentinhas já colocadas`;
-  if (modo === 'chz' && partida.chzBet) return `${partida.chzBet.valor} CHZ já apostados`;
-  if (modo === 'chz' && !estado.chz.enabled) return 'CHZ desativado';
-  if (modo === 'gratis' && placarTravado(partida)) return 'Placar travado pela aposta';
+  if (!partida.aberta) return t.encerrado;
+  if (modo === 'pimentinhas' && pal && pal.aposta > 0 && pal.apostaStatus === 'pending') return t.pimentinhasColocadas(pal.aposta);
+  if (modo === 'chz' && partida.chzBet) return t.chzApostadoJa(partida.chzBet.valor);
+  if (modo === 'chz' && !estado.chz.enabled) return t.chzDesativado;
+  if (modo === 'gratis' && placarTravado(partida)) return t.placarTravado;
   return null;
 }
 
@@ -17,8 +19,13 @@ export function placarTravado(partida: Partida) {
   return Boolean(pal && ((pal.aposta > 0 && pal.apostaStatus === 'pending') || partida.chzBet));
 }
 
-export function rotuloAcao(partida: Partida, modo: Modo) {
-  return modo === 'gratis' && partida.palpite ? 'Atualizar' : 'Cravar';
+/** É atualização (Grátis com palpite salvo) ou palpite novo? */
+export function ehAtualizacao(partida: Partida, modo: Modo) {
+  return modo === 'gratis' && Boolean(partida.palpite);
+}
+
+export function rotuloAcao(partida: Partida, modo: Modo, idioma: Idioma = 'pt') {
+  return TEXTOS[idioma].acao(ehAtualizacao(partida, modo));
 }
 
 /** Próximo jogo aberto em que a pessoa ainda não palpitou (ou o próximo aberto). */

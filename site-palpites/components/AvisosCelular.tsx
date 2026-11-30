@@ -2,6 +2,7 @@
 import { Bell, BellOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { chavePush, inscreverPush, sairPush } from '@/lib/api';
+import { useT } from '@/lib/i18n';
 
 /** Chave VAPID (base64url) para o formato que o navegador pede. */
 function chaveBytes(b64: string) {
@@ -17,6 +18,7 @@ type Estado = 'indisponivel' | 'desligado' | 'ligado' | 'ocupado';
  * Só aparece quando o navegador aceita notificações e o site tem o service worker (no Vercel).
  */
 export function AvisosCelular({ avisar }: { avisar: (texto: string, erro?: boolean) => void }) {
+  const t = useT();
   const [estado, setEstado] = useState<Estado>('indisponivel');
 
   useEffect(() => {
@@ -33,9 +35,9 @@ export function AvisosCelular({ avisar }: { avisar: (texto: string, erro?: boole
     if (!ios || instalado) return null;
     return (
       <button
-        onClick={() => avisar('No iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início". Abra o Palpito por lá para ligar os avisos.')}
+        onClick={() => avisar(t.iphoneComo)}
         className="rounded-md p-2 text-giz-3 transition-colors hover:bg-white/5 hover:text-giz"
-        aria-label="Como ligar avisos no iPhone"
+        aria-label={t.iphoneAria}
       >
         <BellOff size={16} />
       </button>
@@ -51,23 +53,23 @@ export function AvisosCelular({ avisar }: { avisar: (texto: string, erro?: boole
         await sairPush(atual.endpoint).catch(() => null);
         await atual.unsubscribe();
         setEstado('desligado');
-        avisar('Avisos no celular desligados.');
+        avisar(t.avisosDesligados);
         return;
       }
       if ((await Notification.requestPermission()) !== 'granted') {
         setEstado('desligado');
-        avisar('Sem permissão para notificar. Libere as notificações do site nas configurações do navegador.', true);
+        avisar(t.semPermissao, true);
         return;
       }
       const chave = await chavePush();
-      if (!chave) throw new Error('O bot não liberou os avisos agora. Tente mais tarde.');
+      if (!chave) throw new Error(t.pushIndisponivel);
       const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chaveBytes(chave) });
       await inscreverPush(sub.toJSON());
       setEstado('ligado');
-      avisar('Pronto! Você recebe um aviso quando um jogo estiver para começar sem palpite seu.');
+      avisar(t.avisosLigadosMsg);
     } catch (e) {
       setEstado('desligado');
-      avisar(e instanceof Error ? e.message : 'Não deu para ligar os avisos.', true);
+      avisar(e instanceof Error ? e.message : t.falhaAvisos, true);
     }
   }
 
@@ -78,10 +80,10 @@ export function AvisosCelular({ avisar }: { avisar: (texto: string, erro?: boole
       disabled={estado === 'ocupado'}
       className={`flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm transition-colors hover:bg-white/5 disabled:opacity-50 ${ligado ? 'text-placar' : 'text-giz-3 hover:text-giz'}`}
       aria-pressed={ligado}
-      title={ligado ? 'Desligar avisos no celular' : 'Avisar no celular antes dos jogos'}
+      title={ligado ? t.desligarAvisos : t.avisarCelular}
     >
       {ligado ? <Bell size={16} /> : <BellOff size={16} />}
-      <span className="hidden lg:inline">{ligado ? 'Avisos ligados' : 'Avisos'}</span>
+      <span className="hidden lg:inline">{ligado ? t.avisosLigados : t.avisos}</span>
     </button>
   );
 }

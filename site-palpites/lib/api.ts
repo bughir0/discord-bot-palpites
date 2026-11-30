@@ -1,5 +1,6 @@
 'use client';
 import type { Carteira, Estado, Modo, Ranking } from './types';
+import { textosAgora, traduzirErro } from './textos';
 
 /**
  * Endereço do bot. Vazio = mesmo domínio (site servido pelo próprio bot em /palpites).
@@ -60,7 +61,7 @@ export function lerTokenDoHash(): string | null {
   const esperado = ss(STATE_KEY);
   ss(STATE_KEY, null);
   history.replaceState(null, '', location.pathname + location.search);
-  if (!esperado || p.get('state') !== esperado) return 'Login cancelado. Tente entrar de novo.';
+  if (!esperado || p.get('state') !== esperado) return textosAgora().loginCancelado;
   const exp = Date.now() + Math.max(60, Number(p.get('expires_in') || 3600) - 60) * 1000;
   ls(TOKEN_KEY, JSON.stringify({ token: p.get('access_token'), exp }));
   return null;
@@ -83,8 +84,9 @@ export function entrarComDiscord(clientId: string) {
     new URLSearchParams({ client_id: clientId, response_type: 'token', scope: 'identify', redirect_uri: redirect, state }).toString();
 }
 
+/** Erro do bot. `code` é o campo `error` da resposta (ex.: rodada_fechada); a mensagem já sai no idioma do site. */
 export class ApiError extends Error {
-  constructor(message: string, public status: number) {
+  constructor(message: string, public status: number, public code?: string) {
     super(message);
   }
 }
@@ -95,15 +97,16 @@ async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     ...init,
     headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(init.headers || {}) },
   });
-  let body: { ok?: boolean; message?: string } & Record<string, unknown> = {};
+  let body: { ok?: boolean; message?: string; error?: string } & Record<string, unknown> = {};
   try {
     body = await res.json();
   } catch {
-    body = { ok: false, message: 'Resposta inválida do servidor.' };
+    body = { ok: false, message: textosAgora().respostaInvalida };
   }
   if (!res.ok || !body.ok) {
     if (res.status === 401) sair();
-    throw new ApiError(body.message || 'Algo deu errado. Tente de novo.', res.status);
+    const code = typeof body.error === 'string' ? body.error : undefined;
+    throw new ApiError(traduzirErro(code, body.message || textosAgora().algoErrado), res.status, code);
   }
   return body as T;
 }

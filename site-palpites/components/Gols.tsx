@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Minus, Plus } from 'lucide-react';
 import { useRef } from 'react';
 import { cn } from '@/lib/utils';
+import { useT } from '@/lib/i18n';
 
 /**
  * Número de gols com aparência de placar de LED.
@@ -23,6 +24,7 @@ export function Gols({
   grande?: boolean;
   aceso?: boolean;
 }) {
+  const t = useT();
   // Ref com o valor mais recente: toques rápidos seguidos somam certo antes do próximo render.
   const atual = useRef(valor);
   atual.current = valor;
@@ -37,7 +39,7 @@ export function Gols({
   );
   return (
     <div className="flex flex-col items-center">
-      <button type="button" disabled={disabled} onClick={() => mudar(1)} aria-label={`Mais um gol para ${time}`} className={botao}>
+      <button type="button" disabled={disabled} onClick={() => mudar(1)} aria-label={t.maisGol(time)} className={botao}>
         <Plus size={grande ? 18 : 14} />
       </button>
       <label
@@ -47,7 +49,7 @@ export function Gols({
           aceso && 'ring-placar/70',
         )}
       >
-        <span className="sr-only">Gols de {time}</span>
+        <span className="sr-only">{t.golsDe(time)}</span>
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
             key={valor ?? 'vazio'}
@@ -78,7 +80,7 @@ export function Gols({
           className="absolute inset-0 bg-transparent text-center text-transparent caret-placar outline-none disabled:cursor-not-allowed"
         />
       </label>
-      <button type="button" disabled={disabled} onClick={() => mudar(-1)} aria-label={`Menos um gol para ${time}`} className={botao}>
+      <button type="button" disabled={disabled} onClick={() => mudar(-1)} aria-label={t.menosGol(time)} className={botao}>
         <Minus size={grande ? 18 : 14} />
       </button>
     </div>

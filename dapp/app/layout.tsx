@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Big_Shoulders_Display, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 import { SiteBackground } from "@/components/SiteBackground";
+import { IdiomaProvider } from "@/components/i18n/IdiomaProvider";
+import { idiomaAtual } from "@/lib/i18n/servidor";
 
 /* Títulos com cara de placa de estádio; texto limpo. Os números de placar usam o LED em SVG. */
 const titulo = Big_Shoulders_Display({ subsets: ["latin"], weight: ["700", "800", "900"], variable: "--fonte-titulo" });
@@ -21,11 +23,14 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const idioma = idiomaAtual();
   return (
-    <html lang="pt-BR" className={`${titulo.variable} ${texto.variable}`}>
+    <html lang={idioma === "en" ? "en" : "pt-BR"} className={`${titulo.variable} ${texto.variable}`}>
       <body>
-        <SiteBackground />
-        <div className="relative min-h-screen">{children}</div>
+        <IdiomaProvider idioma={idioma}>
+          <SiteBackground />
+          <div className="relative min-h-screen">{children}</div>
+        </IdiomaProvider>
       </body>
     </html>
   );

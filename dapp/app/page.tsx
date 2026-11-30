@@ -4,13 +4,176 @@ import { Contagem } from "@/components/home/Contagem";
 import { Escudo } from "@/components/home/Escudo";
 import { Passos } from "@/components/home/Passos";
 import { Topo, Rodape } from "@/components/home/Moldura";
-import { carregarPublico, diaCurto, diaLongo, hora, type JogoPublico, type Publico } from "@/lib/publico";
+import { carregarPublico, diaCurto as diaCurtoPt, diaLongo as diaLongoPt, hora as horaPt, type JogoPublico, type Publico } from "@/lib/publico";
+import { formatos, type Idioma } from "@/lib/i18n/idioma";
+import { idiomaAtual } from "@/lib/i18n/servidor";
 
 /* Home do Palpito: "jogo noturno", o mesmo visual do site de palpites (gramado à noite + LED de placar). */
 
 export const dynamic = "force-dynamic";
 
+const TEXTOS = {
+  pt: {
+    comoFuncionaSub: "Do login ao prêmio em três passos.",
+    comoFunciona: "Como funciona",
+    heroTitulo: "O bolão do Brasileirão da comunidade",
+    heroTexto: "Crava o placar de cada jogo da rodada, de graça ou valendo pimentinhas e CHZ. Vale no site e no Discord, com a mesma conta.",
+    palpitarAgora: "Palpitar agora",
+    rodadaRotulo: "rodada",
+    rodadaValor: (n: number) => `${n}ª`,
+    jogos: "jogos",
+    palpitesCravados: "palpites cravados",
+    torcedores: "torcedores",
+    proximoJogo: "Próximo jogo",
+    paraOApito: "para o apito",
+    placarACravar: "Placar a cravar",
+    cravarEsseJogo: "Cravar esse jogo",
+    placar: "Placar",
+    nenhumJogo: "Nenhum jogo aberto agora. A próxima rodada abre no Discord e aparece aqui.",
+    semDados: "Entra no site de palpites pra ver os jogos da rodada.",
+    irParaPalpites: "Ir para os palpites →",
+    jogosDaRodada: "Jogos da rodada",
+    encerrado: "encerrado",
+    modos: {
+      gratis: {
+        nome: "Palpito Grátis",
+        unidadeExato: "pts no placar exato",
+        vencedor: (n: number) => `${n} pt só no vencedor`,
+        texto: "Não custa nada. Os pontos contam no ranking da rodada e da temporada.",
+      },
+      pimentinhas: {
+        nome: "Palpito Pimentinhas",
+        vencedor: (n: number) => `${n}× só no vencedor`,
+        texto: "Você coloca pimentinhas (os pontos da comunidade) no palpite. Errou, elas ficam pelo caminho.",
+      },
+      chz: {
+        nome: "Palpito CHZ/Fan Token",
+        vencedor: (n: number) => `${n}× só no vencedor`,
+        semMult: "multiplicador no painel",
+        texto: (rede: string | null) => `Aposta CHZ da sua carteira verificada${rede ? `, na ${rede}` : ""}. O prêmio cai no saldo e sai pra sua carteira.`,
+      },
+      unidadeMult: "no placar exato",
+    },
+    modosSub: "O placar é um só e vale pros três modos. Muda o que você coloca em jogo.",
+    modosTitulo: "Três jeitos de palpitar",
+    rodadaAberta: "Os jogos abertos aceitam palpite até o apito.",
+    rodadaEncerrada: "Rodada encerrada. A próxima abre no Discord.",
+    rodadaTitulo: (n: number | null) => (n !== null ? `${n}ª rodada` : "Rodada"),
+    abrirNoSite: "Abrir no site de palpites →",
+    recursos: [
+      { nome: "Palpites da rodada", cmd: "/palpite", texto: "Os botões dos três modos na mensagem da rodada, com o escudo de cada time." },
+      { nome: "Quiz ao vivo", cmd: "no chat", texto: "Perguntas no chat valendo pimentinhas para quem acerta." },
+      { nome: "Pontos e loja", cmd: "/loja", texto: "As pimentinhas que você ganha viram prêmios na loja da comunidade." },
+      { nome: "Eventos e bingo", cmd: "no chat", texto: "Participar dos eventos da comunidade rende pimentinhas, e o bingo roda com cartelas no chat." },
+      { nome: "Ranking", cmd: "/ranking", texto: "Classificação da rodada e geral, também no site de palpites." },
+      { nome: "Ajuda e atendimento", cmd: "/ajuda", texto: "Tutorial de tudo dentro do Discord e ticket para falar com a equipe." },
+    ],
+    discordSub: "O Palpito é um bot do servidor da comunidade. O site é a vitrine; o jogo acontece lá.",
+    discordTitulo: "No Discord tem mais",
+    estatisticasTitulo: "Estatísticas da comunidade",
+    estatisticasTexto: "Mais ativos, top pontos, quem mais vai aos eventos e como o servidor usa o bot.",
+    verRankings: "Ver os rankings",
+    cartoes: [
+      { href: "/rodada", titulo: "Rodada ao vivo", texto: "Placar de cada jogo, o que a comunidade palpitou e quem lidera a rodada." },
+      { href: "/hall-da-fama", titulo: "Hall da fama", texto: "Campeões de cada temporada e os recordes que ninguém bateu ainda." },
+      { href: "/agenda", titulo: "Agenda", texto: "Próximos jogos e sorteios, com botão para pôr na agenda do celular." },
+      { href: "/novidades", titulo: "Novidades", texto: `Última atualização: ${ATUALIZACOES[0].titulo.toLowerCase()}.` },
+      { href: "/documentacao", titulo: "Documentação", texto: "Como tudo funciona e todos os comandos do bot, com busca." },
+    ],
+    equipeTitulo: "Área da equipe",
+    equipeTexto: "Painel do quiz ao vivo e administração. Entra com usuário e senha da equipe.",
+    entrarPainel: "Entrar no painel →",
+  },
+  en: {
+    comoFuncionaSub: "From login to prize in three steps.",
+    comoFunciona: "How it works",
+    heroTitulo: "The community's Brasileirão prediction game",
+    heroTexto: "Predict the score of every game in the round, for free or with Pimentinhas and CHZ on the line. It works on the site and on Discord, with the same account.",
+    palpitarAgora: "Predict now",
+    rodadaRotulo: "round",
+    rodadaValor: (n: number) => String(n),
+    jogos: "games",
+    palpitesCravados: "predictions made",
+    torcedores: "fans",
+    proximoJogo: "Next game",
+    paraOApito: "to kickoff",
+    placarACravar: "Score to predict",
+    cravarEsseJogo: "Predict this game",
+    placar: "Score",
+    nenhumJogo: "No games open right now. The next round opens on Discord and shows up here.",
+    semDados: "Go to the predictions site to see this round's games.",
+    irParaPalpites: "Go to predictions →",
+    jogosDaRodada: "Games this round",
+    encerrado: "full time",
+    modos: {
+      gratis: {
+        nome: "Palpito Free",
+        unidadeExato: "pts for the exact score",
+        vencedor: (n: number) => `${n} pt for the winner only`,
+        texto: "It costs nothing. Points count toward the round and season rankings.",
+      },
+      pimentinhas: {
+        nome: "Palpito Pimentinhas",
+        vencedor: (n: number) => `${n}× for the winner only`,
+        texto: "You put Pimentinhas (the community points) on your prediction. Get it wrong and you lose them.",
+      },
+      chz: {
+        nome: "Palpito CHZ/Fan Token",
+        vencedor: (n: number) => `${n}× for the winner only`,
+        semMult: "multiplier in the dashboard",
+        texto: (rede: string | null) => `Bet CHZ from your verified wallet${rede ? `, on ${rede}` : ""}. Winnings go to your balance and can be withdrawn to your wallet.`,
+      },
+      unidadeMult: "for the exact score",
+    },
+    modosSub: "There's one score and it counts for all three modes. What changes is what you put on the line.",
+    modosTitulo: "Three ways to predict",
+    rodadaAberta: "Open games accept predictions until kickoff.",
+    rodadaEncerrada: "Round closed. The next one opens on Discord.",
+    rodadaTitulo: (n: number | null) => (n !== null ? `Round ${n}` : "Round"),
+    abrirNoSite: "Open on the predictions site →",
+    recursos: [
+      { nome: "Round predictions", cmd: "/palpite", texto: "Buttons for the three modes on the round message, with each team's crest." },
+      { nome: "Live quiz", cmd: "in chat", texto: "Questions in chat worth Pimentinhas for whoever gets them right." },
+      { nome: "Points and shop", cmd: "/loja", texto: "The Pimentinhas you earn turn into prizes in the community shop." },
+      { nome: "Events and bingo", cmd: "in chat", texto: "Joining community events earns Pimentinhas, and bingo runs with cards in chat." },
+      { nome: "Ranking", cmd: "/ranking", texto: "Round and overall standings, also on the predictions site." },
+      { nome: "Help and support", cmd: "/ajuda", texto: "A tutorial for everything inside Discord, plus tickets to talk to the staff." },
+    ],
+    discordSub: "Palpito is a bot on the community's server. The site is the showcase; the game happens there.",
+    discordTitulo: "There's more on Discord",
+    estatisticasTitulo: "Community stats",
+    estatisticasTexto: "Most active members, top scorers, who shows up to events most and how the server uses the bot.",
+    verRankings: "See the rankings",
+    cartoes: [
+      { href: "/rodada", titulo: "Live round", texto: "The score of every game, what the community predicted and who leads the round." },
+      { href: "/hall-da-fama", titulo: "Hall of fame", texto: "Champions of every season and the records nobody has beaten yet." },
+      { href: "/agenda", titulo: "Schedule", texto: "Upcoming games and giveaways, with a button to add them to your phone's calendar." },
+      { href: "/novidades", titulo: "What's new", texto: ATUALIZACOES[0].en ? `Latest update: ${ATUALIZACOES[0].en.titulo.toLowerCase()}.` : "Every update to the bot and the site, newest first." },
+      { href: "/documentacao", titulo: "Docs", texto: "How everything works and every bot command, with search." },
+    ],
+    equipeTitulo: "Staff area",
+    equipeTexto: "Live quiz panel and admin. Sign in with your staff username and password.",
+    entrarPainel: "Open the panel →",
+  },
+};
+type Textos = (typeof TEXTOS)["pt"];
+
+/** Datas e horas: em português, os formatos de sempre (lib/publico); em inglês, os de formatos(). */
+function datas(idioma: Idioma) {
+  if (idioma === "pt") return { hora: horaPt, diaCurto: diaCurtoPt, diaLongo: diaLongoPt };
+  const f = formatos(idioma);
+  return {
+    hora: (iso: string | null) => (iso ? f.hora(iso) : "--:--"),
+    diaCurto: (iso: string | null) => (iso ? f.diaCurto(iso) : "TBD"),
+    diaLongo: (iso: string | null) => (iso ? f.diaLongo(iso) : "Date TBD"),
+  };
+}
+type Datas = ReturnType<typeof datas>;
+
 export default async function HomePage() {
+  const idioma = idiomaAtual();
+  const t = TEXTOS[idioma];
+  const d = datas(idioma);
   const dados = await carregarPublico();
   const proximo = dados?.partidas.find((p) => p.aberta) ?? null;
 
@@ -18,20 +181,20 @@ export default async function HomePage() {
     <div className={`home relative z-10 min-h-screen bg-[#05110C] font-[family-name:var(--fonte-texto)] text-[#F2EFE6]`}>
       <Topo />
       <main>
-        <Hero dados={dados} proximo={proximo} />
-        {dados && dados.partidas.length > 0 && <Faixa jogos={dados.partidas} />}
-        <Modos dados={dados} />
+        <Hero dados={dados} proximo={proximo} t={t} d={d} idioma={idioma} />
+        {dados && dados.partidas.length > 0 && <Faixa jogos={dados.partidas} t={t} d={d} />}
+        <Modos dados={dados} t={t} />
         <section id="como-funciona" className="border-t border-white/[0.08] py-24">
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
-            <Titulo sub="Do login ao prêmio em três passos.">Como funciona</Titulo>
+            <Titulo sub={t.comoFuncionaSub}>{t.comoFunciona}</Titulo>
             <div className="mt-14">
               <Passos />
             </div>
           </div>
         </section>
-        {dados && dados.partidas.length > 0 && <Rodada dados={dados} />}
-        <Discord />
-        <Equipe />
+        {dados && dados.partidas.length > 0 && <Rodada dados={dados} t={t} d={d} />}
+        <Discord t={t} />
+        <Equipe t={t} />
       </main>
       <Rodape />
     </div>
@@ -39,7 +202,8 @@ export default async function HomePage() {
 }
 
 /* ------------------------------------------------------------------ hero */
-function Hero({ dados, proximo }: { dados: Publico | null; proximo: JogoPublico | null }) {
+function Hero({ dados, proximo, t, d, idioma }: { dados: Publico | null; proximo: JogoPublico | null; t: Textos; d: Datas; idioma: Idioma }) {
+  const num = (n: number) => (idioma === "pt" ? String(n) : formatos(idioma).numero(n));
   return (
     <section className="home-gramado relative overflow-hidden">
       <div aria-hidden="true" className="home-refletor pointer-events-none absolute inset-0" />
@@ -50,30 +214,30 @@ function Hero({ dados, proximo }: { dados: Publico | null; proximo: JogoPublico 
         <div>
           <Led texto="PALPITO" acender className="w-full max-w-[34rem]" rotulo="Palpito" />
           <h1 className="mt-10 max-w-[16ch] font-[family-name:var(--fonte-titulo)] text-[clamp(2.4rem,5.6vw,4rem)] font-black leading-[0.95]">
-            O bolão do Brasileirão da comunidade
+            {t.heroTitulo}
           </h1>
           <p className="mt-5 max-w-[46ch] text-lg text-[#C0CAC3]">
-            Crava o placar de cada jogo da rodada, de graça ou valendo pimentinhas e CHZ. Vale no site e no Discord, com a mesma conta.
+            {t.heroTexto}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a href="/palpites" className="rounded-md bg-[#F7B731] px-6 py-3 font-semibold text-[#05110C] shadow-[0_0_40px_-8px_rgba(247,183,49,0.6)] transition hover:bg-[#ffc94d]">
-              Palpitar agora
+              {t.palpitarAgora}
             </a>
             <a href="#como-funciona" className="rounded-md px-6 py-3 font-semibold text-[#F2EFE6] ring-1 ring-white/15 transition hover:ring-white/35">
-              Como funciona
+              {t.comoFunciona}
             </a>
           </div>
           {dados?.rodada && (
             <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-5 sm:flex sm:flex-wrap sm:gap-x-10">
-              <Numero valor={`${dados.rodada.numero}ª`} rotulo="rodada" />
-              <Numero valor={String(dados.partidas.length)} rotulo="jogos" />
-              <Numero valor={String(dados.palpites)} rotulo="palpites cravados" />
-              <Numero valor={String(dados.palpiteiros)} rotulo="torcedores" />
+              <Numero valor={t.rodadaValor(dados.rodada.numero)} rotulo={t.rodadaRotulo} />
+              <Numero valor={num(dados.partidas.length)} rotulo={t.jogos} />
+              <Numero valor={num(dados.palpites)} rotulo={t.palpitesCravados} />
+              <Numero valor={num(dados.palpiteiros)} rotulo={t.torcedores} />
             </dl>
           )}
         </div>
 
-        <PlacarProximo proximo={proximo} dados={dados} />
+        <PlacarProximo proximo={proximo} dados={dados} t={t} d={d} />
       </div>
     </section>
   );
@@ -88,7 +252,7 @@ function Numero({ valor, rotulo }: { valor: string; rotulo: string }) {
   );
 }
 
-function PlacarProximo({ proximo, dados }: { proximo: JogoPublico | null; dados: Publico | null }) {
+function PlacarProximo({ proximo, dados, t, d }: { proximo: JogoPublico | null; dados: Publico | null; t: Textos; d: Datas }) {
   return (
     <div className="relative">
       <div aria-hidden="true" className="absolute -inset-6 rounded-[2rem] bg-[radial-gradient(closest-side,rgba(247,183,49,0.14),transparent)]" />
@@ -97,36 +261,36 @@ function PlacarProximo({ proximo, dados }: { proximo: JogoPublico | null; dados:
           <>
             <div className="flex items-center justify-between gap-4 border-b border-white/[0.08] px-5 py-3.5">
               <div>
-                <p className="text-sm text-[#F2EFE6]">Próximo jogo</p>
+                <p className="text-sm text-[#F2EFE6]">{t.proximoJogo}</p>
                 <p className="text-xs text-[#8A9A90]">
-                  {diaLongo(proximo.dataIso)}, {hora(proximo.dataIso)}
+                  {d.diaLongo(proximo.dataIso)}, {d.hora(proximo.dataIso)}
                 </p>
               </div>
               {proximo.dataIso && (
                 <div className="text-right">
                   <Contagem iso={proximo.dataIso} className="h-5 w-auto" />
-                  <p className="mt-1 text-[0.7rem] text-[#8A9A90]">para o apito</p>
+                  <p className="mt-1 text-[0.7rem] text-[#8A9A90]">{t.paraOApito}</p>
                 </div>
               )}
             </div>
             <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 py-8 sm:gap-3 sm:px-5 sm:py-9">
               <TimeGrande nome={proximo.mandante} url={proximo.escudoMandante} />
-              <Led texto="0X0" className="h-8 w-auto sm:h-14" rotulo="Placar a cravar" />
+              <Led texto="0X0" className="h-8 w-auto sm:h-14" rotulo={t.placarACravar} />
               <TimeGrande nome={proximo.visitante} url={proximo.escudoVisitante} />
             </div>
             <a href="/palpites" className="flex items-center justify-between border-t border-white/[0.08] px-5 py-4 text-sm font-semibold text-[#F7B731] transition hover:bg-white/[0.03]">
-              Cravar esse jogo
+              {t.cravarEsseJogo}
               <span aria-hidden="true">→</span>
             </a>
           </>
         ) : (
           <div className="px-6 py-14 text-center">
-            <Led texto="0X0" className="mx-auto h-14 w-auto" rotulo="Placar" />
+            <Led texto="0X0" className="mx-auto h-14 w-auto" rotulo={t.placar} />
             <p className="mx-auto mt-6 max-w-[34ch] text-[#C0CAC3]">
-              {dados ? "Nenhum jogo aberto agora. A próxima rodada abre no Discord e aparece aqui." : "Entra no site de palpites pra ver os jogos da rodada."}
+              {dados ? t.nenhumJogo : t.semDados}
             </p>
             <a href="/palpites" className="mt-6 inline-block text-sm font-semibold text-[#F7B731]">
-              Ir para os palpites →
+              {t.irParaPalpites}
             </a>
           </div>
         )}
@@ -145,10 +309,10 @@ function TimeGrande({ nome, url }: { nome: string; url: string | null }) {
 }
 
 /* ------------------------------------------------------------------ faixa de jogos (letreiro) */
-function Faixa({ jogos }: { jogos: JogoPublico[] }) {
+function Faixa({ jogos, t, d }: { jogos: JogoPublico[]; t: Textos; d: Datas }) {
   const itens = [...jogos, ...jogos];
   return (
-    <div className="relative overflow-hidden border-y border-white/[0.08] bg-[#0A1C15] py-4" aria-label="Jogos da rodada">
+    <div className="relative overflow-hidden border-y border-white/[0.08] bg-[#0A1C15] py-4" aria-label={t.jogosDaRodada}>
       <div className="home-faixa flex w-max gap-10">
         {itens.map((j, i) => (
           <div key={i} className="flex items-center gap-3 text-sm" aria-hidden={i >= jogos.length}>
@@ -157,7 +321,7 @@ function Faixa({ jogos }: { jogos: JogoPublico[] }) {
             <span className="tabular-nums text-[#F7B731]">{j.placar ? `${j.placar.mandante} x ${j.placar.visitante}` : "x"}</span>
             <span className="font-semibold">{j.visitante}</span>
             <Escudo nome={j.visitante} url={j.escudoVisitante} className="h-6 w-6" />
-            <span className="text-[#8A9A90]">{j.placar ? "encerrado" : `${diaCurto(j.dataIso)}, ${hora(j.dataIso)}`}</span>
+            <span className="text-[#8A9A90]">{j.placar ? t.encerrado : `${d.diaCurto(j.dataIso)}, ${d.hora(j.dataIso)}`}</span>
           </div>
         ))}
       </div>
@@ -177,39 +341,40 @@ function Titulo({ children, sub }: { children: React.ReactNode; sub?: string }) 
   );
 }
 
-function Modos({ dados }: { dados: Publico | null }) {
+function Modos({ dados, t }: { dados: Publico | null; t: Textos }) {
+  const tm = t.modos;
   const r = dados?.regras;
   const c = dados?.chz;
   const modos = [
     {
-      nome: "Palpito Grátis",
+      nome: tm.gratis.nome,
       cor: "#F2EFE6",
       exato: `${r?.pontosExato ?? 3}`,
-      unidade: "pts no placar exato",
-      vencedor: `${r?.pontosVencedor ?? 1} pt só no vencedor`,
-      texto: "Não custa nada. Os pontos contam no ranking da rodada e da temporada.",
+      unidade: tm.gratis.unidadeExato,
+      vencedor: tm.gratis.vencedor(r?.pontosVencedor ?? 1),
+      texto: tm.gratis.texto,
     },
     {
-      nome: "Palpito Pimentinhas",
+      nome: tm.pimentinhas.nome,
       cor: "#FF7A2F",
       exato: `${r?.multExato ?? 3}×`,
-      unidade: "no placar exato",
-      vencedor: `${r?.multVencedor ?? 2}× só no vencedor`,
-      texto: "Você coloca pimentinhas (os pontos da comunidade) no palpite. Errou, elas ficam pelo caminho.",
+      unidade: tm.unidadeMult,
+      vencedor: tm.pimentinhas.vencedor(r?.multVencedor ?? 2),
+      texto: tm.pimentinhas.texto,
     },
     {
-      nome: "Palpito CHZ/Fan Token",
+      nome: tm.chz.nome,
       cor: "#E8384A",
       exato: c ? `${c.multExato}×` : "–",
-      unidade: "no placar exato",
-      vencedor: c ? `${c.multVencedor}× só no vencedor` : "multiplicador no painel",
-      texto: `Aposta CHZ da sua carteira verificada${c ? `, na ${c.rede}` : ""}. O prêmio cai no saldo e sai pra sua carteira.`,
+      unidade: tm.unidadeMult,
+      vencedor: c ? tm.chz.vencedor(c.multVencedor) : tm.chz.semMult,
+      texto: tm.chz.texto(c ? c.rede : null),
     },
   ];
   return (
     <section id="modos" className="py-24">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <Titulo sub="O placar é um só e vale pros três modos. Muda o que você coloca em jogo.">Três jeitos de palpitar</Titulo>
+        <Titulo sub={t.modosSub}>{t.modosTitulo}</Titulo>
         <div className="mt-14 grid gap-px overflow-hidden rounded-2xl bg-white/[0.08] ring-1 ring-white/[0.08] md:grid-cols-3">
           {modos.map((m) => (
             <article key={m.nome} className="group relative bg-[#05110C] p-7 transition-colors hover:bg-[#0A1C15] sm:p-8">
@@ -230,16 +395,16 @@ function Modos({ dados }: { dados: Publico | null }) {
 }
 
 /* ------------------------------------------------------------------ rodada */
-function Rodada({ dados }: { dados: Publico }) {
+function Rodada({ dados, t, d }: { dados: Publico; t: Textos; d: Datas }) {
   return (
     <section id="rodada" className="border-t border-white/[0.08] bg-[#0A1C15]/60 py-24">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <Titulo sub={dados.rodada?.aberta ? "Os jogos abertos aceitam palpite até o apito." : "Rodada encerrada. A próxima abre no Discord."}>
-            {dados.rodada ? `${dados.rodada.numero}ª rodada` : "Rodada"}
+          <Titulo sub={dados.rodada?.aberta ? t.rodadaAberta : t.rodadaEncerrada}>
+            {t.rodadaTitulo(dados.rodada ? dados.rodada.numero : null)}
           </Titulo>
           <a href="/palpites" className="shrink-0 text-sm font-semibold text-[#F7B731] hover:underline">
-            Abrir no site de palpites →
+            {t.abrirNoSite}
           </a>
         </div>
         <ul className="mt-12 grid gap-px overflow-hidden rounded-2xl bg-white/[0.08] ring-1 ring-white/[0.08] sm:grid-cols-2">
@@ -256,8 +421,8 @@ function Rodada({ dados }: { dados: Publico }) {
                   </span>
                 ) : (
                   <span className="block text-sm leading-tight">
-                    <span className="block font-semibold tabular-nums">{hora(j.dataIso)}</span>
-                    <span className="text-xs text-[#8A9A90]">{diaCurto(j.dataIso)}</span>
+                    <span className="block font-semibold tabular-nums">{d.hora(j.dataIso)}</span>
+                    <span className="text-xs text-[#8A9A90]">{d.diaCurto(j.dataIso)}</span>
                   </span>
                 )}
               </div>
@@ -274,24 +439,15 @@ function Rodada({ dados }: { dados: Publico }) {
 }
 
 /* ------------------------------------------------------------------ discord */
-const RECURSOS = [
-  { nome: "Palpites da rodada", cmd: "/palpite", texto: "Os botões dos três modos na mensagem da rodada, com o escudo de cada time." },
-  { nome: "Quiz ao vivo", cmd: "no chat", texto: "Perguntas no chat valendo pimentinhas para quem acerta." },
-  { nome: "Pontos e loja", cmd: "/loja", texto: "As pimentinhas que você ganha viram prêmios na loja da comunidade." },
-  { nome: "Eventos e bingo", cmd: "no chat", texto: "Participar dos eventos da comunidade rende pimentinhas, e o bingo roda com cartelas no chat." },
-  { nome: "Ranking", cmd: "/ranking", texto: "Classificação da rodada e geral, também no site de palpites." },
-  { nome: "Ajuda e atendimento", cmd: "/ajuda", texto: "Tutorial de tudo dentro do Discord e ticket para falar com a equipe." },
-];
-
-function Discord() {
+function Discord({ t }: { t: Textos }) {
   return (
     <section id="discord" className="border-t border-white/[0.08] py-24">
       <div className="mx-auto grid max-w-6xl gap-14 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr]">
         <div>
-          <Titulo sub="O Palpito é um bot do servidor da comunidade. O site é a vitrine; o jogo acontece lá.">No Discord tem mais</Titulo>
+          <Titulo sub={t.discordSub}>{t.discordTitulo}</Titulo>
         </div>
         <dl className="grid gap-x-10 gap-y-9 sm:grid-cols-2">
-          {RECURSOS.map((r) => (
+          {t.recursos.map((r) => (
             <div key={r.nome} className="border-t border-white/[0.1] pt-5">
               <dt className="flex items-center justify-between gap-3">
                 <span className="font-[family-name:var(--fonte-titulo)] text-xl font-extrabold">{r.nome}</span>
@@ -307,25 +463,19 @@ function Discord() {
 }
 
 /* ------------------------------------------------------------------ equipe + rodapé */
-function Equipe() {
+function Equipe({ t }: { t: Textos }) {
   return (
     <section className="pb-24">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <a href="/estatisticas" className="group mb-4 flex flex-col gap-4 rounded-2xl bg-[#0A1C15] p-7 ring-1 ring-white/[0.08] transition hover:ring-[#F7B731]/50 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
-            <h2 className="font-[family-name:var(--fonte-titulo)] text-2xl font-black">Estatísticas da comunidade</h2>
-            <p className="mt-1 text-[#C0CAC3]">Mais ativos, top pontos, quem mais vai aos eventos e como o servidor usa o bot.</p>
+            <h2 className="font-[family-name:var(--fonte-titulo)] text-2xl font-black">{t.estatisticasTitulo}</h2>
+            <p className="mt-1 text-[#C0CAC3]">{t.estatisticasTexto}</p>
           </div>
-          <span className="shrink-0 rounded-md bg-[#F7B731] px-5 py-2.5 text-sm font-semibold text-[#05110C]">Ver os rankings</span>
+          <span className="shrink-0 rounded-md bg-[#F7B731] px-5 py-2.5 text-sm font-semibold text-[#05110C]">{t.verRankings}</span>
         </a>
         <div className="mb-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {[
-            { href: "/rodada", titulo: "Rodada ao vivo", texto: "Placar de cada jogo, o que a comunidade palpitou e quem lidera a rodada." },
-            { href: "/hall-da-fama", titulo: "Hall da fama", texto: "Campeões de cada temporada e os recordes que ninguém bateu ainda." },
-            { href: "/agenda", titulo: "Agenda", texto: "Próximos jogos e sorteios, com botão para pôr na agenda do celular." },
-            { href: "/novidades", titulo: "Novidades", texto: `Última atualização: ${ATUALIZACOES[0].titulo.toLowerCase()}.` },
-            { href: "/documentacao", titulo: "Documentação", texto: "Como tudo funciona e todos os comandos do bot, com busca." },
-          ].map((c) => (
+          {t.cartoes.map((c) => (
             <a key={c.href} href={c.href} className="rounded-2xl bg-[#0A1C15] p-6 ring-1 ring-white/[0.08] transition hover:ring-[#F7B731]/50">
               <h2 className="font-[family-name:var(--fonte-titulo)] text-2xl font-black">{c.titulo}</h2>
               <p className="mt-1 text-sm text-[#C0CAC3]">{c.texto}</p>
@@ -334,10 +484,10 @@ function Equipe() {
         </div>
         <a href="/quiz" className="group flex flex-col gap-4 rounded-2xl bg-[#0A1C15] p-7 ring-1 ring-white/[0.08] transition hover:ring-white/20 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
-            <h2 className="font-[family-name:var(--fonte-titulo)] text-2xl font-black">Área da equipe</h2>
-            <p className="mt-1 text-[#C0CAC3]">Painel do quiz ao vivo e administração. Entra com usuário e senha da equipe.</p>
+            <h2 className="font-[family-name:var(--fonte-titulo)] text-2xl font-black">{t.equipeTitulo}</h2>
+            <p className="mt-1 text-[#C0CAC3]">{t.equipeTexto}</p>
           </div>
-          <span className="shrink-0 rounded-md px-5 py-2.5 text-sm font-semibold ring-1 ring-white/15 transition group-hover:ring-white/35">Entrar no painel →</span>
+          <span className="shrink-0 rounded-md px-5 py-2.5 text-sm font-semibold ring-1 ring-white/15 transition group-hover:ring-white/35">{t.entrarPainel}</span>
         </a>
       </div>
     </section>

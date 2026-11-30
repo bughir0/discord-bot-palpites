@@ -7,8 +7,10 @@ import { DotPattern } from '@/components/ui/dot-pattern';
 import { Gols } from '@/components/Gols';
 import { Escudo } from '@/components/Escudo';
 import { DiscordIcon } from '@/components/Topo';
-import { MODOS } from '@/lib/modos';
-import { bloqueioDoJogo, jogoEmDestaque, rotuloAcao } from '@/lib/regras';
+import { infoModo } from '@/lib/modos';
+import { useIdioma, useT } from '@/lib/i18n';
+import type { Textos } from '@/lib/textos';
+import { bloqueioDoJogo, ehAtualizacao, jogoEmDestaque } from '@/lib/regras';
 import { contagem, diaLongo, hora } from '@/lib/format';
 import type { Estado, Modo, Partida } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -41,6 +43,7 @@ export function Placar({
   onErro: (m: string) => void;
   onEntrar: () => void;
 }) {
+  const t = useT();
   const abertos = useMemo(
     () => (estado?.partidas ?? []).filter((p) => p.aberta).sort((a, b) => (a.dataIso ?? '').localeCompare(b.dataIso ?? '')),
     [estado],
@@ -83,9 +86,9 @@ export function Placar({
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h1 className="font-titulo text-[clamp(2.6rem,6.5vw,4.25rem)] leading-[0.9] font-black tracking-[-0.01em]">
-              {estado?.rodada ? `${estado.rodada.numero}ª rodada do Brasileirão` : 'Palpites do Brasileirão'}
+              {estado?.rodada ? t.tituloRodada(estado.rodada.numero) : t.tituloSemRodada}
             </h1>
-            <p className="mt-3 max-w-[52ch] text-giz-2">Crava o placar antes do apito. Vale aqui e no Discord, com a mesma conta.</p>
+            <p className="mt-3 max-w-[52ch] text-giz-2">{t.subtitulo}</p>
           </div>
           {estado && <Resumo estado={estado} />}
         </div>
@@ -97,7 +100,7 @@ export function Placar({
             <PainelSemLogin onEntrar={onEntrar} />
           ) : !jogo ? (
             <Painel>
-              <p className="px-6 py-12 text-center text-giz-2">Nenhum jogo aberto agora. Quando a próxima rodada abrir no Discord, ela aparece aqui.</p>
+              <p className="px-6 py-12 text-center text-giz-2">{t.nenhumJogoAberto}</p>
             </Painel>
           ) : (
             <JogoEmDestaque
@@ -135,15 +138,16 @@ function Painel({ children, aceso = false }: { children: React.ReactNode; aceso?
 }
 
 function PainelSemLogin({ onEntrar }: { onEntrar: () => void }) {
+  const t = useT();
   return (
     <Painel>
       <div className="grid items-center gap-6 px-6 py-8 sm:grid-cols-[1fr_auto] sm:px-10">
         <div>
           <p className="led animate-acender text-[3.25rem] leading-none font-black sm:text-[4rem]">0 x 0</p>
-          <p className="mt-3 max-w-[42ch] text-giz-2">Entra com a sua conta do Discord pra ver os jogos e cravar. Precisa estar no servidor da comunidade.</p>
+          <p className="mt-3 max-w-[42ch] text-giz-2">{t.semLoginTexto}</p>
         </div>
         <button onClick={onEntrar} className="flex items-center justify-center gap-2 rounded-md bg-[#5865F2] px-5 py-3 font-semibold text-white transition hover:bg-[#4752c4]">
-          <DiscordIcon /> Entrar com Discord
+          <DiscordIcon /> {t.entrarDiscord}
         </button>
       </div>
     </Painel>
@@ -175,6 +179,8 @@ function JogoEmDestaque({
   onEnviar: (e: Envio) => void;
   onErro: (m: string) => void;
 }) {
+  const t = useT();
+  const { idioma } = useIdioma();
   const [m, setM] = useState<number | null>(jogo.palpite?.mandante ?? null);
   const [v, setV] = useState<number | null>(jogo.palpite?.visitante ?? null);
   const [valor, setValor] = useState('');
@@ -193,11 +199,11 @@ function JogoEmDestaque({
     setV(x);
     if (x !== null && m === null) setM(0);
   };
-  const bloqueio = bloqueioDoJogo(jogo, modo, estado);
+  const bloqueio = bloqueioDoJogo(jogo, modo, estado, idioma);
   const falta = jogo.dataIso ? new Date(jogo.dataIso).getTime() - agora : 0;
   const cravar = () => {
-    if (m === null || v === null) return onErro('Preenche os gols dos dois times.');
-    if (modo !== 'gratis' && !valor.trim()) return onErro(modo === 'chz' ? 'Diz quanto CHZ quer apostar.' : 'Diz quantas pimentinhas quer colocar.');
+    if (m === null || v === null) return onErro(t.preencheGols);
+    if (modo !== 'gratis' && !valor.trim()) return onErro(modo === 'chz' ? t.dizChz : t.dizPimentinhas);
     onEnviar({ partida: jogo, mandante: m, visitante: v, valor: modo === 'gratis' ? undefined : valor.trim().replace(',', '.') });
   };
 
@@ -205,19 +211,19 @@ function JogoEmDestaque({
     <Painel aceso={aceso}>
       <div className="flex items-center gap-3 border-b border-linha px-2 py-2 sm:px-4">
         <div className="flex items-center">
-          <Seta lado="esq" onClick={() => onIr(-1)} disabled={total < 2} />
+          <Seta lado="esq" onClick={() => onIr(-1)} disabled={total < 2} rotulo={t.jogoAnterior} />
           <span className="min-w-[5.5rem] text-center text-sm text-giz-2 tabular" aria-live="polite">
-            Jogo {posicao} de {total}
+            {t.jogoDe(posicao, total)}
           </span>
-          <Seta lado="dir" onClick={() => onIr(1)} disabled={total < 2} />
+          <Seta lado="dir" onClick={() => onIr(1)} disabled={total < 2} rotulo={t.proximoJogo} />
         </div>
         <p className="hidden min-w-0 flex-1 truncate text-sm text-giz-3 sm:block">
-          {diaLongo(jogo.dataIso)}, {hora(jogo.dataIso)}
+          {diaLongo(jogo.dataIso, idioma)}, {hora(jogo.dataIso, idioma)}
           {jogo.estadio ? `, ${jogo.estadio}` : ''}
         </p>
         <div className="ml-auto pr-2 text-right">
-          <p className="led text-xl leading-none font-black tabular sm:text-2xl">{contagem(falta)}</p>
-          <p className="mt-0.5 text-[0.7rem] text-giz-3">para o apito</p>
+          <p className="led text-xl leading-none font-black tabular sm:text-2xl">{contagem(falta, idioma)}</p>
+          <p className="mt-0.5 text-[0.7rem] text-giz-3">{t.paraApito}</p>
         </div>
       </div>
 
@@ -227,7 +233,7 @@ function JogoEmDestaque({
         transition={{ type: 'spring', stiffness: 420, damping: 38 }}
       >
         <p className="px-4 pt-3 text-center text-xs text-giz-3 sm:hidden">
-          {diaLongo(jogo.dataIso)}, {hora(jogo.dataIso)}
+          {diaLongo(jogo.dataIso, idioma)}, {hora(jogo.dataIso, idioma)}
         </p>
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 py-4 sm:gap-8 sm:px-8 sm:py-5">
           <Time nome={jogo.mandante} escudo={jogo.escudoMandante} lado="mandante" />
@@ -246,45 +252,45 @@ function JogoEmDestaque({
             <span className="text-giz-2">{bloqueio}.</span>
           ) : (
             <>
-              <span className="text-giz-2">{MODOS[modo].curto}:</span> {pagamento(modo, estado)}
+              <span className="text-giz-2">{infoModo(modo, idioma).curto}:</span> {pagamento(modo, estado, t)}
             </>
           )}
         </p>
         <AnimatePresence initial={false}>
           {!bloqueio && modo !== 'gratis' && (
             <motion.label initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center rounded-md bg-campo-900 ring-1 ring-linha focus-within:ring-placar/60">
-              <span className="sr-only">{modo === 'chz' ? 'Valor em CHZ' : 'Pimentinhas'}</span>
+              <span className="sr-only">{modo === 'chz' ? t.valorChz : t.pimentinhas}</span>
               <input
                 inputMode="decimal"
                 value={valor}
                 onChange={(e) => setValor(e.target.value)}
-                placeholder={modo === 'chz' ? `de ${estado.chz.min} a ${estado.chz.max}` : `você tem ${estado.saldoPts}`}
+                placeholder={modo === 'chz' ? t.deAte(estado.chz.min, estado.chz.max) : t.voceTem(estado.saldoPts)}
                 className="w-full min-w-0 bg-transparent px-3 py-2.5 text-sm tabular outline-none placeholder:text-giz-3 sm:w-36"
               />
-              <span className="pr-3 text-sm text-giz-3">{modo === 'chz' ? 'CHZ' : 'pts'}</span>
+              <span className="pr-3 text-sm text-giz-3">{modo === 'chz' ? 'CHZ' : t.pts}</span>
             </motion.label>
           )}
         </AnimatePresence>
-        <BotaoCravar modo={modo} disabled={Boolean(bloqueio)} enviando={enviando} feito={aceso} rotulo={`${rotuloAcao(jogo, modo)} palpite`} onClick={cravar} grande />
+        <BotaoCravar modo={modo} disabled={Boolean(bloqueio)} enviando={enviando} feito={aceso} rotulo={t.acaoPalpite(ehAtualizacao(jogo, modo))} onClick={cravar} grande />
       </div>
     </Painel>
   );
 }
 
 /** Quanto o modo paga, em uma linha. */
-export function pagamento(modo: Modo, estado: Estado) {
-  if (modo === 'chz') return estado.chz.enabled ? `placar exato paga ${estado.chz.multExato}×, vencedor ${estado.chz.multVencedor}×` : 'desativado agora';
-  if (modo === 'pimentinhas') return `placar exato paga ${estado.regras.multExato}×, vencedor ${estado.regras.multVencedor}×`;
-  return `placar exato vale ${estado.regras.pontosExato} pts, vencedor ${estado.regras.pontosVencedor} pt`;
+export function pagamento(modo: Modo, estado: Estado, t: Textos) {
+  if (modo === 'chz') return estado.chz.enabled ? t.pagaChz(estado.chz.multExato, estado.chz.multVencedor) : t.desativadoAgora;
+  if (modo === 'pimentinhas') return t.pagaPimentinhas(estado.regras.multExato, estado.regras.multVencedor);
+  return t.pagaGratis(estado.regras.pontosExato, estado.regras.pontosVencedor);
 }
 
-function Seta({ lado, onClick, disabled }: { lado: 'esq' | 'dir'; onClick: () => void; disabled: boolean }) {
+function Seta({ lado, onClick, disabled, rotulo }: { lado: 'esq' | 'dir'; onClick: () => void; disabled: boolean; rotulo: string }) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
-      aria-label={lado === 'esq' ? 'Jogo anterior' : 'Próximo jogo'}
+      aria-label={rotulo}
       className="grid h-9 w-9 place-items-center rounded-md text-giz-2 transition-colors hover:bg-white/5 hover:text-giz disabled:opacity-30"
     >
       {lado === 'esq' ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
@@ -318,7 +324,9 @@ export function BotaoCravar({
   onClick: () => void;
   grande?: boolean;
 }) {
-  const info = MODOS[modo];
+  const { idioma } = useIdioma();
+  const t = useT();
+  const info = infoModo(modo, idioma);
   return (
     <motion.button
       whileTap={{ scale: 0.97 }}
@@ -330,18 +338,19 @@ export function BotaoCravar({
       )}
       style={{ background: disabled ? 'rgba(242,239,230,0.08)' : info.cor, color: disabled ? '#c0cac3' : info.tinta }}
     >
-      {enviando ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" /> : feito ? 'Cravado' : rotulo}
+      {enviando ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" /> : feito ? t.cravadoBotao : rotulo}
     </motion.button>
   );
 }
 
 /** Números da pessoa nesta rodada, ao lado do título. */
 function Resumo({ estado }: { estado: Estado }) {
+  const t = useT();
   const abertos = estado.partidas.filter((p) => p.aberta).length;
   const feitos = estado.partidas.filter((p) => p.aberta && p.palpite).length;
   const itens: { rotulo: string; valor: string; cor: string }[] = [
-    { rotulo: 'palpitados', valor: `${feitos}/${abertos}`, cor: 'text-placar' },
-    { rotulo: 'pimentinhas', valor: String(estado.saldoPts), cor: 'text-pimenta' },
+    { rotulo: t.resumoPalpitados, valor: `${feitos}/${abertos}`, cor: 'text-placar' },
+    { rotulo: t.resumoPimentinhas, valor: String(estado.saldoPts), cor: 'text-pimenta' },
   ];
   if (estado.chz.enabled) itens.push({ rotulo: 'CHZ', valor: estado.chz.saldo, cor: 'text-chz' });
   return (

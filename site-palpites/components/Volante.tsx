@@ -5,7 +5,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Gols } from '@/components/Gols';
 import { Escudo } from '@/components/Escudo';
 import { BotaoCravar, type Envio } from '@/components/Placar';
-import { MODOS } from '@/lib/modos';
+import { infoModo } from '@/lib/modos';
+import { useIdioma, useT } from '@/lib/i18n';
 import { bloqueioDoJogo, rotuloAcao } from '@/lib/regras';
 import { chaveDia, diaCurto, hora } from '@/lib/format';
 import type { Estado, Modo, Partida } from '@/lib/types';
@@ -42,6 +43,8 @@ export function Volante({
   onEnviarVarios: (l: Envio[]) => Promise<number[]>;
   onErro: (m: string) => void;
 }) {
+  const t = useT();
+  const { idioma } = useIdioma();
   const [dia, setDia] = useState<string>('todos');
   const [soSemPalpite, setSoSemPalpite] = useState(false);
   const [rascunhos, setRascunhos] = useState<Record<number, Rascunho>>({});
@@ -55,9 +58,9 @@ export function Volante({
   const ordenados = useMemo(() => [...estado.partidas].sort((a, b) => (a.dataIso ?? '').localeCompare(b.dataIso ?? '')), [estado]);
   const dias = useMemo(() => {
     const vistos = new Map<string, string>();
-    for (const p of ordenados) if (!vistos.has(chaveDia(p.dataIso))) vistos.set(chaveDia(p.dataIso), diaCurto(p.dataIso));
+    for (const p of ordenados) if (!vistos.has(chaveDia(p.dataIso))) vistos.set(chaveDia(p.dataIso), diaCurto(p.dataIso, idioma));
     return [...vistos];
-  }, [ordenados]);
+  }, [ordenados, idioma]);
   const visiveis = ordenados.filter((p) => (dia === 'todos' || chaveDia(p.dataIso) === dia) && (!soSemPalpite || (p.aberta && !p.palpite)));
   const prontos = ordenados.map((p) => prontoParaEnviar(p, rascunhos[p.partidaId], modo, estado)).filter((x): x is Envio => x !== null);
 
@@ -78,8 +81,8 @@ export function Volante({
 
   const cravarUm = async (p: Partida) => {
     const r = rascunhos[p.partidaId] ?? { m: p.palpite?.mandante ?? null, v: p.palpite?.visitante ?? null, valor: '' };
-    if (r.m === null || r.v === null) return onErro('Preenche os gols dos dois times.');
-    if (modo !== 'gratis' && !r.valor.trim()) return onErro(modo === 'chz' ? 'Diz quanto CHZ quer apostar.' : 'Diz quantas pimentinhas quer colocar.');
+    if (r.m === null || r.v === null) return onErro(t.preencheGols);
+    if (modo !== 'gratis' && !r.valor.trim()) return onErro(modo === 'chz' ? t.dizChz : t.dizPimentinhas);
     const ok = await onEnviar({ partida: p, mandante: r.m, visitante: r.v, valor: modo === 'gratis' ? undefined : r.valor.trim().replace(',', '.') });
     if (ok) limpar([p.partidaId]);
   };
@@ -94,9 +97,9 @@ export function Volante({
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar jogos">
+      <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label={t.filtrarJogos}>
         <Filtro ativo={dia === 'todos'} onClick={() => setDia('todos')}>
-          Todos
+          {t.todos}
         </Filtro>
         {dias.map(([k, rotulo]) => (
           <Filtro key={k} ativo={dia === k} onClick={() => setDia(k)}>
@@ -105,13 +108,13 @@ export function Volante({
         ))}
         <span className="mx-1 hidden h-5 w-px bg-linha sm:block" />
         <Filtro ativo={soSemPalpite} onClick={() => setSoSemPalpite((x) => !x)} marcar>
-          Sem palpite <span className="text-giz-3 tabular">{semPalpite}</span>
+          {t.semPalpite} <span className="text-giz-3 tabular">{semPalpite}</span>
         </Filtro>
       </div>
 
       {visiveis.length === 0 ? (
         <p className="rounded-xl px-6 py-10 text-center text-giz-2 ring-1 ring-linha ring-inset">
-          {soSemPalpite ? 'Você já cravou todos os jogos abertos deste filtro. Boa!' : 'Nenhum jogo neste dia.'}
+          {soSemPalpite ? t.todosCravados : t.nenhumJogoDia}
         </p>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -144,16 +147,16 @@ export function Volante({
           >
             <div className="flex w-full max-w-md items-center gap-3 rounded-xl bg-campo-800/95 p-2 pl-4 shadow-[0_20px_50px_-10px_rgba(0,0,0,0.8)] ring-1 ring-white/15 backdrop-blur-md">
               <p className="min-w-0 flex-1 text-sm">
-                <span className="font-semibold tabular">{prontos.length} palpites</span> <span className="text-giz-2">prontos no {MODOS[modo].curto}</span>
+                <span className="font-semibold tabular">{t.nPalpites(prontos.length)}</span> <span className="text-giz-2">{t.prontosNo(infoModo(modo, idioma).curto)}</span>
               </p>
               <button
                 onClick={() => limpar(prontos.map((x) => x.partida.partidaId))}
                 disabled={enviandoVarios}
                 className="rounded-md px-3 py-2 text-sm text-giz-2 transition-colors hover:text-giz disabled:opacity-40"
               >
-                Descartar
+                {t.descartar}
               </button>
-              <BotaoCravar modo={modo} disabled={false} enviando={enviandoVarios} feito={false} rotulo={`Cravar os ${prontos.length}`} onClick={cravarTodos} />
+              <BotaoCravar modo={modo} disabled={false} enviando={enviandoVarios} feito={false} rotulo={t.cravarOs(prontos.length)} onClick={cravarTodos} />
             </div>
           </motion.div>
         )}
@@ -200,11 +203,13 @@ function Cartao({
   onMudar: (r: Partial<Rascunho>) => void;
   onCravar: () => void;
 }) {
+  const t = useT();
+  const { idioma } = useIdioma();
   const pal = partida.palpite;
   const m = rascunho?.m ?? pal?.mandante ?? null;
   const v = rascunho?.v ?? pal?.visitante ?? null;
   const valor = rascunho?.valor ?? '';
-  const bloqueio = bloqueioDoJogo(partida, modo, estado);
+  const bloqueio = bloqueioDoJogo(partida, modo, estado, idioma);
 
   return (
     <motion.li
@@ -218,7 +223,7 @@ function Cartao({
     >
       <div className="flex items-center justify-between gap-2 px-3.5 pt-3 text-xs">
         <span className="text-giz-3 tabular">
-          {diaCurto(partida.dataIso)}, {hora(partida.dataIso)}
+          {diaCurto(partida.dataIso, idioma)}, {hora(partida.dataIso, idioma)}
         </span>
         <Situacao partida={partida} pronto={pronto} />
       </div>
@@ -242,22 +247,22 @@ function Cartao({
           <>
             {modo !== 'gratis' ? (
               <label className="flex min-w-0 flex-1 items-center rounded-md bg-campo-950 ring-1 ring-linha focus-within:ring-placar/60">
-                <span className="sr-only">{modo === 'chz' ? 'Valor em CHZ' : 'Pimentinhas'}</span>
+                <span className="sr-only">{modo === 'chz' ? t.valorChz : t.pimentinhas}</span>
                 <input
                   inputMode="decimal"
                   value={valor}
                   onChange={(e) => onMudar({ valor: e.target.value })}
-                  placeholder={modo === 'chz' ? `mín. ${estado.chz.min}` : 'quantas?'}
+                  placeholder={modo === 'chz' ? t.minimo(estado.chz.min) : t.quantas}
                   className="w-full min-w-0 bg-transparent px-2.5 py-1.5 text-sm tabular outline-none placeholder:text-giz-3"
                 />
-                <span className="pr-2 text-xs text-giz-3">{modo === 'chz' ? 'CHZ' : 'pts'}</span>
+                <span className="pr-2 text-xs text-giz-3">{modo === 'chz' ? 'CHZ' : t.pts}</span>
               </label>
             ) : (
               <span className="flex-1 truncate text-xs text-giz-3">
-                {pal && partida.chzBet ? `${partida.chzBet.valor} CHZ apostados` : pal && pal.aposta > 0 ? `${pal.aposta} pimentinhas no jogo` : ''}
+                {pal && partida.chzBet ? t.chzApostados(partida.chzBet.valor) : pal && pal.aposta > 0 ? t.pimentinhasNoJogo(pal.aposta) : ''}
               </span>
             )}
-            <BotaoCravar modo={modo} disabled={false} enviando={enviando} feito={aceso} rotulo={rotuloAcao(partida, modo)} onClick={onCravar} />
+            <BotaoCravar modo={modo} disabled={false} enviando={enviando} feito={aceso} rotulo={rotuloAcao(partida, modo, idioma)} onClick={onCravar} />
           </>
         )}
       </div>
@@ -266,16 +271,17 @@ function Cartao({
 }
 
 function Situacao({ partida, pronto }: { partida: Partida; pronto: boolean }) {
+  const t = useT();
   const pal = partida.palpite;
-  if (!partida.aberta) return <span className="text-giz-3">Encerrado</span>;
-  if (pronto) return <span className="font-semibold text-placar">Pronto pra cravar</span>;
+  if (!partida.aberta) return <span className="text-giz-3">{t.encerrado}</span>;
+  if (pronto) return <span className="font-semibold text-placar">{t.prontoPraCravar}</span>;
   if (pal)
     return (
       <span className="flex items-center gap-1 text-ok">
         <Check size={12} strokeWidth={3} /> {pal.mandante} x {pal.visitante}
       </span>
     );
-  return <span className="text-giz-2">Sem palpite</span>;
+  return <span className="text-giz-2">{t.semPalpite}</span>;
 }
 
 function Lado({ nome, escudo }: { nome: string; escudo?: string | null }) {

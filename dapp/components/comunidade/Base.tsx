@@ -2,6 +2,7 @@
 import { Topo, Rodape } from "@/components/home/Moldura";
 import type { Pessoa } from "@/lib/estatisticas";
 import { Entrada } from "@/components/anim/Anim";
+import { idiomaAtual } from "@/lib/i18n/servidor";
 
 export function Pagina({ children }: { children: React.ReactNode }) {
   return (
@@ -70,7 +71,7 @@ export function ForaDoAr({ titulo, texto }: { titulo: string; texto: string }) {
       <h1 className="font-[family-name:var(--fonte-titulo)] text-5xl font-black">{titulo}</h1>
       <p className="mt-4 text-[#C0CAC3]">{texto}</p>
       <a href="/palpites" className="mt-8 inline-block rounded-md bg-[#F7B731] px-5 py-2.5 text-sm font-semibold text-[#05110C] transition hover:bg-[#ffc94d]">
-        Ir para os palpites
+        {idiomaAtual() === "en" ? "Go to predictions" : "Ir para os palpites"}
       </a>
     </section>
   );

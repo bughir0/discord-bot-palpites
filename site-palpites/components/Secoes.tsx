@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import type { Carteira, Estado, LinhaRanking, Ranking } from '@/lib/types';
 import { hora } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { useIdioma, useT } from '@/lib/i18n';
 
 function Titulo({ children, texto }: { children: React.ReactNode; texto?: React.ReactNode }) {
   return (
@@ -21,23 +22,25 @@ export function Vazio({ children }: { children: React.ReactNode }) {
 
 /* ---------------------------------------------------------------- Meus palpites */
 export function MeusPalpites({ estado }: { estado: Estado | null }) {
+  const t = useT();
+  const { idioma } = useIdioma();
   const feitos = estado?.partidas.filter((p) => p.palpite || p.chzBet) ?? [];
   return (
     <section id="meus" className="scroll-mt-20 py-16">
-      <Titulo>Meus palpites</Titulo>
+      <Titulo>{t.meusTitulo}</Titulo>
       {!estado ? (
-        <Vazio>Entra com o Discord pra ver o que você cravou.</Vazio>
+        <Vazio>{t.meusSemLogin}</Vazio>
       ) : feitos.length === 0 ? (
-        <Vazio>Nada cravado nesta rodada ainda. Bora começar pelo placar lá em cima.</Vazio>
+        <Vazio>{t.meusVazio}</Vazio>
       ) : (
         <table className="w-full text-left">
-          <caption className="sr-only">Seus palpites desta rodada</caption>
+          <caption className="sr-only">{t.meusCaption}</caption>
           <thead className="text-sm text-giz-3">
             <tr className="border-b border-linha">
-              <th className="py-2.5 pr-4 font-normal">Jogo</th>
-              <th className="py-2.5 pr-4 font-normal">Placar</th>
-              <th className="hidden py-2.5 pr-4 font-normal sm:table-cell">Em jogo</th>
-              <th className="py-2.5 text-right font-normal">Situação</th>
+              <th className="py-2.5 pr-4 font-normal">{t.colJogo}</th>
+              <th className="py-2.5 pr-4 font-normal">{t.colPlacar}</th>
+              <th className="hidden py-2.5 pr-4 font-normal sm:table-cell">{t.colEmJogo}</th>
+              <th className="py-2.5 text-right font-normal">{t.colSituacao}</th>
             </tr>
           </thead>
           <tbody>
@@ -45,18 +48,18 @@ export function MeusPalpites({ estado }: { estado: Estado | null }) {
               <tr key={p.partidaId} className="border-b border-linha">
                 <td className="py-3 pr-4">
                   <span className="font-semibold">{p.mandante}</span> <span className="text-giz-3">x</span> <span className="font-semibold">{p.visitante}</span>
-                  <span className="ml-2 text-sm text-giz-3 tabular">{hora(p.dataIso)}</span>
+                  <span className="ml-2 text-sm text-giz-3 tabular">{hora(p.dataIso, idioma)}</span>
                 </td>
                 <td className="py-3 pr-4">
                   <span className="led text-xl font-black tabular">{p.palpite ? `${p.palpite.mandante}x${p.palpite.visitante}` : '–'}</span>
                 </td>
                 <td className="hidden py-3 pr-4 text-sm sm:table-cell">
-                  {p.palpite && p.palpite.aposta > 0 && <span className="mr-3 text-pimenta tabular">{p.palpite.aposta} pimentinhas</span>}
+                  {p.palpite && p.palpite.aposta > 0 && <span className="mr-3 text-pimenta tabular">{t.nPimentinhas(p.palpite.aposta)}</span>}
                   {p.chzBet && <span className="text-chz tabular">{p.chzBet.valor} CHZ</span>}
-                  {!(p.palpite && p.palpite.aposta > 0) && !p.chzBet && <span className="text-giz-3">Só o grátis</span>}
+                  {!(p.palpite && p.palpite.aposta > 0) && !p.chzBet && <span className="text-giz-3">{t.soGratis}</span>}
                 </td>
                 <td className={cn('py-3 text-right text-sm', p.aberta ? 'text-giz-2' : 'text-giz-3')}>
-                  {p.palpite?.pontos != null && !p.aberta ? <span className="text-placar tabular">+{p.palpite.pontos} pts</span> : p.aberta ? 'Dá pra mudar' : 'Encerrado'}
+                  {p.palpite?.pontos != null && !p.aberta ? <span className="text-placar tabular">+{p.palpite.pontos} pts</span> : p.aberta ? t.daPraMudar : t.encerrado}
                 </td>
               </tr>
             ))}
@@ -69,6 +72,7 @@ export function MeusPalpites({ estado }: { estado: Estado | null }) {
 
 /* ---------------------------------------------------------------- Ranking */
 export function SecaoRanking({ logado, carregar }: { logado: boolean; carregar: (t: 'rodada' | 'geral') => Promise<Ranking> }) {
+  const t = useT();
   const [tipo, setTipo] = useState<'rodada' | 'geral'>('rodada');
   const [dados, setDados] = useState<Ranking | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -90,38 +94,38 @@ export function SecaoRanking({ logado, carregar }: { logado: boolean; carregar: 
   return (
     <section id="ranking" className="scroll-mt-20 border-t border-linha py-16">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <Titulo texto={tipo === 'rodada' ? 'Pontos do Palpito Grátis nesta rodada.' : 'Soma de todas as rodadas.'}>Quem tá mandando bem</Titulo>
-        <div role="tablist" aria-label="Tipo de ranking" className="mb-6 inline-flex self-start rounded-lg bg-campo-900 p-1 ring-1 ring-linha sm:self-auto">
-          {(['rodada', 'geral'] as const).map((t) => (
+        <Titulo texto={tipo === 'rodada' ? t.rankingTextoRodada : t.rankingTextoGeral}>{t.rankingTitulo}</Titulo>
+        <div role="tablist" aria-label={t.tipoRanking} className="mb-6 inline-flex self-start rounded-lg bg-campo-900 p-1 ring-1 ring-linha sm:self-auto">
+          {(['rodada', 'geral'] as const).map((aba) => (
             <button
-              key={t}
+              key={aba}
               role="tab"
-              aria-selected={tipo === t}
-              onClick={() => setTipo(t)}
-              className={cn('rounded-md px-4 py-1.5 text-sm font-semibold transition-colors', tipo === t ? 'bg-giz text-campo-950' : 'text-giz-2 hover:text-giz')}
+              aria-selected={tipo === aba}
+              onClick={() => setTipo(aba)}
+              className={cn('rounded-md px-4 py-1.5 text-sm font-semibold transition-colors', tipo === aba ? 'bg-giz text-campo-950' : 'text-giz-2 hover:text-giz')}
             >
-              {t === 'rodada' ? (dados?.rodada && tipo === 'rodada' ? `Rodada ${dados.rodada.numero}` : 'Rodada') : 'Geral'}
+              {aba === 'rodada' ? (dados?.rodada && tipo === 'rodada' ? t.abaRodadaN(dados.rodada.numero) : t.abaRodada) : t.abaGeral}
             </button>
           ))}
         </div>
       </div>
 
       {!logado ? (
-        <Vazio>Entra com o Discord pra ver o ranking da comunidade.</Vazio>
+        <Vazio>{t.rankingSemLogin}</Vazio>
       ) : erro ? (
         <Vazio>{erro}</Vazio>
       ) : !dados ? (
         <div className="h-64 animate-pulse rounded-xl bg-campo-900" />
       ) : dados.top.length === 0 ? (
-        <Vazio>Ninguém pontuou ainda. Os pontos entram quando os jogos terminam.</Vazio>
+        <Vazio>{t.rankingVazio}</Vazio>
       ) : (
         <ol className="overflow-hidden rounded-xl ring-1 ring-linha">
           <li className="grid grid-cols-[2.75rem_1fr_4.5rem_4rem] gap-2 bg-campo-900 px-4 py-2 text-xs text-giz-3 sm:grid-cols-[3rem_1fr_6rem_6rem_5rem]" aria-hidden="true">
             <span>#</span>
-            <span>Torcedor</span>
-            <span className="text-right">Exatos</span>
-            <span className="hidden text-right sm:block">Vencedor</span>
-            <span className="text-right">Pontos</span>
+            <span>{t.colTorcedor}</span>
+            <span className="text-right">{t.colExatos}</span>
+            <span className="hidden text-right sm:block">{t.colVencedor}</span>
+            <span className="text-right">{t.colPontos}</span>
           </li>
           {dados.top.map((l) => (
             <LinhaRank key={`${l.posicao}-${l.nome}`} l={l} />
@@ -136,12 +140,13 @@ export function SecaoRanking({ logado, carregar }: { logado: boolean; carregar: 
           )}
         </ol>
       )}
-      {dados && dados.total > dados.top.length && <p className="mt-3 text-sm text-giz-3">{dados.total} torcedores no ranking. No Discord, /ranking mostra a lista toda.</p>}
+      {dados && dados.total > dados.top.length && <p className="mt-3 text-sm text-giz-3">{t.rankingTotal(dados.total)}</p>}
     </section>
   );
 }
 
 function LinhaRank({ l }: { l: LinhaRanking }) {
+  const t = useT();
   const podio = l.posicao <= 3;
   return (
     <li
@@ -153,7 +158,7 @@ function LinhaRank({ l }: { l: LinhaRanking }) {
       <span className={cn('tabular', podio ? 'led text-xl font-black' : 'text-giz-3')}>{l.posicao}</span>
       <span className="truncate font-semibold">
         {l.nome}
-        {l.voce && <span className="ml-2 text-xs font-normal text-placar">você</span>}
+        {l.voce && <span className="ml-2 text-xs font-normal text-placar">{t.voce}</span>}
       </span>
       <span className="text-right text-giz-2 tabular">{l.exatos}</span>
       <span className="hidden text-right text-giz-2 tabular sm:block">{l.vencedor}</span>
@@ -178,24 +183,25 @@ export function SecaoCarteira({
   onVerificar: () => void;
   onRemover: (a: string) => void;
 }) {
+  const t = useT();
   const [confirmar, setConfirmar] = useState<string | null>(null);
   const verificada = carteiras.some((c) => c.verifiedAt);
   const status =
     etapa === 1
-      ? 'Escolhe a conta na MetaMask.'
+      ? t.cartEtapa1
       : etapa === 2
-        ? 'Agora assina a mensagem na MetaMask. Não move nenhum CHZ.'
+        ? t.cartEtapa2
         : !logado
-          ? 'Entra com o Discord primeiro.'
+          ? t.cartSemLogin
           : verificada
-            ? 'Tudo certo. Depósitos da carteira verificada caem no seu saldo.'
+            ? t.cartOk
             : !temMetamask
-              ? 'Abre este site pelo navegador do app MetaMask, ou instala a extensão no computador.'
-              : 'Um clique pra conectar e uma assinatura pra provar que a carteira é sua.';
+              ? t.cartSemMetamask
+              : t.cartPronto;
 
   return (
     <section id="carteira" className="scroll-mt-20 border-t border-linha py-16">
-      <Titulo texto="Pra apostar e sacar CHZ, a carteira precisa ser sua. A equipe nunca pede sua frase de recuperação.">Sua carteira CHZ</Titulo>
+      <Titulo texto={t.cartTexto}>{t.cartTitulo}</Titulo>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_1fr]">
         <div className="rounded-xl bg-campo-900 p-5 ring-1 ring-linha">
@@ -208,18 +214,18 @@ export function SecaoCarteira({
             disabled={!logado || etapa === 1 || etapa === 2}
             className="mt-5 rounded-md bg-placar px-5 py-3 font-semibold text-campo-950 transition-opacity hover:opacity-90 disabled:opacity-40"
           >
-            {etapa === 1 ? 'Esperando a MetaMask…' : etapa === 2 ? 'Esperando a assinatura…' : verificada ? 'Verificar outra carteira' : 'Verificar carteira'}
+            {etapa === 1 ? t.esperandoMetamask : etapa === 2 ? t.esperandoAssinatura : verificada ? t.verificarOutra : t.verificarCarteira}
           </button>
           <p className="mt-5 text-sm text-giz-3">
-            {verificada && !temMetamask && logado ? 'Pra verificar outra, abre pelo app MetaMask ou instala a extensão. ' : ''}
-            Endereço de corretora ou do app Socios não serve: não dá pra assinar com ele.
+            {verificada && !temMetamask && logado ? t.cartOutraSemMetamask : ''}
+            {t.cartCorretora}
           </p>
         </div>
 
         <div>
-          <h3 className="text-sm text-giz-3">Carteiras no seu perfil</h3>
+          <h3 className="text-sm text-giz-3">{t.cartNoPerfil}</h3>
           {carteiras.length === 0 ? (
-            <p className="mt-3 text-giz-2">{logado ? 'Nenhuma ainda.' : 'Entra pra ver as suas.'}</p>
+            <p className="mt-3 text-giz-2">{logado ? t.nenhumaAinda : t.entraPraVer}</p>
           ) : (
             <ul className="mt-3 divide-y divide-linha border-y border-linha">
               <AnimatePresence initial={false}>
@@ -228,12 +234,12 @@ export function SecaoCarteira({
                     <code className="min-w-0 flex-1 truncate text-sm tabular" title={c.address}>
                       {c.address.slice(0, 8)}…{c.address.slice(-6)}
                     </code>
-                    <span className={cn('text-sm', c.verifiedAt ? 'text-ok' : 'text-giz-3')}>{c.verifiedAt ? 'Verificada' : 'Não verificada'}</span>
+                    <span className={cn('text-sm', c.verifiedAt ? 'text-ok' : 'text-giz-3')}>{c.verifiedAt ? t.verificada : t.naoVerificada}</span>
                     <button
                       onClick={() => (confirmar === c.address ? (onRemover(c.address), setConfirmar(null)) : setConfirmar(c.address))}
                       className={cn('rounded-md px-2 py-1 text-sm transition-colors', confirmar === c.address ? 'bg-chz/15 text-chz' : 'text-giz-3 hover:text-giz')}
                     >
-                      {confirmar === c.address ? 'Confirmar remoção' : 'Remover'}
+                      {confirmar === c.address ? t.confirmarRemocao : t.remover}
                     </button>
                   </motion.li>
                 ))}
@@ -247,49 +253,44 @@ export function SecaoCarteira({
 }
 
 /* ---------------------------------------------------------------- Regras */
-const PERGUNTAS = [
-  ['Até quando dá pra palpitar?', 'Até o apito de cada jogo. Dá pra mudar até lá, menos quando já tem pimentinhas ou CHZ no jogo: aí o placar fica travado.'],
-  ['E se o jogo for adiado?', 'As pimentinhas e o CHZ daquele jogo voltam pra você sozinhos.'],
-  ['Meu depósito de CHZ não caiu.', 'Confere se saiu da carteira verificada. No Discord, o painel CHZ tem "Confirmar depósito"; se não resolver, abre um ticket.'],
-];
-
 export function Regras({ estado }: { estado: Estado | null }) {
+  const t = useT();
   const r = estado?.regras;
   const modos = [
-    { nome: 'Grátis', cor: 'text-giz', exato: `${r?.pontosExato ?? 3} pts`, vencedor: `${r?.pontosVencedor ?? 1} pt`, erro: 'nada' },
-    { nome: 'Pimentinhas', cor: 'text-pimenta', exato: `${r?.multExato ?? 3}×`, vencedor: `${r?.multVencedor ?? 2}×`, erro: 'perde as pimentinhas' },
-    { nome: 'CHZ/Fan Token', cor: 'text-chz', exato: `${estado?.chz.multExato ?? '–'}×`, vencedor: `${estado?.chz.multVencedor ?? '–'}×`, erro: 'perde o CHZ' },
+    { nome: t.regrasGratis, cor: 'text-giz', exato: `${r?.pontosExato ?? 3} pts`, vencedor: `${r?.pontosVencedor ?? 1} pt`, erro: t.erroNada },
+    { nome: t.regrasPimentinhas, cor: 'text-pimenta', exato: `${r?.multExato ?? 3}×`, vencedor: `${r?.multVencedor ?? 2}×`, erro: t.erroPerdePimentinhas },
+    { nome: t.regrasChz, cor: 'text-chz', exato: `${estado?.chz.multExato ?? '–'}×`, vencedor: `${estado?.chz.multVencedor ?? '–'}×`, erro: t.erroPerdeChz },
   ];
   return (
     <section id="regras" className="scroll-mt-20 border-t border-linha py-16">
-      <Titulo texto="Um placar só vale pros três modos. Muda o que você coloca em jogo.">Quanto vale cada acerto</Titulo>
+      <Titulo texto={t.regrasTexto}>{t.regrasTitulo}</Titulo>
       <div className="grid gap-3 sm:grid-cols-3">
         {modos.map((m) => (
           <div key={m.nome} className="rounded-xl bg-campo-900 p-5 ring-1 ring-linha">
             <h3 className={cn('font-semibold', m.cor)}>{m.nome}</h3>
             <dl className="mt-3 grid grid-cols-2 gap-3">
               <div className="flex flex-col-reverse">
-                <dt className="text-xs text-giz-3">placar exato</dt>
+                <dt className="text-xs text-giz-3">{t.placarExato}</dt>
                 <dd className="led text-3xl font-black">{m.exato}</dd>
               </div>
               <div className="flex flex-col-reverse">
-                <dt className="text-xs text-giz-3">só o vencedor</dt>
+                <dt className="text-xs text-giz-3">{t.soVencedor}</dt>
                 <dd className="led text-3xl font-black">{m.vencedor}</dd>
               </div>
             </dl>
-            <p className="mt-3 text-sm text-giz-3">Errou: {m.erro}.</p>
+            <p className="mt-3 text-sm text-giz-3">{t.errou(m.erro)}</p>
           </div>
         ))}
       </div>
 
       <div className="mt-12 max-w-[70ch]">
-        <h3 className="font-titulo text-3xl font-black">Ficou dúvida?</h3>
+        <h3 className="font-titulo text-3xl font-black">{t.duvida}</h3>
         <div className="mt-3 divide-y divide-linha border-y border-linha">
-          {PERGUNTAS.map(([q, a]) => (
+          {t.perguntas.map(([q, a]) => (
             <Pergunta key={q} q={q} a={a} />
           ))}
         </div>
-        <p className="mt-4 text-sm text-giz-3">No Discord, /ajuda explica o resto.</p>
+        <p className="mt-4 text-sm text-giz-3">{t.ajuda}</p>
       </div>
     </section>
   );

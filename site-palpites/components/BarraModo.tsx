@@ -1,22 +1,25 @@
 'use client';
 import { motion } from 'motion/react';
 import type { Estado, Modo } from '@/lib/types';
-import { MODOS, ORDEM_MODOS } from '@/lib/modos';
+import { infoModo, ORDEM_MODOS } from '@/lib/modos';
+import { useIdioma, useT } from '@/lib/i18n';
 
 /** Escolha do modo: vale para o placar do topo e para todos os jogos. */
 export function BarraModo({ modo, onModo, estado }: { modo: Modo; onModo: (m: Modo) => void; estado: Estado | null }) {
+  const t = useT();
+  const { idioma } = useIdioma();
   const regra = (m: Modo) => {
     if (!estado) return '';
-    if (m === 'chz') return estado.chz.enabled ? `exato paga ${estado.chz.multExato}×` : 'desativado';
-    if (m === 'pimentinhas') return `exato paga ${estado.regras.multExato}×`;
-    return `exato vale ${estado.regras.pontosExato} pts`;
+    if (m === 'chz') return estado.chz.enabled ? t.regraChz(estado.chz.multExato) : t.desativado;
+    if (m === 'pimentinhas') return t.regraPimentinhas(estado.regras.multExato);
+    return t.regraGratis(estado.regras.pontosExato);
   };
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div role="radiogroup" aria-label="Como você quer palpitar" className="inline-flex w-full rounded-lg bg-campo-900 p-1 ring-1 ring-linha sm:w-auto">
+      <div role="radiogroup" aria-label={t.comoPalpitar} className="inline-flex w-full rounded-lg bg-campo-900 p-1 ring-1 ring-linha sm:w-auto">
         {ORDEM_MODOS.map((m) => {
           const ativo = m === modo;
-          const info = MODOS[m];
+          const info = infoModo(m, idioma);
           return (
             <button
               key={m}
@@ -35,7 +38,7 @@ export function BarraModo({ modo, onModo, estado }: { modo: Modo; onModo: (m: Mo
         })}
       </div>
       <p className="text-sm text-giz-2">
-        <span className="text-giz">{MODOS[modo].nome}</span>
+        <span className="text-giz">{infoModo(modo, idioma).nome}</span>
         {estado && <span className="text-giz-3">, {regra(modo)}</span>}
       </p>
     </div>

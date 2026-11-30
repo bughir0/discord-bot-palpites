@@ -9,6 +9,8 @@ import { MeusPalpites, Regras, SecaoCarteira, SecaoRanking, Vazio } from '@/comp
 import { Toasts, type ToastMsg } from '@/components/Toast';
 import * as api from '@/lib/api';
 import { carteirasDemo, estadoDemo, rankingDemo } from '@/lib/demo';
+import { IdiomaProvider, useIdioma, useT } from '@/lib/i18n';
+import { TEXTOS, idiomaAtual } from '@/lib/textos';
 import type { Carteira, Estado, Modo } from '@/lib/types';
 
 type EthProvider = { request: (a: { method: string; params?: unknown[] }) => Promise<unknown> };
@@ -23,6 +25,16 @@ function hexUtf8(s: string) {
 }
 
 export default function Pagina() {
+  return (
+    <IdiomaProvider>
+      <Conteudo />
+    </IdiomaProvider>
+  );
+}
+
+function Conteudo() {
+  const t = useT();
+  const { idioma } = useIdioma();
   const [carregando, setCarregando] = useState(true);
   const [demo, setDemo] = useState(false);
   const [clientId, setClientId] = useState<string | null>(null);
@@ -46,7 +58,15 @@ export default function Pagina() {
     setAceso((a) => [...a, ...ids]);
     setTimeout(() => setAceso((a) => a.filter((x) => !ids.includes(x))), 1400);
   };
-  const carregarRanking = useCallback((t: 'rodada' | 'geral') => (demo ? Promise.resolve(rankingDemo(t)) : api.carregarRanking(t)), [demo]);
+  const carregarRanking = useCallback(
+    (tipo: 'rodada' | 'geral') => (demo ? Promise.resolve(rankingDemo(tipo, idioma)) : api.carregarRanking(tipo)),
+    [demo, idioma],
+  );
+
+  // Na prévia, o nome do torcedor de exemplo acompanha o idioma.
+  useEffect(() => {
+    if (demo) setEstado((e) => (e ? { ...e, user: { ...e.user, displayName: TEXTOS[idioma].demoNome } } : e));
+  }, [demo, idioma]);
 
   const carregarCarteiras = useCallback(async () => {
     try {
@@ -59,6 +79,8 @@ export default function Pagina() {
   }, []);
 
   useEffect(() => {
+    // Roda antes do provider ler o cookie: usa o idioma direto do cookie/navegador.
+    const tx = TEXTOS[idiomaAtual()];
     setTemMetamask(Boolean(window.ethereum));
     const salvo = api.lembrarModo();
     if (salvo) setModo(salvo);
@@ -68,13 +90,13 @@ export default function Pagina() {
       const cfg = await api.carregarConfig();
       if (!cfg && api.API_EXTERNA) {
         // Site no Vercel e o bot não respondeu: avisa em vez de cair na prévia.
-        avisar('Não deu pra falar com o bot agora. Tente de novo em instantes.', true);
+        avisar(tx.botOffline, true);
         setCarregando(false);
         return;
       }
       if (!cfg) {
         setDemo(true);
-        setEstado(estadoDemo());
+        setEstado(estadoDemo(idiomaAtual()));
         setCarteiras(carteirasDemo());
         setEtapa(3);
         setCarregando(false);
@@ -101,8 +123,8 @@ export default function Pagina() {
   };
 
   const entrar = () => {
-    if (demo) return avisar('Esta é uma prévia. O login funciona no site do bot.', true);
-    if (!clientId) return avisar('O login não carregou. Recarregue a página.', true);
+    if (demo) return avisar(t.previaLogin, true);
+    if (!clientId) return avisar(t.loginNaoCarregou, true);
     api.entrarComDiscord(clientId);
   };
   const sair = () => {
@@ -130,7 +152,7 @@ export default function Pagina() {
       });
       if (!silencioso) {
         acender([partida.partidaId]);
-        avisar(`Cravado na prévia: ${placar}`);
+        avisar(t.cravadoPrevia(placar));
       }
       return true;
     }
@@ -140,7 +162,7 @@ export default function Pagina() {
       setEstado(novo);
       if (!silencioso) {
         acender([partida.partidaId]);
-        avisar(`Cravado: ${placar}`);
+        avisar(t.cravado(placar));
       }
       return true;
     } catch (e) {
@@ -157,31 +179,31 @@ export default function Pagina() {
     for (const e of lista) if (await cravar(e, true)) ok.push(e.partida.partidaId);
     if (ok.length) {
       acender(ok);
-      avisar(ok.length === lista.length ? `${ok.length} palpites cravados.` : `${ok.length} de ${lista.length} palpites cravados.`);
+      avisar(t.variosCravados(ok.length, lista.length));
     }
     return ok;
   };
 
   const verificar = async () => {
-    if (demo) return avisar('Esta é uma prévia. A verificação funciona no site do bot.', true);
+    if (demo) return avisar(t.previaVerificacao, true);
     const eth = window.ethereum;
-    if (!eth) return avisar('Nenhuma carteira encontrada. Instale a MetaMask ou abra o site pelo app MetaMask.', true);
+    if (!eth) return avisar(t.semCarteira, true);
     try {
       setEtapa(1);
       const contas = (await eth.request({ method: 'eth_requestAccounts' })) as string[];
       const conta = String(contas?.[0] ?? '').toLowerCase();
-      if (!conta) throw new Error('Nenhuma conta foi escolhida na carteira.');
+      if (!conta) throw new Error(t.semConta);
       const { message } = await api.pedirDesafio(conta);
       setEtapa(2);
       const assinatura = (await eth.request({ method: 'personal_sign', params: [hexUtf8(message), conta] })) as string;
       const r = await api.verificarCarteira(conta, assinatura);
       setCarteiras(r.carteiras);
       setEtapa(3);
-      avisar('Carteira verificada. Depósitos dela agora caem no seu saldo.');
+      avisar(t.carteiraVerificada);
     } catch (e) {
       const err = e as { code?: number; message?: string };
       setEtapa(carteiras.some((c) => c.verifiedAt) ? 3 : 0);
-      avisar(err.code === 4001 ? 'Você cancelou na carteira. Nada mudou.' : err.message || 'Não deu para verificar. Tente de novo.', true);
+      avisar(err.code === 4001 ? t.canceladoCarteira : err.message || t.falhaVerificar, true);
     }
   };
 
@@ -190,7 +212,7 @@ export default function Pagina() {
     try {
       const r = await api.removerCarteira(address);
       setCarteiras(r.carteiras);
-      avisar('Carteira removida do seu perfil.');
+      avisar(t.carteiraRemovida);
     } catch (e) {
       avisar((e as Error).message, true);
     }
@@ -203,24 +225,20 @@ export default function Pagina() {
         <Placar estado={estado} modo={modo} carregando={carregando} enviando={enviando} aceso={aceso} onEnviar={(e) => cravar(e)} onErro={(m) => avisar(m, true)} onEntrar={entrar} />
 
         <div className="gutter mx-auto max-w-6xl">
-          {demo && (
-            <p className="mt-8 rounded-md bg-placar-fraco px-4 py-3 text-sm text-placar">
-              Prévia com jogos de exemplo. No site do bot você entra com o Discord e o palpite vale de verdade.
-            </p>
-          )}
+          {demo && <p className="mt-8 rounded-md bg-placar-fraco px-4 py-3 text-sm text-placar">{t.avisoPrevia}</p>}
 
           <section id="jogos" className="scroll-mt-20 pt-14">
             <div className="mb-5 max-w-[62ch]">
-              <h2 className="font-titulo text-[2.4rem] leading-none font-black sm:text-[2.9rem]">Os jogos da rodada</h2>
-              <p className="mt-2.5 text-giz-2">Preenche quantos quiser e crava tudo de uma vez.</p>
+              <h2 className="font-titulo text-[2.4rem] leading-none font-black sm:text-[2.9rem]">{t.jogosTitulo}</h2>
+              <p className="mt-2.5 text-giz-2">{t.jogosTexto}</p>
             </div>
             <div className="sticky z-30 -mx-5 mb-5 border-y border-linha bg-campo-950/90 px-5 py-3 backdrop-blur-md sm:mx-0 sm:rounded-lg sm:border sm:px-4" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 3.5rem)' }}>
               <BarraModo modo={modo} onModo={trocarModo} estado={estado} />
             </div>
             {!estado ? (
-              <Vazio>Entra com o Discord pra ver os jogos e palpitar.</Vazio>
+              <Vazio>{t.vazioJogosSemLogin}</Vazio>
             ) : !estado.rodada || estado.partidas.length === 0 ? (
-              <Vazio>Nenhuma rodada aberta agora. Quando a próxima abrir no Discord, os jogos aparecem aqui.</Vazio>
+              <Vazio>{t.vazioSemRodada}</Vazio>
             ) : (
               <Volante estado={estado} modo={modo} enviando={enviando} aceso={aceso} onEnviar={(e) => cravar(e)} onEnviarVarios={cravarVarios} onErro={(m) => avisar(m, true)} />
             )}
@@ -234,7 +252,7 @@ export default function Pagina() {
       </main>
 
       <footer className="gutter mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-linha py-8 text-sm text-giz-3" style={{ paddingBottom: 'calc(2rem + env(safe-area-inset-bottom, 0px))' }}>
-        <span>Palpito, o bolão do Brasileirão da comunidade no Discord.</span>
+        <span>{t.rodape}</span>
         <a href="https://www.sapiensinteticos.com/" target="_blank" rel="noopener noreferrer" className="hover:text-giz">
           sapiensinteticos.com
         </a>

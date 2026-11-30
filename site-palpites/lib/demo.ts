@@ -1,7 +1,8 @@
 import type { Carteira, Estado, LinhaRanking, Ranking } from './types';
+import { TEXTOS, type Idioma } from './textos';
 
 /** Dados de exemplo para a prévia (quando o site não está rodando dentro do bot). */
-export function estadoDemo(): Estado {
+export function estadoDemo(idioma: Idioma = 'pt'): Estado {
   const base = new Date();
   base.setDate(base.getDate() + 1);
   const at = (dia: number, h: number, m: number) => {
@@ -12,7 +13,7 @@ export function estadoDemo(): Estado {
   };
   return {
     ok: true,
-    user: { id: '0', username: 'exemplo', displayName: 'Torcedor (exemplo)', avatar: null },
+    user: { id: '0', username: 'exemplo', displayName: TEXTOS[idioma].demoNome, avatar: null },
     regras: { pontosExato: 3, pontosVencedor: 1, multExato: 3, multVencedor: 2, apostaMin: 1, apostaMax: 10000 },
     saldoPts: 120,
     chz: { enabled: true, saldo: '25.0', saldoLabel: '25.0 CHZ', min: '1', max: '100', multExato: 5, multVencedor: 2 },
@@ -30,13 +31,15 @@ export function estadoDemo(): Estado {
 
 export const carteirasDemo = (): Carteira[] => [{ address: '0x2c7536e3605d9c16a7a3d7b1898e529396a65c23', verifiedAt: '2026-11-24' }];
 
-const NOMES = ['zeca_do_verdao', 'mengao1981', 'tricolor.raiz', 'galo_doido', 'vovo_do_bahia', 'Torcedor (exemplo)', 'peixe_eterno', 'colorado_rs', 'furacao.cwb', 'fogao_nilton', 'timao_sempre', 'leao_da_ilha'];
-export function rankingDemo(tipo: 'rodada' | 'geral'): Ranking {
+const NOMES = ['zeca_do_verdao', 'mengao1981', 'tricolor.raiz', 'galo_doido', 'vovo_do_bahia', null, 'peixe_eterno', 'colorado_rs', 'furacao.cwb', 'fogao_nilton', 'timao_sempre', 'leao_da_ilha'];
+export function rankingDemo(tipo: 'rodada' | 'geral', idioma: Idioma = 'pt'): Ranking {
+  const eu = TEXTOS[idioma].demoNome;
   const k = tipo === 'geral' ? 9 : 1;
-  const top: LinhaRanking[] = NOMES.map((nome, i) => {
+  const top: LinhaRanking[] = NOMES.map((n, i) => {
+    const nome = n ?? eu;
     const exatos = Math.max(0, Math.round((12 - i) * 0.6 * k) - (i % 3));
     const vencedor = Math.round((10 - i * 0.5) * k);
-    return { posicao: 0, nome, exatos, vencedor, pontos: exatos * 3 + vencedor, palpites: 10 * k, voce: nome === 'Torcedor (exemplo)' };
+    return { posicao: 0, nome, exatos, vencedor, pontos: exatos * 3 + vencedor, palpites: 10 * k, voce: n === null };
   })
     .sort((a, b) => b.pontos - a.pontos || b.exatos - a.exatos)
     .map((l, i) => ({ ...l, posicao: i + 1 }));

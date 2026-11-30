@@ -6,6 +6,7 @@
  */
 import { animate, motion, useInView, useReducedMotion, type Variants } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useIdioma } from "@/components/i18n/IdiomaProvider";
 
 const SAIDA = [0.22, 1, 0.36, 1] as const;
 
@@ -102,7 +103,8 @@ export function Contador({ valor, className, sufixo = "" }: { valor: number; cla
   const ref = useRef<HTMLSpanElement>(null);
   const visto = useInView(ref, { once: true, amount: 0.6 });
   const parado = useReducedMotion();
-  const fmt = (n: number) => Math.round(n).toLocaleString("pt-BR") + sufixo;
+  const local = useIdioma() === "en" ? "en-US" : "pt-BR";
+  const fmt = (n: number) => Math.round(n).toLocaleString(local) + sufixo;
   const [texto, setTexto] = useState(fmt(valor));
   const [preparado, setPreparado] = useState(false);
   useEffect(() => {

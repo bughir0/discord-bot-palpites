@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { carregarMembro } from "@/lib/comunidade";
+import { doBot } from "@/lib/i18n/bot";
 
 /* Imagem 1200x630 do perfil (para baixar e postar, e prévia do link nas redes). */
 
@@ -18,12 +19,59 @@ async function fonteGoogle(familia: string): Promise<ArrayBuffer | null> {
   }
 }
 
-const fmt = (n: number) => n.toLocaleString("pt-BR");
+const TEXTOS = {
+  pt: {
+    naoEncontrado: "Perfil não encontrado",
+    pontosPalpites: "pontos em palpites",
+    placarExato: "placar exato",
+    placaresExatos: "placares exatos",
+    resultadosCertos: "resultados certos",
+    ptsNaRodada: (n: number) => `pts na ${n}ª rodada`,
+    melhorRodada: "melhor rodada",
+    pontos: "pontos",
+    evento: "evento",
+    eventos: "eventos",
+    conquistas: "conquistas",
+    retro: (temporada: number | null) => `Retrospectiva${temporada ? ` da temporada ${temporada}` : ""}`,
+    favorito: (placar: string) => ` · placar favorito ${placar}`,
+    noRanking: (pos: number) => `${pos}º no ranking da comunidade`,
+    naComunidade: "na comunidade do Palpito",
+    diasSeguidos: (n: number) => ` · ${n} dias seguidos`,
+  },
+  en: {
+    naoEncontrado: "Profile not found",
+    pontosPalpites: "prediction points",
+    placarExato: "exact score",
+    placaresExatos: "exact scores",
+    resultadosCertos: "results right",
+    ptsNaRodada: (n: number) => `pts in round ${n}`,
+    melhorRodada: "best round",
+    pontos: "points",
+    evento: "event",
+    eventos: "events",
+    conquistas: "achievements",
+    retro: (temporada: number | null) => (temporada ? `Season ${temporada} recap` : "Season recap"),
+    favorito: (placar: string) => ` · favorite score ${placar}`,
+    noRanking: (pos: number) => `${pos}${ordinal(pos)} in the community standings`,
+    naComunidade: "in the Palpito community",
+    diasSeguidos: (n: number) => ` · ${n} days in a row`,
+  },
+};
+
+function ordinal(n: number) {
+  const r = n % 100;
+  if (r >= 11 && r <= 13) return "th";
+  return ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th";
+}
 
 export async function GET(req: Request, { params }: { params: { slug: string } }) {
-  const retro = new URL(req.url).searchParams.get("tipo") === "retro";
+  const busca = new URL(req.url).searchParams;
+  const retro = busca.get("tipo") === "retro";
+  const idioma = busca.get("lang") === "en" ? "en" : "pt";
+  const tx = TEXTOS[idioma];
+  const fmt = (n: number) => n.toLocaleString(idioma === "en" ? "en-US" : "pt-BR");
   const m = await carregarMembro(params.slug);
-  if (!m) return new Response("Perfil não encontrado", { status: 404 });
+  if (!m) return new Response(tx.naoEncontrado, { status: 404 });
   const t = m.metricas;
   const ganhas = m.conquistas.filter((c) => c.obtida);
   const x = m.retrospectivaCompleta;
@@ -31,22 +79,22 @@ export async function GET(req: Request, { params }: { params: { slug: string } }
   const moldura = m.visuais?.moldura?.cor ?? "#F7B731";
   const casas = comRetro
     ? [
-        { v: fmt(x.pontos ?? 0), r: "pontos em palpites" },
-        { v: fmt(x.exatos ?? 0), r: x.exatos === 1 ? "placar exato" : "placares exatos" },
-        { v: `${x.aproveitamento ?? 0}%`, r: "resultados certos" },
-        { v: x.melhorRodada ? fmt(x.melhorRodada.pontos) : "-", r: x.melhorRodada ? `pts na ${x.melhorRodada.numero}ª rodada` : "melhor rodada" },
+        { v: fmt(x.pontos ?? 0), r: tx.pontosPalpites },
+        { v: fmt(x.exatos ?? 0), r: x.exatos === 1 ? tx.placarExato : tx.placaresExatos },
+        { v: `${x.aproveitamento ?? 0}%`, r: tx.resultadosCertos },
+        { v: x.melhorRodada ? fmt(x.melhorRodada.pontos) : "-", r: x.melhorRodada ? tx.ptsNaRodada(x.melhorRodada.numero) : tx.melhorRodada },
       ]
     : [
-        { v: fmt(t.saldo), r: "pontos" },
-        { v: fmt(t.exatos), r: t.exatos === 1 ? "placar exato" : "placares exatos" },
-        { v: fmt(t.eventos), r: t.eventos === 1 ? "evento" : "eventos" },
-        { v: `${ganhas.length}/${m.conquistas.length}`, r: "conquistas" },
+        { v: fmt(t.saldo), r: tx.pontos },
+        { v: fmt(t.exatos), r: t.exatos === 1 ? tx.placarExato : tx.placaresExatos },
+        { v: fmt(t.eventos), r: t.eventos === 1 ? tx.evento : tx.eventos },
+        { v: `${ganhas.length}/${m.conquistas.length}`, r: tx.conquistas },
       ];
   const subtitulo = comRetro
-    ? `Retrospectiva${x.temporada ? ` da temporada ${x.temporada}` : ""}${x.placarFavorito ? ` · placar favorito ${x.placarFavorito.placar}` : ""}`
-    : (m.visuais?.titulo ? `${m.visuais.titulo} · ` : "") +
-      (t.posicao ? `${t.posicao}º no ranking da comunidade` : "na comunidade do Palpito") +
-      (t.sequencia > 1 ? ` · ${t.sequencia} dias seguidos` : "");
+    ? `${tx.retro(x.temporada)}${x.placarFavorito ? tx.favorito(x.placarFavorito.placar) : ""}`
+    : (m.visuais?.titulo ? `${doBot(m.visuais.titulo, idioma)} · ` : "") +
+      (t.posicao ? tx.noRanking(t.posicao) : tx.naComunidade) +
+      (t.sequencia > 1 ? tx.diasSeguidos(t.sequencia) : "");
   const [fonte, fonteTexto] = await Promise.all([fonteGoogle("Big+Shoulders+Display:wght@900"), fonteGoogle("Instrument+Sans:wght@500")]);
   const titulo = fonte ? "Titulo" : undefined;
   const avatar = m.pessoa.avatar ? m.pessoa.avatar.replace(/size=\d+/, "size=256") : null;

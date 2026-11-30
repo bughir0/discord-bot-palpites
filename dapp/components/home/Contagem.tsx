@@ -1,9 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Led } from "./Led";
+import { useIdioma } from "@/components/i18n/IdiomaProvider";
 
 /** Contagem regressiva para o apito, em LED. Antes de montar no navegador, mostra traços. */
 export function Contagem({ iso, className }: { iso: string; className?: string }) {
+  const idioma = useIdioma();
   const [agora, setAgora] = useState<number | null>(null);
   useEffect(() => {
     setAgora(Date.now());
@@ -19,5 +21,5 @@ export function Contagem({ iso, className }: { iso: string; className?: string }
     const ss = String(s % 60).padStart(2, "0");
     texto = s === 0 ? "00:00:00" : d > 0 ? `${d}D ${h}:${m}` : `${h}:${m}:${ss}`;
   }
-  return <Led texto={texto} className={className} rotulo={`Faltam ${texto} para o apito`} />;
+  return <Led texto={texto} className={className} rotulo={idioma === "en" ? `${texto} to kickoff` : `Faltam ${texto} para o apito`} />;
 }

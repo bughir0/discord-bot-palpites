@@ -122,6 +122,8 @@ Nunca coloque o `.env` no Git nem em canais do Discord.
 
 **dApp (Vercel):** push na `main` publica sozinho.
 
+**Idiomas do site (PT/EN):** o cookie `palpito.idioma` guarda a escolha (seletor no topo); sem cookie, vale o idioma do navegador. Páginas usam `idiomaAtual()` (servidor) ou `useIdioma()` (navegador), um dicionário `TEXTOS = { pt, en }` e `formatos(idioma)` para números e datas (`dapp/lib/i18n`). Textos que vêm do bot em português passam por `doBot()` / `conquista()` (`dapp/lib/i18n/bot.ts`); textos novos do bot que aparecem no site precisam de regra lá. O site de palpites tem dicionário próprio em `site-palpites/lib/textos.ts`. Cada entrada de `/novidades` leva o campo `en`.
+
 **Depois de mudar comandos:** rode `node scripts/gerar-comandos-docs.js` para atualizar a lista em `/documentacao`.
 **A cada atualização:** adicione uma entrada no topo de `dapp/lib/novidades.ts`.
 

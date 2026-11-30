@@ -21,8 +21,7 @@
     "register:guild": "node dist/register-commands.js --guild",
     "expose-api": "powershell -ExecutionPolicy Bypass -File ./scripts/expose-bot-api.ps1",
     "squarecloud:zip": "powershell -ExecutionPolicy Bypass -File ./scripts/build-squarecloud-zip.ps1",
-    "build:palpites": "node scripts/build-palpites.mjs",
-    "montar-servidor": "node ferramentas/montar-servidor/montar.js"
+    "build:palpites": "node scripts/build-palpites.mjs"
   },
   "dependencies": {
     "@fastify/cors": "^9.0.1",

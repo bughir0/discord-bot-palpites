@@ -430,6 +430,33 @@ async function clicar(nome, uid, opts) {
     }
     conferir('não troca para o mesmo servidor', !!erroMesmo);
 
+    console.log('\nConfiguração inicial do servidor oficial');
+    const OF = req('config').env.servidorOficialId;
+    L.definir('oficial', null);
+    L.definir('oficial_inicial_feito', null);
+    const colecao = (lista) => new Map(lista.map((x) => [x.id, x]));
+    const canaisOf = colecao([
+        { id: '811', name: '⚽・rodada', type: 0 }, { id: '812', name: '📋・resultados', type: 0 }, { id: '813', name: '👑・rei-e-rankings', type: 0 },
+        { id: '814', name: '🚨・alertas', type: 0 }, { id: '815', name: '💾・backup', type: 0 }, { id: '816', name: '🔴・ao-vivo', type: 0 }, { id: '817', name: '🎮・central-do-palpito', type: 0 },
+    ]);
+    const cargosOf = colecao([{ id: '821', name: 'Palpiteiro' }, { id: '822', name: 'Rei da Rodada' }]);
+    const enviadosOf = [];
+    const guildOf = { id: OF, name: 'Palpito', channels: { fetch: async () => canaisOf, cache: canaisOf }, roles: { fetch: async () => cargosOf, cache: cargosOf }, commands: { set: async () => null } };
+    const clienteOf = {
+        user: { id: 'bot' },
+        guilds: { cache: new Map([[OF, guildOf]]), fetch: async (id) => (id === OF ? guildOf : null) },
+        channels: { fetch: async () => ({ messages: { fetch: async () => new Map() }, send: async (p) => { enviadosOf.push(p); return { id: '1' }; } }) },
+        application: { commands: { set: async () => null } },
+    };
+    const feito = await servDono.configurarOficialInicial(clienteOf);
+    conferir('vira o servidor oficial', L.ligaId() === OF, feito?.feito?.join(', '));
+    const cfgOf = cfgS.getOrCreate(OF);
+    conferir('canais da rodada ligados', cfgOf.canal_palpites_id === '811' && cfgOf.canal_resultados_id === '812' && cfgOf.cargo_palpites_id === '821');
+    conferir('anúncios, alertas, backup e ao vivo ligados', C.getConfig(OF).canal_resumo_id === '813' && X.cfg().canal_equipe_id === '814' && X.cfg().canal_backup_id === '815' && X.cfg().canal_ao_vivo_id === '816');
+    conferir('cargo do rei ligado', V.opcao('rei_cargo_id') === '822');
+    conferir('Central publicada', enviadosOf.some((p) => JSON.stringify(p.embeds?.map((e) => (e.toJSON ? e.toJSON() : e))).includes('Central do Palpito')));
+    conferir('roda uma vez só', (await servDono.configurarOficialInicial(clienteOf)) === null);
+
     console.log(`\n${passos - falhas}/${passos} passos ok${falhas ? `, ${falhas} falharam` : ''}.`);
     try {
         db.close();

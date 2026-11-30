@@ -88,6 +88,10 @@ exports.env = {
     ticketTranscriptBaseUrl: process.env.TICKET_TRANSCRIPT_BASE_URL ?? null,
     /** URL pública do site do bot (ex.: https://palpito-api.squareweb.app) — usada nos links de palpite e verificação de carteira */
     publicSiteUrl: (process.env.PUBLIC_SITE_URL ?? '').trim().replace(/\/+$/, '') || null,
+    /** Convite do servidor oficial do Palpito (suporte, novidades e liga). */
+    servidorOficialUrl: (process.env.SERVIDOR_OFICIAL_URL ?? '').trim() || 'https://discord.gg/J58UZEQcx2',
+    /** Servidor que vira o oficial na primeira vez que o bot liga nele (se ninguém escolheu outro com /dono). */
+    servidorOficialId: (process.env.SERVIDOR_OFICIAL_ID ?? '').trim() || '1577105655196819456',
     /** Chave opcional para sistemas externos chamarem a API do quiz (header x-bot-api-key) */
     botApiKey: (process.env.BOT_API_KEY ?? '').trim() || null,
     /** Cargos (IDs separados por vírgula) com acesso ao /chz admin, além de Administrador */

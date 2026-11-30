@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Pagina, Abertura } from "@/components/comunidade/Base";
 import { ListaComandos } from "@/components/documentacao/ListaComandos";
 import { idiomaAtual } from "@/lib/i18n/servidor";
+import { SERVIDOR_OFICIAL } from "@/lib/links";
 
 /* Documentação completa do Palpito: como tudo funciona, todos os comandos e o manual da equipe.
    O texto existe em português (ConteudoPt) e em inglês (ConteudoEn), com os mesmos ids de seção. */
@@ -122,6 +123,7 @@ function ConteudoPt() {
         <ul>
           <li>Tudo começa no canal da rodada, na mensagem <strong>PALPITES — Nª RODADA</strong>, ou no site em <a className="underline" href="/palpites">/palpites</a> com a sua conta do Discord.</li>
           <li><C>/ajuda</C> no Discord mostra este manual em partes; <C>/perfil</C> mostra como você está indo.</li>
+          <li>Dúvidas, suporte e novidades: <a className="underline" href={SERVIDOR_OFICIAL} target="_blank" rel="noopener noreferrer">servidor oficial do Palpito no Discord</a>.</li>
           <li><strong>Uma liga, vários servidores:</strong> o Palpito pode estar em qualquer servidor do Discord. Todos jogam a mesma rodada, com os mesmos pontos e o mesmo ranking; <C>/ranking tipo:Só deste servidor</C> mostra só quem é do seu servidor.</li>
           <li>Quer lembrete antes dos jogos? <C>/preferencias lembretes:True</C>.</li>
           <li><strong>Não gosta de comandos?</strong> Use a <strong>Central do Palpito</strong>, a mensagem fixa com botões no servidor: perfil, missões, coringa, duelo, ligas, bolão, time, lembretes e indicação, tudo com um toque.</li>
@@ -348,6 +350,7 @@ function ConteudoEn() {
         <ul>
           <li>It all starts in the round channel, in the <strong>PALPITES — Nª RODADA</strong> message, or on the site at <a className="underline" href="/palpites">/palpites</a> with your Discord account.</li>
           <li><C>/ajuda</C> on Discord shows this manual in parts; <C>/perfil</C> shows how you&apos;re doing.</li>
+          <li>Questions, support and news: <a className="underline" href={SERVIDOR_OFICIAL} target="_blank" rel="noopener noreferrer">the official Palpito server on Discord</a>.</li>
           <li>Want a reminder before matches? <C>/preferencias lembretes:True</C>.</li>
           <li><strong>Not into commands?</strong> Use the <strong>Palpito Hub</strong>, the pinned message with buttons on the server: profile, missions, joker game, duel, leagues, season pool, team, reminders and referral, all one tap away.</li>
         </ul>

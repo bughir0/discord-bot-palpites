@@ -48,6 +48,7 @@ function embedServidor(guild) {
         oficial ? null : `👑 Cargo do Rei da rodada: ${cargo(s.cargo_rei_id)}`,
         '',
         r ? `Rodada aberta: **${r.numero_rodada}ª** · ${oficial || pub ? 'publicada aqui ✅' : 'ainda não publicada aqui'}` : 'Nenhuma rodada aberta agora.',
+        oficial ? null : `\nPrecisa de ajuda ou quer virar parceiro? [Servidor oficial do Palpito](${config_1.env.servidorOficialUrl})`,
     ].filter((x) => x !== null).join('\n'));
 }
 function passoAPasso(guild) {
@@ -62,6 +63,7 @@ function passoAPasso(guild) {
         '**3.** Pronto! A rodada aberta chega no canal em até 15 minutos, e as próximas chegam sozinhas.',
         '',
         '**Para todo mundo:** `/palpite`, `/perfil`, `/ranking`, `/ajuda`.',
+        `\nDúvidas, suporte e novidades: [servidor oficial do Palpito](${config_1.env.servidorOficialUrl}).`,
         s ? `\nSite: ${s} · palpite pelo navegador em ${s}/palpites` : '',
     ].join('\n'))
         .setFooter({ text: `Servidor: ${guild.name}` });
@@ -287,6 +289,92 @@ async function lidarDono(i) {
     return false;
 }
 
+/* ================================================================ configuração inicial do oficial */
+const nomeLimpo = (s) => String(s ?? '').normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, '').toLowerCase();
+/**
+ * Na primeira vez que o bot liga no servidor oficial (config.servidorOficialId), sem ninguém ter
+ * escolhido outro com /dono: leva a liga para lá (o antigo vira parceiro e fica com o CHZ), liga os
+ * canais e cargos pelo nome e publica a Central. Roda uma vez só (marca em liga_definicoes).
+ */
+async function configurarOficialInicial(client) {
+    const alvo = config_1.env.servidorOficialId;
+    if (!alvo || L.defs().oficial_inicial_feito || L.defs().oficial)
+        return null;
+    const guild = client.guilds.cache.get(alvo);
+    if (!guild)
+        return null;
+    const feito = [];
+    if (!L.ehOficial(alvo)) {
+        const r = L.moverLiga(alvo);
+        feito.push(`liga movida de ${r.de ?? 'nenhum'} para ${alvo}`);
+    }
+    else
+        L.definir('oficial', alvo);
+    const canais = await guild.channels.fetch().catch(() => guild.channels.cache);
+    const cargos = await guild.roles.fetch().catch(() => guild.roles.cache);
+    const canal = (nome) => [...canais.values()].find((c) => c && c.type !== discord_js_1.ChannelType.GuildCategory && nomeLimpo(c.name) === nomeLimpo(nome))?.id ?? null;
+    const cargo = (nome) => [...cargos.values()].find((r) => nomeLimpo(r.name) === nomeLimpo(nome))?.id ?? null;
+    const ids = {
+        rodada: canal('rodada'), resultados: canal('resultados'), anuncios: canal('rei-e-rankings'), alertas: canal('alertas'),
+        backup: canal('backup'), aoVivo: canal('ao-vivo'), central: canal('central-do-palpito'), palpiteiro: cargo('Palpiteiro'), rei: cargo('Rei da Rodada'),
+    };
+    const campos = {};
+    if (ids.rodada)
+        campos.canal_palpites_id = ids.rodada;
+    if (ids.resultados)
+        campos.canal_resultados_id = ids.resultados;
+    if (ids.palpiteiro)
+        campos.cargo_palpites_id = ids.palpiteiro;
+    if (Object.keys(campos).length) {
+        configService_1.configService.update(alvo, campos);
+        feito.push('canais da rodada e cargo Palpiteiro');
+    }
+    const C = require("../../services/comunidade");
+    if (ids.anuncios) {
+        C.setConfig(alvo, { canal_resumo_id: ids.anuncios });
+        feito.push('anúncios em rei-e-rankings');
+    }
+    const X = require("../../services/extras");
+    const extras = {};
+    if (ids.alertas)
+        extras.canal_equipe_id = ids.alertas;
+    if (ids.backup)
+        extras.canal_backup_id = ids.backup;
+    if (ids.aoVivo)
+        extras.canal_ao_vivo_id = ids.aoVivo;
+    if (Object.keys(extras).length) {
+        X.setCfg(extras);
+        feito.push('alertas, backup e gols ao vivo');
+    }
+    if (ids.rei) {
+        require("../../services/visuais").opcao('rei_cargo_id', ids.rei);
+        feito.push('cargo Rei da Rodada');
+    }
+    if (ids.central) {
+        try {
+            const ch = await client.channels.fetch(ids.central);
+            const recentes = await ch.messages.fetch({ limit: 30 }).catch(() => null);
+            const ja = recentes && [...recentes.values()].some((m) => m.author?.id === client.user.id && m.embeds?.[0]?.title?.includes('Central do Palpito'));
+            if (!ja) {
+                await ch.send(require("../painel/module")._interno.mensagemPainel());
+                feito.push('Central publicada');
+            }
+        }
+        catch (e) {
+            logger_1.log.warn('Configuração inicial: não publiquei a Central:', e?.message ?? e);
+        }
+    }
+    L.definir('oficial_inicial_feito', new Date().toISOString());
+    await require("../../events/ready").sincronizarComandos(client, true).catch(() => null);
+    if (ids.rodada) {
+        const r = rodadaService_1.rodadaService.getRodadaAberta(alvo);
+        if (r)
+            await (0, publicarRodada_1.garantirEmbedRodadaPublicado)(client, r, rodadaService_1.rodadaService.getPartidasRodada(r.id), configService_1.configService.getOrCreate(alvo), ids.rodada).then(() => feito.push(`${r.numero_rodada}ª rodada publicada`)).catch((e) => logger_1.log.warn('Configuração inicial: rodada:', e?.message ?? e));
+    }
+    logger_1.log.success(`[palpito] Servidor oficial configurado (${guild.name}): ${feito.join(', ')}`);
+    return { guild: guild.name, feito, ids };
+}
+
 /** Primeiro canal onde o bot pode escrever: o de sistema ou o primeiro de texto com permissão. */
 async function canalDeBoasVindas(guild) {
     const pode = (c) => c?.isSendable?.() && c.permissionsFor?.(guild.members.me)?.has([discord_js_1.PermissionFlagsBits.SendMessages, discord_js_1.PermissionFlagsBits.EmbedLinks]);
@@ -323,6 +411,12 @@ exports.servidoresModule = {
         for (const s of L.servidoresAtivos())
             if (!vistos.has(s.guild_id))
                 L.sairServidor(s.guild_id);
+        try {
+            await configurarOficialInicial(client);
+        }
+        catch (e) {
+            logger_1.log.error('[palpito] Configuração inicial do servidor oficial falhou:', e);
+        }
         client.on(discord_js_1.Events.GuildCreate, async (guild) => {
             try {
                 const novo = !L.db().prepare(`SELECT 1 FROM servidores WHERE guild_id = ?`).get(guild.id);
@@ -353,4 +447,4 @@ exports.servidoresModule = {
         }, { timezone: 'America/Sao_Paulo' });
     },
 };
-exports._interno = { embedServidor, passoAPasso, rotinaPublicar, telaDono, telaConfirmarOficial, lidarDono };
+exports._interno = { embedServidor, passoAPasso, rotinaPublicar, telaDono, telaConfirmarOficial, lidarDono, configurarOficialInicial };

@@ -20,7 +20,8 @@ function registerReadyEvent(client) {
             logger_1.log.warn('Modo manutenção ATIVO — comandos e automações pausados.');
         }
         (0, maintenanceMode_1.applyMaintenancePresence)(client);
-        void sincronizarComandos(client);
+        // Espera os módulos iniciarem (a configuração inicial do servidor oficial pode trocar a liga).
+        setTimeout(() => void sincronizarComandos(client), 8000).unref?.();
     });
 }
 /**

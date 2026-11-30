@@ -381,7 +381,10 @@ function montar(tipo, guildId, temaId) {
         .setValue(t.id)
         .setEmoji(t.emoji)
         .setDefault(t.id === tema.id)));
-    return { embeds: [embed], components: [new discord_js_1.ActionRowBuilder().addComponents(menu)] };
+    const links = [new discord_js_1.ButtonBuilder().setStyle(discord_js_1.ButtonStyle.Link).setLabel('Servidor oficial do Palpito').setEmoji('🏟️').setURL(config_1.env.servidorOficialUrl)];
+    if (config_1.env.publicSiteUrl)
+        links.push(new discord_js_1.ButtonBuilder().setStyle(discord_js_1.ButtonStyle.Link).setLabel('Documentação').setURL(`${config_1.env.publicSiteUrl}/documentacao`));
+    return { embeds: [embed], components: [new discord_js_1.ActionRowBuilder().addComponents(menu), new discord_js_1.ActionRowBuilder().addComponents(...links)] };
 }
 function ehStaff(member) {
     const perms = member?.permissions;

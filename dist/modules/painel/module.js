@@ -89,6 +89,8 @@ function mensagemPainel() {
         ultima.push(new B().setStyle(S.Link).setLabel('Palpitar no site').setURL(site));
     if (docs)
         ultima.push(new B().setStyle(S.Link).setLabel('Como funciona').setURL(docs));
+    if (ultima.length < 5)
+        ultima.push(new B().setStyle(S.Link).setLabel('Servidor oficial').setURL(config_1.env.servidorOficialUrl));
     linhas.push(linha(...ultima));
     linhas.push(linha(botaoTp('visuais', 'Visuais', '🎨'), botaoTp('divisao', 'Divisões', '🏟️'), botaoTp('copa', 'Copa', '🏆'), botaoTp('album', 'Álbum', '📒'), botaoTp('numeros', 'Meus números', '📊')));
     return { embeds: [e], components: linhas };

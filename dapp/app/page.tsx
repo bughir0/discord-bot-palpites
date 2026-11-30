@@ -8,6 +8,7 @@ import { carregarPublico, diaCurto as diaCurtoPt, diaLongo as diaLongoPt, hora a
 import { formatos, type Idioma } from "@/lib/i18n/idioma";
 import { idiomaAtual } from "@/lib/i18n/servidor";
 import { carregarConvite } from "@/lib/bot";
+import { SERVIDOR_OFICIAL } from "@/lib/links";
 
 /* Home do Palpito: "jogo noturno", o mesmo visual do site de palpites (gramado à noite + LED de placar). */
 
@@ -18,6 +19,7 @@ const TEXTOS = {
     comoFuncionaSub: "Do login ao prêmio em três passos.",
     comoFunciona: "Como funciona",
     adicionar: "Adicionar ao seu servidor",
+    servidorOficial: "Entrar no servidor oficial",
     servidores: (n: number) => `${n} ${n === 1 ? "servidor joga" : "servidores jogam"} a mesma liga`,
     heroTitulo: "O bolão do Brasileirão da comunidade",
     heroTexto: "Crava o placar de cada jogo da rodada, de graça ou valendo pimentinhas e CHZ. Vale no site e no Discord, com a mesma conta.",
@@ -91,6 +93,7 @@ const TEXTOS = {
     comoFuncionaSub: "From login to prize in three steps.",
     comoFunciona: "How it works",
     adicionar: "Add to your server",
+    servidorOficial: "Join the official server",
     servidores: (n: number) => `${n} ${n === 1 ? "server plays" : "servers play"} the same league`,
     heroTitulo: "The community's Brasileirão prediction game",
     heroTexto: "Predict the score of every game in the round, for free or with Pimentinhas and CHZ on the line. It works on the site and on Discord, with the same account.",
@@ -238,6 +241,9 @@ function Hero({ dados, proximo, t, d, idioma, convite }: { dados: Publico | null
               {t.comoFunciona}
             </a>
           </div>
+          <a href={SERVIDOR_OFICIAL} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block text-sm font-semibold text-[#C0CAC3] underline decoration-white/20 underline-offset-4 transition hover:text-[#F2EFE6] hover:decoration-[#F7B731]">
+            {t.servidorOficial}
+          </a>
           {convite?.servidores && convite.servidores > 1 ? <p className="mt-4 text-sm text-[#8A9A90]">{t.servidores(convite.servidores)}</p> : null}
           {dados?.rodada && (
             <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-5 sm:flex sm:flex-wrap sm:gap-x-10">

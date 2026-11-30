@@ -1,6 +1,7 @@
 /* Topo e rodapé das páginas públicas (home, estatísticas, rodada, hall da fama, agenda e membros). */
 import { SeletorIdioma } from "@/components/i18n/SeletorIdioma";
 import { idiomaAtual } from "@/lib/i18n/servidor";
+import { SERVIDOR_OFICIAL } from "@/lib/links";
 
 const TEXTOS = {
   pt: {
@@ -20,6 +21,7 @@ const TEXTOS = {
     palpitar: "Palpitar",
     rodape: "Palpito, o bolão do Brasileirão da comunidade no Discord.",
     rodapeNav: "Rodapé",
+    servidorOficial: "Servidor oficial",
   },
   en: {
     links: [
@@ -38,6 +40,7 @@ const TEXTOS = {
     palpitar: "Predict",
     rodape: "Palpito, the community's Brasileirão prediction pool on Discord.",
     rodapeNav: "Footer",
+    servidorOficial: "Official server",
   },
 };
 
@@ -86,6 +89,7 @@ export function Rodape() {
         <nav aria-label={t.rodapeNav} className="flex gap-5">
           <a href="/novidades" className="hover:text-[#F2EFE6]">{t.links[6].rotulo}</a>
           <a href="/documentacao" className="hover:text-[#F2EFE6]">{t.links[7].rotulo}</a>
+          <a href={SERVIDOR_OFICIAL} target="_blank" rel="noopener noreferrer" className="hover:text-[#F2EFE6]">{t.servidorOficial}</a>
         </nav>
         <a href="https://www.sapiensinteticos.com/" target="_blank" rel="noopener noreferrer" className="hover:text-[#F2EFE6]">
           sapiensinteticos.com

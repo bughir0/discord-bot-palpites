@@ -193,9 +193,9 @@ const SUB_SO_OFICIAL = {
 };
 const PRECISA_PARCEIRO = new Set(['relampago']);
 const SUB_PRECISA_PARCEIRO = { bingo: new Set(['iniciar']) };
-const MSG_OFICIAL = 'Isso vale para a liga inteira do Palpito, então só a equipe do **servidor oficial** pode fazer.';
+const MSG_OFICIAL = `Isso vale para a liga inteira do Palpito, então só a equipe do **[servidor oficial](${config_1.env.servidorOficialUrl})** pode fazer.`;
 const MSG_CHZ = 'As apostas em **CHZ/Fan Token** funcionam só no servidor do CHZ do Palpito. Aqui você joga no Grátis e no Pimentinhas.';
-const MSG_PARCEIRO = 'Este servidor ainda não é **parceiro** do Palpito, então relâmpagos e bingos com prêmio não podem dar pontos da liga daqui. A equipe do Palpito aprova parceiros pelo servidor oficial.';
+const MSG_PARCEIRO = `Este servidor ainda não é **parceiro** do Palpito, então relâmpagos e bingos com prêmio não podem dar pontos da liga daqui. Peça a parceria no **[servidor oficial](${config_1.env.servidorOficialUrl})**.`;
 /** Mensagem de bloqueio para a interação, ou null se pode seguir. */
 function bloqueio(i) {
     const g = i.guildId;

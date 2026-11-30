@@ -1,4 +1,5 @@
 import { Led } from "@/components/home/Led";
+import { ATUALIZACOES } from "@/lib/novidades";
 import { Contagem } from "@/components/home/Contagem";
 import { Escudo } from "@/components/home/Escudo";
 import { Passos } from "@/components/home/Passos";
@@ -317,11 +318,13 @@ function Equipe() {
           </div>
           <span className="shrink-0 rounded-md bg-[#F7B731] px-5 py-2.5 text-sm font-semibold text-[#05110C]">Ver os rankings</span>
         </a>
-        <div className="mb-4 grid gap-4 md:grid-cols-3">
+        <div className="mb-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {[
             { href: "/rodada", titulo: "Rodada ao vivo", texto: "Placar de cada jogo, o que a comunidade palpitou e quem lidera a rodada." },
             { href: "/hall-da-fama", titulo: "Hall da fama", texto: "Campeões de cada temporada e os recordes que ninguém bateu ainda." },
             { href: "/agenda", titulo: "Agenda", texto: "Próximos jogos e sorteios, com botão para pôr na agenda do celular." },
+            { href: "/novidades", titulo: "Novidades", texto: `Última atualização: ${ATUALIZACOES[0].titulo.toLowerCase()}.` },
+            { href: "/documentacao", titulo: "Documentação", texto: "Como tudo funciona e todos os comandos do bot, com busca." },
           ].map((c) => (
             <a key={c.href} href={c.href} className="rounded-2xl bg-[#0A1C15] p-6 ring-1 ring-white/[0.08] transition hover:ring-[#F7B731]/50">
               <h2 className="font-[family-name:var(--fonte-titulo)] text-2xl font-black">{c.titulo}</h2>

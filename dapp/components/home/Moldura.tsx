@@ -2,12 +2,12 @@
 
 /* ------------------------------------------------------------------ topo */
 const LINKS = [
-  { href: "/#modos", rotulo: "Modos" },
   { href: "/rodada", rotulo: "Rodada ao vivo" },
   { href: "/estatisticas", rotulo: "Estatísticas" },
   { href: "/hall-da-fama", rotulo: "Hall da fama" },
   { href: "/agenda", rotulo: "Agenda" },
-  { href: "/#discord", rotulo: "No Discord" },
+  { href: "/novidades", rotulo: "Novidades" },
+  { href: "/documentacao", rotulo: "Documentação" },
 ];
 
 export function Topo() {
@@ -48,6 +48,10 @@ export function Rodape() {
     <footer className="border-t border-white/[0.08]">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-[#8A9A90] sm:px-8">
         <span>Palpito, o bolão do Brasileirão da comunidade no Discord.</span>
+        <nav aria-label="Rodapé" className="flex gap-5">
+          <a href="/novidades" className="hover:text-[#F2EFE6]">Novidades</a>
+          <a href="/documentacao" className="hover:text-[#F2EFE6]">Documentação</a>
+        </nav>
         <a href="https://www.sapiensinteticos.com/" target="_blank" rel="noopener noreferrer" className="hover:text-[#F2EFE6]">
           sapiensinteticos.com
         </a>

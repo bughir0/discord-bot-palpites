@@ -1,0 +1,79 @@
+/**
+ * Notas de atualização do Palpito (página /novidades).
+ * A cada atualização publicada, adicione uma entrada NO TOPO desta lista.
+ * `comando` aparece em destaque (ex.: "/perfil"); `equipe: true` vai para a parte "Para a equipe".
+ */
+export type ItemNovidade = { titulo: string; texto: string; comando?: string; equipe?: boolean };
+export type Atualizacao = { data: string; titulo: string; resumo: string; itens: ItemNovidade[] };
+
+export const ATUALIZACOES: Atualizacao[] = [
+  {
+    data: "2026-11-30",
+    titulo: "Novidades e documentação no site",
+    resumo: "Tudo o que muda no Palpito agora fica registrado aqui.",
+    itens: [
+      { titulo: "Página de novidades", texto: "As notas de cada atualização, da mais nova para a mais antiga." },
+      { titulo: "Documentação completa", texto: "Como funciona cada parte do Palpito e todos os comandos do bot, com busca." },
+    ],
+  },
+  {
+    data: "2026-11-30",
+    titulo: "Missões, coringa, bolão da temporada e torcidas",
+    resumo: "Mais jeitos de ganhar pontos toda semana e fotos do Discord nos rankings.",
+    itens: [
+      { comando: "/missoes", titulo: "Missões da semana", texto: "Três missões por semana, renovadas toda segunda. Cada uma vale 30 pts, e completar as três dá mais 30 de bônus." },
+      { comando: "/coringa", titulo: "Jogo coringa", texto: "Escolha um jogo da rodada antes de começar. O que seu palpite render nele entra de novo na carteira." },
+      { comando: "/bolao-temporada", titulo: "Bolão da temporada", texto: "Palpite campeão, quatro rebaixados e artilheiro. Paga no fim do campeonato." },
+      { comando: "/meu-time", titulo: "Disputa das torcidas", texto: "Escolha seu time do coração e veja com /torcidas qual torcida da comunidade palpita melhor." },
+      { comando: "/indicacao", titulo: "Indicação premiada", texto: "Quem te convidou ganha 50 pts e você ganha 25 quando palpitar em 3 rodadas." },
+      { titulo: "Avisos de gol", texto: "Gols e fim de jogo no canal do Discord, com quantos palpites ainda podem cravar o placar." },
+      { titulo: "Fotos nos rankings", texto: "Estatísticas e hall da fama mostram a foto do Discord de cada pessoa." },
+      { equipe: true, titulo: "Painel da equipe no site", texto: "Página /equipe para soltar relâmpago, marcar a resposta certa e publicar anúncios." },
+      { equipe: true, titulo: "Operação", texto: "Backup diário do banco, alertas por DM ao dono, /economia, /relatorio-mes e /equipe para configurar." },
+    ],
+  },
+  {
+    data: "2026-11-30",
+    titulo: "Perfil, conquistas, ligas e duelos",
+    resumo: "Cada membro ganhou um perfil, e o site ganhou quatro páginas novas.",
+    itens: [
+      { comando: "/perfil", titulo: "Seu perfil", texto: "Pontos, posição no ranking, palpites, placares exatos, eventos e sequência de dias participando." },
+      { comando: "/conquistas", titulo: "25 conquistas", texto: "Com barra de progresso das que faltam. Quem já jogava ganhou as conquistas do histórico." },
+      { comando: "/duelo", titulo: "Duelos 1x1", texto: "Desafie alguém valendo pontos. Quem fizer mais pontos de palpite na rodada leva tudo; empate devolve." },
+      { comando: "/liga", titulo: "Ligas entre amigos", texto: "Crie uma liga com código e tenha um ranking só seu e dos amigos, com os mesmos palpites." },
+      { comando: "/tendencia", titulo: "O que a comunidade acha", texto: "Quanta gente palpitou em cada resultado e o placar mais palpitado de cada jogo." },
+      { titulo: "Palpite relâmpago", texto: "Perguntas rápidas com botões durante os jogos. Acertou, ganhou pontos." },
+      { comando: "/preferencias", titulo: "Lembretes e perfil público", texto: "DM até 3h antes de um jogo sem palpite seu, e uma página pessoal no site com imagem para postar." },
+      { titulo: "Resumo da semana", texto: "Toda segunda: quem mais somou pontos, a maior zebra, o placar raro e as conquistas novas." },
+      { titulo: "Páginas novas no site", texto: "Rodada ao vivo, hall da fama, agenda com botão para o calendário e perfil de cada membro. Menu também no celular." },
+    ],
+  },
+  {
+    data: "2026-11-30",
+    titulo: "Estatísticas da comunidade",
+    resumo: "Quem mais participa, quem mais pontua e como o servidor usa o bot.",
+    itens: [
+      { titulo: "Página de estatísticas", texto: "Mais ativos, top pontos, eventos, palpiteiros e pódios do quiz, com gráficos mês a mês e uso do bot." },
+      { comando: "/estatisticas", titulo: "Resumo no Discord", texto: "Os rankings principais direto no Discord, com link para a página completa." },
+    ],
+  },
+  {
+    data: "2026-11-29",
+    titulo: "Site novo",
+    resumo: "Visual de estádio à noite em todo o site e ícone novo.",
+    itens: [
+      { titulo: "Página inicial nova", texto: "Próximo jogo com contagem para o apito, números da rodada, os três modos e o passo a passo." },
+      { titulo: "Visual novo", texto: "Gramado à noite, placar de LED e o novo ícone do Palpito em todas as páginas." },
+      { equipe: true, titulo: "Painel do quiz refeito", texto: "Criar quiz só com o nome, colar várias perguntas de uma vez e gerar perguntas com IA." },
+    ],
+  },
+  {
+    data: "2026-11-27",
+    titulo: "Palpites pelo site e escudos dos times",
+    resumo: "Dá para palpitar sem abrir o Discord.",
+    itens: [
+      { titulo: "Palpite pelo site", texto: "Entre com o Discord e palpite nos três modos (Grátis, Pimentinhas e CHZ), cravando vários jogos de uma vez." },
+      { titulo: "Escudos na rodada", texto: "A mensagem da rodada no Discord mostra o escudo de cada time." },
+    ],
+  },
+];

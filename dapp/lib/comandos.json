@@ -1,0 +1,2302 @@
+{
+ "geradoEm": "2026-11-30",
+ "comandos": [
+  {
+   "modulo": "palpites",
+   "nome": "abrir-rodada",
+   "descricao": "Abre a rodada vigente da API (pula as que já passaram)",
+   "equipe": true,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "rodada",
+     "descricao": "Número (vazio = vigente na API, não a última do servidor)",
+     "obrigatoria": false
+    }
+   ]
+  },
+  {
+   "modulo": "palpites",
+   "nome": "reenviar-rodada",
+   "descricao": "Republica o embed da rodada aberta (ex.: mensagem apagada)",
+   "equipe": true,
+   "subcomandos": [],
+   "opcoes": []
+  },
+  {
+   "modulo": "palpites",
+   "nome": "fechar-rodada",
+   "descricao": "Encerra palpites da rodada aberta",
+   "equipe": true,
+   "subcomandos": [],
+   "opcoes": []
+  },
+  {
+   "modulo": "palpites",
+   "nome": "reabrir-rodada",
+   "descricao": "Reabre uma rodada do Brasileirão fechada por engano",
+   "equipe": true,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "rodada",
+     "descricao": "Número da rodada a reabrir (ex.: 19)",
+     "obrigatoria": true
+    },
+    {
+     "nome": "republicar",
+     "descricao": "Republicar embed no canal de palpites (padrão: sim)",
+     "obrigatoria": false
+    },
+    {
+     "nome": "forcar",
+     "descricao": "Rodada já finalizada: zera resultados e reabre (cuidado)",
+     "obrigatoria": false
+    }
+   ]
+  },
+  {
+   "modulo": "palpites",
+   "nome": "palpite",
+   "descricao": "Palpito Grátis: crava o placar de um jogo da rodada",
+   "equipe": false,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "jogo",
+     "descricao": "Comece a digitar o nome de um time",
+     "obrigatoria": true
+    },
+    {
+     "nome": "mandante",
+     "descricao": "Gols do time mandante",
+     "obrigatoria": true
+    },
+    {
+     "nome": "visitante",
+     "descricao": "Gols do time visitante",
+     "obrigatoria": true
+    }
+   ]
+  },
+  {
+   "modulo": "palpites",
+   "nome": "pimentinhas",
+   "descricao": "Palpito Pimentinhas: coloca pontos no palpite (exato e vencedor multiplicam)",
+   "equipe": false,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "jogo",
+     "descricao": "Comece a digitar o nome de um time",
+     "obrigatoria": true
+    },
+    {
+     "nome": "mandante",
+     "descricao": "Gols do time mandante",
+     "obrigatoria": true
+    },
+    {
+     "nome": "visitante",
+     "descricao": "Gols do time visitante",
+     "obrigatoria": true
+    },
+    {
+     "nome": "pontos",
+     "descricao": "Quantas pimentinhas (pontos) colocar",
+     "obrigatoria": true
+    }
+   ]
+  },
+  {
+   "modulo": "palpites",
+   "nome": "meus-palpites",
+   "descricao": "Seus palpites da rodada (com resultado, pontos e apostas)",
+   "equipe": false,
+   "subcomandos": [],
+   "opcoes": []
+  },
+  {
+   "modulo": "palpites",
+   "nome": "ranking",
+   "descricao": "Mostra o ranking de palpiteiros",
+   "equipe": false,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "tipo",
+     "descricao": "Ranking da rodada ou geral",
+     "obrigatoria": false
+    }
+   ]
+  },
+  {
+   "modulo": "palpites",
+   "nome": "proximos-jogos",
+   "descricao": "Lista os jogos de uma rodada do Brasileirão",
+   "equipe": true,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "rodada",
+     "descricao": "Número da rodada (vazio = atual)",
+     "obrigatoria": false
+    }
+   ]
+  },
+  {
+   "modulo": "palpites",
+   "nome": "config",
+   "descricao": "Configurações do bot de palpites",
+   "equipe": true,
+   "subcomandos": [
+    {
+     "nome": "ver",
+     "descricao": "Mostra configurações atuais",
+     "opcoes": []
+    },
+    {
+     "nome": "canal-palpites",
+     "descricao": "Canal de palpites do Brasileirão",
+     "opcoes": [
+      {
+       "nome": "canal",
+       "descricao": "Canal para rodadas do Brasileirão",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "canal-resultados",
+     "descricao": "Canal de resultados do Brasileirão",
+     "opcoes": [
+      {
+       "nome": "canal",
+       "descricao": "Canal para resultados do Brasileirão",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "pontuacao",
+     "descricao": "Define pontos por acerto",
+     "opcoes": [
+      {
+       "nome": "exato",
+       "descricao": "Pontos por placar exato",
+       "obrigatoria": true
+      },
+      {
+       "nome": "vencedor",
+       "descricao": "Pontos por acertar vencedor/empate",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "cor",
+     "descricao": "Cor dos embeds (hex)",
+     "opcoes": [
+      {
+       "nome": "hex",
+       "descricao": "Ex: #5B4B8A",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "auto-verificar",
+     "descricao": "Ativa/desativa verificação automática de resultados",
+     "opcoes": [
+      {
+       "nome": "ativo",
+       "descricao": "Ligado ou desligado",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "notificar",
+     "descricao": "Ativa/desativa notificações de resultados",
+     "opcoes": [
+      {
+       "nome": "ativo",
+       "descricao": "Ligado ou desligado",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "auto-abrir-rodada",
+     "descricao": "Abre a rodada atual automaticamente no canal de palpites",
+     "opcoes": [
+      {
+       "nome": "ativo",
+       "descricao": "Ligado ou desligado",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "cargo-palpites",
+     "descricao": "Cargo marcado ao abrir rodada (incentivo para palpitar)",
+     "opcoes": [
+      {
+       "nome": "cargo",
+       "descricao": "Cargo a mencionar (vazio = remover)",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "canal-season",
+     "descricao": "Canal de avisos de season (reset de pontos)",
+     "opcoes": [
+      {
+       "nome": "canal",
+       "descricao": "Canal que recebe o embed de season",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "season",
+     "descricao": "Inicia a season, zera os pontos agora e reseta a cada 6 meses",
+     "opcoes": [
+      {
+       "nome": "ativo",
+       "descricao": "Ligado ou desligado",
+       "obrigatoria": true
+      },
+      {
+       "nome": "canal",
+       "descricao": "Canal dos avisos de season",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "pimentinhas",
+     "descricao": "Multiplicadores do Palpito Pimentinhas (exato e vencedor)",
+     "opcoes": [
+      {
+       "nome": "exato",
+       "descricao": "Quanto paga no placar exato (ex.: 3 = 3x)",
+       "obrigatoria": true
+      },
+      {
+       "nome": "vencedor",
+       "descricao": "Quanto paga ao acertar o vencedor (ex.: 2 = 2x)",
+       "obrigatoria": true
+      }
+     ]
+    }
+   ],
+   "opcoes": []
+  },
+  {
+   "modulo": "palpites",
+   "nome": "resultado",
+   "descricao": "Consulta a API e publica resultados ao fim da rodada (admin)",
+   "equipe": true,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "rodada",
+     "descricao": "Número da rodada (vazio = com jogos pendentes)",
+     "obrigatoria": false
+    }
+   ]
+  },
+  {
+   "modulo": "points",
+   "nome": "meus-pontos",
+   "descricao": "Veja seu saldo de pontos da comunidade",
+   "equipe": false,
+   "subcomandos": [],
+   "opcoes": []
+  },
+  {
+   "modulo": "points",
+   "nome": "rank-pontos",
+   "descricao": "Ranking de pontos da comunidade",
+   "equipe": false,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "limite",
+     "descricao": "Quantidade (máx. 25)",
+     "obrigatoria": false
+    }
+   ]
+  },
+  {
+   "modulo": "points",
+   "nome": "adicionar-pontos",
+   "descricao": "Adiciona pontos a um membro (Admin)",
+   "equipe": true,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "membro",
+     "descricao": "Membro que vai receber os pontos",
+     "obrigatoria": true
+    },
+    {
+     "nome": "quantidade",
+     "descricao": "Quantidade de pontos a adicionar",
+     "obrigatoria": true
+    }
+   ]
+  },
+  {
+   "modulo": "points",
+   "nome": "remover-pontos",
+   "descricao": "Remove pontos de um membro (Admin)",
+   "equipe": true,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "membro",
+     "descricao": "Membro que vai perder os pontos",
+     "obrigatoria": true
+    },
+    {
+     "nome": "quantidade",
+     "descricao": "Quantidade de pontos a remover",
+     "obrigatoria": true
+    }
+   ]
+  },
+  {
+   "modulo": "points",
+   "nome": "loja",
+   "descricao": "Loja virtual com pontos da comunidade",
+   "equipe": false,
+   "subcomandos": [
+    {
+     "nome": "abrir",
+     "descricao": "Abre o menu da loja",
+     "opcoes": []
+    },
+    {
+     "nome": "item-adicionar",
+     "descricao": "Adiciona item (Admin)",
+     "opcoes": [
+      {
+       "nome": "nome",
+       "descricao": "Nome do item",
+       "obrigatoria": true
+      },
+      {
+       "nome": "preco",
+       "descricao": "Preço em pontos",
+       "obrigatoria": true
+      },
+      {
+       "nome": "estoque",
+       "descricao": "Estoque inicial (-1 = ilimitado)",
+       "obrigatoria": true
+      },
+      {
+       "nome": "descricao",
+       "descricao": "Descrição do item",
+       "obrigatoria": false
+      },
+      {
+       "nome": "imagem",
+       "descricao": "URL da imagem do item",
+       "obrigatoria": false
+      },
+      {
+       "nome": "entrega_tipo",
+       "descricao": "Como o item é entregue após a compra",
+       "obrigatoria": false
+      },
+      {
+       "nome": "cargo",
+       "descricao": "Cargo entregue (se entrega_tipo = Cargo)",
+       "obrigatoria": false
+      },
+      {
+       "nome": "entrega_texto",
+       "descricao": "Texto/conteúdo entregue (DM, mensagem ou ticket)",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "item-editar",
+     "descricao": "Edita item (Admin)",
+     "opcoes": [
+      {
+       "nome": "id",
+       "descricao": "ID do item",
+       "obrigatoria": true
+      },
+      {
+       "nome": "nome",
+       "descricao": "Novo nome",
+       "obrigatoria": false
+      },
+      {
+       "nome": "preco",
+       "descricao": "Novo preço em pontos",
+       "obrigatoria": false
+      },
+      {
+       "nome": "estoque",
+       "descricao": "Novo estoque (-1 = ilimitado)",
+       "obrigatoria": false
+      },
+      {
+       "nome": "descricao",
+       "descricao": "Nova descrição",
+       "obrigatoria": false
+      },
+      {
+       "nome": "imagem",
+       "descricao": "Nova URL da imagem",
+       "obrigatoria": false
+      },
+      {
+       "nome": "entrega_tipo",
+       "descricao": "Como o item é entregue após a compra",
+       "obrigatoria": false
+      },
+      {
+       "nome": "cargo",
+       "descricao": "Cargo entregue (se entrega_tipo = Cargo)",
+       "obrigatoria": false
+      },
+      {
+       "nome": "entrega_texto",
+       "descricao": "Texto/conteúdo entregue (DM, mensagem ou ticket)",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "item-remover",
+     "descricao": "Remove item (Admin)",
+     "opcoes": [
+      {
+       "nome": "id",
+       "descricao": "ID do item",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "itens",
+     "descricao": "Lista itens (Admin)",
+     "opcoes": []
+    },
+    {
+     "nome": "estoque-definir",
+     "descricao": "Define estoque (Admin)",
+     "opcoes": [
+      {
+       "nome": "id",
+       "descricao": "ID do item",
+       "obrigatoria": true
+      },
+      {
+       "nome": "quantidade",
+       "descricao": "Novo estoque (-1 = ilimitado)",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "estoque-adicionar",
+     "descricao": "Adiciona estoque (Admin)",
+     "opcoes": [
+      {
+       "nome": "id",
+       "descricao": "ID do item",
+       "obrigatoria": true
+      },
+      {
+       "nome": "quantidade",
+       "descricao": "Quantidade a adicionar",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "estoque-remover",
+     "descricao": "Remove estoque (Admin)",
+     "opcoes": [
+      {
+       "nome": "id",
+       "descricao": "ID do item",
+       "obrigatoria": true
+      },
+      {
+       "nome": "quantidade",
+       "descricao": "Quantidade a remover",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "compras-pendentes",
+     "descricao": "Compras pendentes (Admin)",
+     "opcoes": []
+    },
+    {
+     "nome": "compra-info",
+     "descricao": "Detalhes da compra (Admin)",
+     "opcoes": [
+      {
+       "nome": "codigo",
+       "descricao": "Código da compra",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "compra-entregar",
+     "descricao": "Marca compra entregue (Admin)",
+     "opcoes": [
+      {
+       "nome": "codigo",
+       "descricao": "Código da compra",
+       "obrigatoria": true
+      },
+      {
+       "nome": "nota",
+       "descricao": "Nota/observação da entrega",
+       "obrigatoria": false
+      }
+     ]
+    }
+   ],
+   "opcoes": []
+  },
+  {
+   "modulo": "points",
+   "nome": "setup-loja",
+   "descricao": "Publica mensagem da loja com botão Abrir Loja",
+   "equipe": true,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "titulo",
+     "descricao": "Título do embed",
+     "obrigatoria": false
+    },
+    {
+     "nome": "descricao",
+     "descricao": "Descrição",
+     "obrigatoria": false
+    },
+    {
+     "nome": "imagem",
+     "descricao": "URL da imagem",
+     "obrigatoria": false
+    },
+    {
+     "nome": "cor",
+     "descricao": "Cor HEX (#FF9900)",
+     "obrigatoria": false
+    }
+   ]
+  },
+  {
+   "modulo": "points",
+   "nome": "ver-saldo",
+   "descricao": "Consulta saldo de um membro (Admin)",
+   "equipe": true,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "membro",
+     "descricao": "Membro para consultar o saldo",
+     "obrigatoria": true
+    }
+   ]
+  },
+  {
+   "modulo": "points",
+   "nome": "enviar-pontos",
+   "descricao": "Transfere pontos para outro membro",
+   "equipe": false,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "usuario",
+     "descricao": "Membro que vai receber os pontos",
+     "obrigatoria": true
+    },
+    {
+     "nome": "quantidade",
+     "descricao": "Quantidade de pontos a enviar",
+     "obrigatoria": true
+    }
+   ]
+  },
+  {
+   "modulo": "points",
+   "nome": "adicionar-pontos-multiplos",
+   "descricao": "Adiciona pontos a vários membros de uma vez (Admin)",
+   "equipe": true,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "membros",
+     "descricao": "Menções, IDs ou linhas id:pts. Separe por vírgula ou quebra de linha. Ex: @Ana @Bob ou 123:10, 456:5",
+     "obrigatoria": true
+    },
+    {
+     "nome": "quantidade_padrao",
+     "descricao": "Pontos para cada membro quando não informar valor individual (padrão: 1)",
+     "obrigatoria": false
+    }
+   ]
+  },
+  {
+   "modulo": "points",
+   "nome": "adicionar-pontos-cargo",
+   "descricao": "Adiciona pontos a todos os membros de um cargo (Admin)",
+   "equipe": true,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "cargo",
+     "descricao": "Cargo cujos membros receberão os pontos",
+     "obrigatoria": true
+    },
+    {
+     "nome": "quantidade",
+     "descricao": "Pontos para cada membro do cargo",
+     "obrigatoria": true
+    }
+   ]
+  },
+  {
+   "modulo": "wallets",
+   "nome": "setup-wallets",
+   "descricao": "Publica embed de registro de wallets no canal",
+   "equipe": true,
+   "subcomandos": [],
+   "opcoes": []
+  },
+  {
+   "modulo": "wallets",
+   "nome": "minhas-wallets",
+   "descricao": "Lista suas carteiras e se estão verificadas",
+   "equipe": false,
+   "subcomandos": [],
+   "opcoes": []
+  },
+  {
+   "modulo": "wallets",
+   "nome": "admin-wallets",
+   "descricao": "Lista todas as wallets (Admin)",
+   "equipe": true,
+   "subcomandos": [],
+   "opcoes": []
+  },
+  {
+   "modulo": "events",
+   "nome": "evento",
+   "descricao": "Gestão de eventos, participação e relatórios",
+   "equipe": false,
+   "subcomandos": [
+    {
+     "nome": "iniciar",
+     "descricao": "Inicia um evento neste canal (embed + botão de participação)",
+     "opcoes": [
+      {
+       "nome": "nome",
+       "descricao": "Nome base do evento (a data e hora de início são acrescentadas automaticamente ao nome)",
+       "obrigatoria": true
+      },
+      {
+       "nome": "descricao",
+       "descricao": "Descrição",
+       "obrigatoria": false
+      },
+      {
+       "nome": "duracao_minutos",
+       "descricao": "Duração planejada (informativa); deixe vazio se não souber",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "finalizar",
+     "descricao": "Finaliza o evento (canal atual ou ID) e publica o resumo",
+     "opcoes": [
+      {
+       "nome": "evento_id",
+       "descricao": "Evento ativo (auto-complete) ou ID numérico",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "analise",
+     "descricao": "Análise do mês ou do ano inteiro (lista, resumo e ranking)",
+     "opcoes": [
+      {
+       "nome": "ano",
+       "descricao": "Ano (ex.: 2026). Sem mês = todos os meses do ano",
+       "obrigatoria": false
+      },
+      {
+       "nome": "mes",
+       "descricao": "1–12 (opcional). Omita para ver o ano inteiro",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "detalhes",
+     "descricao": "Detalhes, participantes e botões de um evento",
+     "opcoes": [
+      {
+       "nome": "evento_id",
+       "descricao": "ID do evento",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "participacao",
+     "descricao": "Quantos eventos um membro já participou neste servidor",
+     "opcoes": [
+      {
+       "nome": "membro",
+       "descricao": "Membro (omitir = você)",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "exportar",
+     "descricao": "Exporta dados do mês (JSON ou CSV) — apenas admin",
+     "opcoes": [
+      {
+       "nome": "formato",
+       "descricao": "Formato do arquivo",
+       "obrigatoria": true
+      },
+      {
+       "nome": "mes",
+       "descricao": "1–12",
+       "obrigatoria": false
+      },
+      {
+       "nome": "ano",
+       "descricao": "Ano",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "deletar-dados",
+     "descricao": "Apaga todos os dados deste servidor no bot (irreversível) — apenas admin",
+     "opcoes": []
+    }
+   ],
+   "opcoes": []
+  },
+  {
+   "modulo": "quiz",
+   "nome": "quiz",
+   "descricao": "Quizzes interativos da comunidade (staff)",
+   "equipe": true,
+   "subcomandos": [
+    {
+     "nome": "start",
+     "descricao": "Inicia um quiz",
+     "opcoes": [
+      {
+       "nome": "quiz_id",
+       "descricao": "ID do quiz",
+       "obrigatoria": true
+      },
+      {
+       "nome": "canal",
+       "descricao": "Canal (opcional)",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "stop",
+     "descricao": "Para o quiz do canal",
+     "opcoes": []
+    },
+    {
+     "nome": "list",
+     "descricao": "Lista quizzes",
+     "opcoes": []
+    }
+   ],
+   "opcoes": []
+  },
+  {
+   "modulo": "seasons",
+   "nome": "season-pontos",
+   "descricao": "Veja suas seasons de pontos (1, 2, 3…) e o saldo anterior de cada uma",
+   "equipe": false,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "season",
+     "descricao": "Número da season (vazio = atual)",
+     "obrigatoria": false
+    }
+   ]
+  },
+  {
+   "modulo": "seasons",
+   "nome": "season-resetar",
+   "descricao": "Encerra a season atual, zera os pontos e abre a próxima (Admin)",
+   "equipe": true,
+   "subcomandos": [],
+   "opcoes": []
+  },
+  {
+   "modulo": "bingo",
+   "nome": "bingo",
+   "descricao": "Bingo de fichas: semanal ou mensal, 1 prêmio, sorteio automático pelo bot",
+   "equipe": false,
+   "subcomandos": [
+    {
+     "nome": "iniciar",
+     "descricao": "Abre um bingo semanal ou mensal (moderadores)",
+     "opcoes": [
+      {
+       "nome": "periodo",
+       "descricao": "Semanal (domingo 20h) ou mensal (último dia do mês 20h)",
+       "obrigatoria": true
+      },
+      {
+       "nome": "preco",
+       "descricao": "Pontos cobrados por ficha",
+       "obrigatoria": true
+      },
+      {
+       "nome": "fichas",
+       "descricao": "Quantidade de fichas (padrão: 200)",
+       "obrigatoria": false
+      },
+      {
+       "nome": "premio",
+       "descricao": "Prêmio do único vencedor (padrão: 2500)",
+       "obrigatoria": false
+      },
+      {
+       "nome": "titulo",
+       "descricao": "Título (opcional)",
+       "obrigatoria": false
+      },
+      {
+       "nome": "descricao",
+       "descricao": "Texto extra no embed (opcional)",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "cancelar",
+     "descricao": "Cancela o bingo aberto e devolve os pontos das fichas (moderadores)",
+     "opcoes": []
+    },
+    {
+     "nome": "minhas-fichas",
+     "descricao": "Mostra as fichas que você comprou neste bingo",
+     "opcoes": []
+    },
+    {
+     "nome": "ver",
+     "descricao": "Mostra o bingo aberto",
+     "opcoes": []
+    }
+   ],
+   "opcoes": []
+  },
+  {
+   "modulo": "tickets",
+   "nome": "ticket",
+   "descricao": "Sistema de atendimento (tickets) do servidor",
+   "equipe": false,
+   "subcomandos": [
+    {
+     "nome": "setup",
+     "descricao": "Publica o painel de atendimento em um canal",
+     "opcoes": [
+      {
+       "nome": "canal",
+       "descricao": "Canal do painel (padrão: canal atual)",
+       "obrigatoria": false
+      },
+      {
+       "nome": "titulo",
+       "descricao": "Título do painel",
+       "obrigatoria": false
+      },
+      {
+       "nome": "descricao",
+       "descricao": "Texto do painel (use \\n para quebrar linha)",
+       "obrigatoria": false
+      },
+      {
+       "nome": "cor",
+       "descricao": "Cor do embed em hex (ex.: #5B4B8A)",
+       "obrigatoria": false
+      },
+      {
+       "nome": "imagem",
+       "descricao": "URL da imagem/banner do painel",
+       "obrigatoria": false
+      },
+      {
+       "nome": "rodape",
+       "descricao": "Texto do rodapé",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "painel",
+     "descricao": "Atualiza o painel já publicado",
+     "opcoes": []
+    },
+    {
+     "nome": "fechar",
+     "descricao": "Fecha o atendimento deste canal",
+     "opcoes": [
+      {
+       "nome": "motivo",
+       "descricao": "Motivo do encerramento",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "assumir",
+     "descricao": "Assume o atendimento deste canal",
+     "opcoes": []
+    },
+    {
+     "nome": "liberar",
+     "descricao": "Libera o atendimento para outro atendente",
+     "opcoes": []
+    },
+    {
+     "nome": "adicionar",
+     "descricao": "Dá acesso de um membro ao atendimento",
+     "opcoes": [
+      {
+       "nome": "membro",
+       "descricao": "Quem entra no ticket",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "remover",
+     "descricao": "Remove o acesso de um membro ao atendimento",
+     "opcoes": [
+      {
+       "nome": "membro",
+       "descricao": "Quem sai do ticket",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "renomear",
+     "descricao": "Renomeia o canal do atendimento",
+     "opcoes": [
+      {
+       "nome": "nome",
+       "descricao": "Novo nome do canal",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "prioridade",
+     "descricao": "Define a prioridade do atendimento",
+     "opcoes": [
+      {
+       "nome": "nivel",
+       "descricao": "Prioridade",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "trancar",
+     "descricao": "Impede o autor de escrever no ticket",
+     "opcoes": []
+    },
+    {
+     "nome": "destrancar",
+     "descricao": "Libera o autor para escrever no ticket",
+     "opcoes": []
+    },
+    {
+     "nome": "transcript",
+     "descricao": "Gera o transcript HTML do atendimento atual",
+     "opcoes": []
+    },
+    {
+     "nome": "info",
+     "descricao": "Mostra os detalhes do atendimento atual",
+     "opcoes": []
+    },
+    {
+     "nome": "lista",
+     "descricao": "Lista os atendimentos abertos no servidor",
+     "opcoes": []
+    },
+    {
+     "nome": "stats",
+     "descricao": "Estatísticas de atendimento do servidor",
+     "opcoes": []
+    },
+    {
+     "nome": "config ver",
+     "descricao": "Mostra a configuração atual",
+     "opcoes": []
+    },
+    {
+     "nome": "config categoria",
+     "descricao": "Categoria onde os tickets abertos são criados",
+     "opcoes": [
+      {
+       "nome": "categoria",
+       "descricao": "Categoria dos tickets abertos",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "config categoria-fechados",
+     "descricao": "Categoria para onde o ticket vai ao fechar",
+     "opcoes": [
+      {
+       "nome": "categoria",
+       "descricao": "Categoria dos tickets fechados",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "config canal-logs",
+     "descricao": "Canal que recebe os logs de tickets",
+     "opcoes": [
+      {
+       "nome": "canal",
+       "descricao": "Canal de logs",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "config canal-transcript",
+     "descricao": "Canal que recebe os arquivos de transcript",
+     "opcoes": [
+      {
+       "nome": "canal",
+       "descricao": "Canal de transcripts",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "config cargo-suporte",
+     "descricao": "Adiciona ou remove um cargo da equipe de suporte",
+     "opcoes": [
+      {
+       "nome": "acao",
+       "descricao": "Adicionar ou remover",
+       "obrigatoria": true
+      },
+      {
+       "nome": "cargo",
+       "descricao": "Cargo da equipe",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "config limite",
+     "descricao": "Máximo de tickets abertos por membro (0 = sem limite)",
+     "opcoes": [
+      {
+       "nome": "quantidade",
+       "descricao": "Limite por membro",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "config claim",
+     "descricao": "Liga/desliga o botão de assumir atendimento",
+     "opcoes": [
+      {
+       "nome": "ativo",
+       "descricao": "Ligado ou desligado",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "config motivo-fechamento",
+     "descricao": "Pedir motivo ao fechar o ticket",
+     "opcoes": [
+      {
+       "nome": "ativo",
+       "descricao": "Ligado ou desligado",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "config dm-transcript",
+     "descricao": "Enviar o transcript na DM de quem abriu",
+     "opcoes": [
+      {
+       "nome": "ativo",
+       "descricao": "Ligado ou desligado",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "config auto-fechar",
+     "descricao": "Fecha tickets inativos automaticamente (0 = desligado)",
+     "opcoes": [
+      {
+       "nome": "horas",
+       "descricao": "Horas sem mensagem para avisar",
+       "obrigatoria": true
+      },
+      {
+       "nome": "aviso",
+       "descricao": "Horas extras após o aviso (padrão: 6)",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "config nome-canal",
+     "descricao": "Formato do nome do canal: {numero} {usuario} {tipo}",
+     "opcoes": [
+      {
+       "nome": "formato",
+       "descricao": "Ex.: ticket-{numero}",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "config mensagem",
+     "descricao": "Mensagem de boas-vindas dentro do ticket",
+     "opcoes": [
+      {
+       "nome": "texto",
+       "descricao": "Use {usuario}, {numero} e {tipo}",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "tipo adicionar",
+     "descricao": "Cria um assunto no painel",
+     "opcoes": [
+      {
+       "nome": "nome",
+       "descricao": "Nome do assunto",
+       "obrigatoria": true
+      },
+      {
+       "nome": "emoji",
+       "descricao": "Emoji do botão/menu",
+       "obrigatoria": false
+      },
+      {
+       "nome": "descricao",
+       "descricao": "Descrição curta",
+       "obrigatoria": false
+      },
+      {
+       "nome": "categoria",
+       "descricao": "Categoria própria deste assunto",
+       "obrigatoria": false
+      },
+      {
+       "nome": "cargo",
+       "descricao": "Cargo que atende este assunto",
+       "obrigatoria": false
+      },
+      {
+       "nome": "cor",
+       "descricao": "Cor do embed em hex",
+       "obrigatoria": false
+      },
+      {
+       "nome": "prioridade",
+       "descricao": "Prioridade inicial",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "tipo editar",
+     "descricao": "Edita um assunto existente",
+     "opcoes": [
+      {
+       "nome": "id",
+       "descricao": "ID do assunto (veja em /ticket config ver)",
+       "obrigatoria": true
+      },
+      {
+       "nome": "nome",
+       "descricao": "Novo nome",
+       "obrigatoria": false
+      },
+      {
+       "nome": "emoji",
+       "descricao": "Novo emoji",
+       "obrigatoria": false
+      },
+      {
+       "nome": "descricao",
+       "descricao": "Nova descrição",
+       "obrigatoria": false
+      },
+      {
+       "nome": "categoria",
+       "descricao": "Nova categoria",
+       "obrigatoria": false
+      },
+      {
+       "nome": "cargo",
+       "descricao": "Novo cargo de atendimento",
+       "obrigatoria": false
+      },
+      {
+       "nome": "cor",
+       "descricao": "Nova cor em hex",
+       "obrigatoria": false
+      },
+      {
+       "nome": "prioridade",
+       "descricao": "Nova prioridade inicial",
+       "obrigatoria": false
+      },
+      {
+       "nome": "ativo",
+       "descricao": "Mostrar no painel",
+       "obrigatoria": false
+      },
+      {
+       "nome": "posicao",
+       "descricao": "Ordem no painel",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "tipo remover",
+     "descricao": "Remove um assunto do painel",
+     "opcoes": [
+      {
+       "nome": "id",
+       "descricao": "ID do assunto",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "tipo listar",
+     "descricao": "Lista os assuntos configurados",
+     "opcoes": []
+    },
+    {
+     "nome": "tipo pergunta-adicionar",
+     "descricao": "Adiciona uma pergunta ao formulário do assunto (máx. 5)",
+     "opcoes": [
+      {
+       "nome": "id",
+       "descricao": "ID do assunto",
+       "obrigatoria": true
+      },
+      {
+       "nome": "pergunta",
+       "descricao": "Texto da pergunta",
+       "obrigatoria": true
+      },
+      {
+       "nome": "exemplo",
+       "descricao": "Placeholder do campo",
+       "obrigatoria": false
+      },
+      {
+       "nome": "obrigatoria",
+       "descricao": "Campo obrigatório (padrão: sim)",
+       "obrigatoria": false
+      },
+      {
+       "nome": "longa",
+       "descricao": "Resposta longa (caixa de texto grande)",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "tipo pergunta-limpar",
+     "descricao": "Remove todas as perguntas do assunto",
+     "opcoes": [
+      {
+       "nome": "id",
+       "descricao": "ID do assunto",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "blacklist adicionar",
+     "descricao": "Bloqueia um membro",
+     "opcoes": [
+      {
+       "nome": "membro",
+       "descricao": "Quem será bloqueado",
+       "obrigatoria": true
+      },
+      {
+       "nome": "motivo",
+       "descricao": "Motivo do bloqueio",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "blacklist remover",
+     "descricao": "Desbloqueia um membro",
+     "opcoes": [
+      {
+       "nome": "membro",
+       "descricao": "Quem será desbloqueado",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "blacklist listar",
+     "descricao": "Lista os membros bloqueados",
+     "opcoes": []
+    },
+    {
+     "nome": "nota adicionar",
+     "descricao": "Adiciona uma nota interna ao ticket atual",
+     "opcoes": [
+      {
+       "nome": "texto",
+       "descricao": "Conteúdo da nota",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "nota listar",
+     "descricao": "Lista as notas internas do ticket atual",
+     "opcoes": []
+    }
+   ],
+   "opcoes": []
+  },
+  {
+   "modulo": "chz",
+   "nome": "chz",
+   "descricao": "Carteira em CHZ: depósito, aposta e saque na Chiliz Chain",
+   "equipe": false,
+   "subcomandos": [
+    {
+     "nome": "carteira",
+     "descricao": "Mostra seu saldo em CHZ e suas wallets",
+     "opcoes": []
+    },
+    {
+     "nome": "depositar",
+     "descricao": "Mostra o endereço para enviar CHZ ao bot",
+     "opcoes": []
+    },
+    {
+     "nome": "confirmar",
+     "descricao": "Credita seu depósito na hora usando o hash da transação",
+     "opcoes": [
+      {
+       "nome": "hash",
+       "descricao": "Hash da transação (0x...)",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "apostar",
+     "descricao": "Aposta CHZ no placar de um jogo da rodada aberta",
+     "opcoes": [
+      {
+       "nome": "jogo",
+       "descricao": "Comece a digitar o nome de um time",
+       "obrigatoria": true
+      },
+      {
+       "nome": "mandante",
+       "descricao": "Gols do mandante",
+       "obrigatoria": true
+      },
+      {
+       "nome": "visitante",
+       "descricao": "Gols do visitante",
+       "obrigatoria": true
+      },
+      {
+       "nome": "valor",
+       "descricao": "Quanto apostar em CHZ (ex.: 50 ou 12.5)",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "sacar",
+     "descricao": "Pede o saque do seu saldo em CHZ",
+     "opcoes": [
+      {
+       "nome": "valor",
+       "descricao": "Quanto sacar em CHZ",
+       "obrigatoria": true
+      },
+      {
+       "nome": "endereco",
+       "descricao": "Carteira verificada de destino (obrigatório se você tiver mais de uma)",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "historico",
+     "descricao": "Seus últimos lançamentos e apostas em CHZ",
+     "opcoes": []
+    },
+    {
+     "nome": "painel",
+     "descricao": "Publica o painel da carteira CHZ em um canal (admin)",
+     "opcoes": [
+      {
+       "nome": "canal",
+       "descricao": "Canal do painel (padrão: canal atual)",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "admin ver",
+     "descricao": "Status, solvência e situação do watcher",
+     "opcoes": []
+    },
+    {
+     "nome": "admin ativar",
+     "descricao": "Liga ou desliga depósitos, apostas e saques em CHZ",
+     "opcoes": [
+      {
+       "nome": "ativo",
+       "descricao": "Ligado ou desligado",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "admin endereco",
+     "descricao": "Define a carteira que recebe os depósitos",
+     "opcoes": [
+      {
+       "nome": "carteira",
+       "descricao": "Endereço 0x... na Chiliz Chain",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "admin minimos",
+     "descricao": "Define mínimo de depósito, limites de aposta e mínimo de saque",
+     "opcoes": [
+      {
+       "nome": "deposito",
+       "descricao": "Depósito mínimo em CHZ",
+       "obrigatoria": false
+      },
+      {
+       "nome": "aposta-min",
+       "descricao": "Aposta mínima em CHZ",
+       "obrigatoria": false
+      },
+      {
+       "nome": "aposta-max",
+       "descricao": "Aposta máxima em CHZ",
+       "obrigatoria": false
+      },
+      {
+       "nome": "saque",
+       "descricao": "Saque mínimo em CHZ",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "admin multiplicadores",
+     "descricao": "Quanto paga placar exato e acerto de vencedor em CHZ",
+     "opcoes": [
+      {
+       "nome": "exato",
+       "descricao": "Multiplicador do placar exato (ex.: 5)",
+       "obrigatoria": false
+      },
+      {
+       "nome": "vencedor",
+       "descricao": "Multiplicador do vencedor (ex.: 1.8)",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "admin canal-logs",
+     "descricao": "Canal que recebe depósitos, saques e pedidos da fila",
+     "opcoes": [
+      {
+       "nome": "canal",
+       "descricao": "Canal de logs",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "admin depositos",
+     "descricao": "Lista os depósitos detectados",
+     "opcoes": [
+      {
+       "nome": "status",
+       "descricao": "Filtrar por situação",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "admin creditar",
+     "descricao": "Credita manualmente um depósito para um membro",
+     "opcoes": [
+      {
+       "nome": "hash",
+       "descricao": "Hash da transação (0x...)",
+       "obrigatoria": true
+      },
+      {
+       "nome": "membro",
+       "descricao": "Quem recebe o crédito",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "admin saques",
+     "descricao": "Mostra a fila de saques pendentes",
+     "opcoes": []
+    },
+    {
+     "nome": "admin pagar",
+     "descricao": "Marca um saque como pago",
+     "opcoes": [
+      {
+       "nome": "id",
+       "descricao": "ID do saque",
+       "obrigatoria": true
+      },
+      {
+       "nome": "hash",
+       "descricao": "Hash do pagamento (0x...)",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "admin recusar",
+     "descricao": "Recusa um saque e devolve o valor ao membro",
+     "opcoes": [
+      {
+       "nome": "id",
+       "descricao": "ID do saque",
+       "obrigatoria": true
+      },
+      {
+       "nome": "motivo",
+       "descricao": "Motivo da recusa",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "admin reembolsar",
+     "descricao": "Devolve apostas pendentes em CHZ (jogo cancelado, por exemplo)",
+     "opcoes": [
+      {
+       "nome": "jogo",
+       "descricao": "ID do jogo (vazio = todos os pendentes)",
+       "obrigatoria": false
+      },
+      {
+       "nome": "membro",
+       "descricao": "Só as apostas deste membro",
+       "obrigatoria": false
+      },
+      {
+       "nome": "motivo",
+       "descricao": "Motivo do reembolso",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "admin ajustar",
+     "descricao": "Ajuste manual de saldo em CHZ (correções)",
+     "opcoes": [
+      {
+       "nome": "membro",
+       "descricao": "Membro afetado",
+       "obrigatoria": true
+      },
+      {
+       "nome": "operacao",
+       "descricao": "Somar ou remover",
+       "obrigatoria": true
+      },
+      {
+       "nome": "valor",
+       "descricao": "Valor em CHZ",
+       "obrigatoria": true
+      },
+      {
+       "nome": "motivo",
+       "descricao": "Motivo do ajuste",
+       "obrigatoria": false
+      }
+     ]
+    }
+   ],
+   "opcoes": []
+  },
+  {
+   "modulo": "ajuda",
+   "nome": "ajuda",
+   "descricao": "Como usar o Palpito: palpites, pontuação, CHZ, loja, bingo e mais",
+   "equipe": false,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "tema",
+     "descricao": "Ir direto para um tema",
+     "obrigatoria": false
+    }
+   ]
+  },
+  {
+   "modulo": "ajuda",
+   "nome": "ajuda-staff",
+   "descricao": "Manual da equipe: rodadas, CHZ, eventos, bingo, tickets, loja e deploy",
+   "equipe": true,
+   "subcomandos": [],
+   "opcoes": []
+  },
+  {
+   "modulo": "estatisticas",
+   "nome": "estatisticas",
+   "descricao": "Estatísticas da comunidade: mais ativos, top pontos, eventos e palpites",
+   "equipe": false,
+   "subcomandos": [],
+   "opcoes": []
+  },
+  {
+   "modulo": "comunidade",
+   "nome": "perfil",
+   "descricao": "Seu perfil na comunidade: pontos, sequência, palpites, eventos e conquistas",
+   "equipe": false,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "membro",
+     "descricao": "Ver o perfil de outra pessoa",
+     "obrigatoria": false
+    }
+   ]
+  },
+  {
+   "modulo": "comunidade",
+   "nome": "conquistas",
+   "descricao": "Todas as conquistas, as que você já tem e quanto falta para as outras",
+   "equipe": false,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "membro",
+     "descricao": "Ver as conquistas de outra pessoa",
+     "obrigatoria": false
+    }
+   ]
+  },
+  {
+   "modulo": "comunidade",
+   "nome": "preferencias",
+   "descricao": "Lembretes por DM antes dos jogos e perfil público no site",
+   "equipe": false,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "lembretes",
+     "descricao": "Receber DM quando faltar pouco para um jogo sem palpite seu",
+     "obrigatoria": false
+    },
+    {
+     "nome": "perfil-no-site",
+     "descricao": "Ter uma página pública no site com seu perfil",
+     "obrigatoria": false
+    }
+   ]
+  },
+  {
+   "modulo": "comunidade",
+   "nome": "liga",
+   "descricao": "Ligas privadas: um ranking só seu e dos seus amigos, com os mesmos palpites",
+   "equipe": false,
+   "subcomandos": [
+    {
+     "nome": "criar",
+     "descricao": "Cria uma liga e te dá o código para convidar",
+     "opcoes": [
+      {
+       "nome": "nome",
+       "descricao": "Nome da liga",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "entrar",
+     "descricao": "Entra numa liga com o código que te passaram",
+     "opcoes": [
+      {
+       "nome": "codigo",
+       "descricao": "Código de 6 letras",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "ranking",
+     "descricao": "Ranking de uma liga sua",
+     "opcoes": [
+      {
+       "nome": "codigo",
+       "descricao": "Código da liga (vazio = sua primeira liga)",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "minhas",
+     "descricao": "Lista as ligas em que você está",
+     "opcoes": []
+    },
+    {
+     "nome": "sair",
+     "descricao": "Sai de uma liga",
+     "opcoes": [
+      {
+       "nome": "codigo",
+       "descricao": "Código da liga",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "apagar",
+     "descricao": "Apaga uma liga que você criou",
+     "opcoes": [
+      {
+       "nome": "codigo",
+       "descricao": "Código da liga",
+       "obrigatoria": true
+      }
+     ]
+    }
+   ],
+   "opcoes": []
+  },
+  {
+   "modulo": "comunidade",
+   "nome": "duelo",
+   "descricao": "Duelo 1x1: quem fizer mais pontos de palpite na rodada leva os pontos",
+   "equipe": false,
+   "subcomandos": [
+    {
+     "nome": "desafiar",
+     "descricao": "Desafia alguém para a rodada aberta",
+     "opcoes": [
+      {
+       "nome": "membro",
+       "descricao": "Quem você quer desafiar",
+       "obrigatoria": true
+      },
+      {
+       "nome": "pontos",
+       "descricao": "Quanto cada um coloca",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "meus",
+     "descricao": "Seus duelos desta rodada e os últimos resultados",
+     "opcoes": []
+    }
+   ],
+   "opcoes": []
+  },
+  {
+   "modulo": "comunidade",
+   "nome": "tendencia",
+   "descricao": "O que a comunidade está palpitando em cada jogo da rodada",
+   "equipe": false,
+   "subcomandos": [],
+   "opcoes": []
+  },
+  {
+   "modulo": "comunidade",
+   "nome": "relampago",
+   "descricao": "Palpite relâmpago: pergunta rápida com botões, vale pontos para quem acertar",
+   "equipe": true,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "pergunta",
+     "descricao": "Ex.: Sai gol antes dos 30 minutos?",
+     "obrigatoria": true
+    },
+    {
+     "nome": "opcoes",
+     "descricao": "Separe por | (ex.: Sim | Não). Até 5. Vazio = Sim | Não",
+     "obrigatoria": false
+    },
+    {
+     "nome": "minutos",
+     "descricao": "Quanto tempo fica aberto (padrão 2)",
+     "obrigatoria": false
+    },
+    {
+     "nome": "pontos",
+     "descricao": "Pontos para quem acertar (padrão 5)",
+     "obrigatoria": false
+    }
+   ]
+  },
+  {
+   "modulo": "comunidade",
+   "nome": "comunidade-config",
+   "descricao": "Configura o resumo semanal e o bônus de sequência",
+   "equipe": true,
+   "subcomandos": [
+    {
+     "nome": "ver",
+     "descricao": "Mostra a configuração atual",
+     "opcoes": []
+    },
+    {
+     "nome": "canal-resumo",
+     "descricao": "Canal do resumo semanal (segunda, 12h)",
+     "opcoes": [
+      {
+       "nome": "canal",
+       "descricao": "Canal (vazio = desligar)",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "bonus-sequencia",
+     "descricao": "Pontos a cada 7 dias seguidos de participação (0 = desligado)",
+     "opcoes": [
+      {
+       "nome": "pontos",
+       "descricao": "Ex.: 10",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "resumo-agora",
+     "descricao": "Mostra o resumo da semana agora (só para você, ou publica no canal)",
+     "opcoes": [
+      {
+       "nome": "publicar",
+       "descricao": "Publicar no canal do resumo",
+       "obrigatoria": false
+      }
+     ]
+    }
+   ],
+   "opcoes": []
+  },
+  {
+   "modulo": "extras",
+   "nome": "missoes",
+   "descricao": "Suas 3 missões da semana e os prêmios em pontos",
+   "equipe": false,
+   "subcomandos": [],
+   "opcoes": []
+  },
+  {
+   "modulo": "extras",
+   "nome": "coringa",
+   "descricao": "Escolha o jogo coringa da rodada: o que seu palpite render nele vem em dobro na carteira",
+   "equipe": false,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "jogo",
+     "descricao": "Comece a digitar o nome de um time",
+     "obrigatoria": false
+    }
+   ]
+  },
+  {
+   "modulo": "extras",
+   "nome": "bolao-temporada",
+   "descricao": "Bolão da temporada: campeão, rebaixados e artilheiro",
+   "equipe": false,
+   "subcomandos": [
+    {
+     "nome": "palpitar",
+     "descricao": "Faz ou muda seu palpite (até a staff fechar)",
+     "opcoes": [
+      {
+       "nome": "campeao",
+       "descricao": "Quem vai ser campeão",
+       "obrigatoria": true
+      },
+      {
+       "nome": "rebaixado1",
+       "descricao": "1º time",
+       "obrigatoria": true
+      },
+      {
+       "nome": "rebaixado2",
+       "descricao": "2º time",
+       "obrigatoria": true
+      },
+      {
+       "nome": "rebaixado3",
+       "descricao": "3º time",
+       "obrigatoria": true
+      },
+      {
+       "nome": "rebaixado4",
+       "descricao": "4º time",
+       "obrigatoria": true
+      },
+      {
+       "nome": "artilheiro",
+       "descricao": "Nome do artilheiro (opcional)",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "ver",
+     "descricao": "Seu palpite e o que a comunidade escolheu",
+     "opcoes": []
+    },
+    {
+     "nome": "abrir",
+     "descricao": "Staff: abre uma edição nova",
+     "opcoes": [
+      {
+       "nome": "edicao",
+       "descricao": "Ex.: Brasileirão 2027",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "fechar",
+     "descricao": "Staff: trava os palpites (a temporada começou)",
+     "opcoes": []
+    },
+    {
+     "nome": "resultado",
+     "descricao": "Staff: informa o resultado oficial e paga quem acertou",
+     "opcoes": [
+      {
+       "nome": "campeao",
+       "descricao": "Campeão",
+       "obrigatoria": true
+      },
+      {
+       "nome": "rebaixado1",
+       "descricao": "1º time",
+       "obrigatoria": true
+      },
+      {
+       "nome": "rebaixado2",
+       "descricao": "2º time",
+       "obrigatoria": true
+      },
+      {
+       "nome": "rebaixado3",
+       "descricao": "3º time",
+       "obrigatoria": true
+      },
+      {
+       "nome": "rebaixado4",
+       "descricao": "4º time",
+       "obrigatoria": true
+      },
+      {
+       "nome": "artilheiro",
+       "descricao": "Artilheiro (opcional)",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "premios",
+     "descricao": "Staff: quanto vale cada acerto",
+     "opcoes": [
+      {
+       "nome": "campeao",
+       "descricao": "Pontos por acertar o campeão",
+       "obrigatoria": true
+      },
+      {
+       "nome": "rebaixado",
+       "descricao": "Pontos por rebaixado certo",
+       "obrigatoria": true
+      },
+      {
+       "nome": "artilheiro",
+       "descricao": "Pontos por acertar o artilheiro",
+       "obrigatoria": true
+      }
+     ]
+    }
+   ],
+   "opcoes": []
+  },
+  {
+   "modulo": "extras",
+   "nome": "meu-time",
+   "descricao": "Escolha seu time do coração e entre na disputa das torcidas",
+   "equipe": false,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "time",
+     "descricao": "Comece a digitar",
+     "obrigatoria": true
+    }
+   ]
+  },
+  {
+   "modulo": "extras",
+   "nome": "torcidas",
+   "descricao": "Qual torcida da comunidade palpita melhor",
+   "equipe": false,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "periodo",
+     "descricao": "Padrão: temporada",
+     "obrigatoria": false
+    }
+   ]
+  },
+  {
+   "modulo": "extras",
+   "nome": "indicacao",
+   "descricao": "Indicação premiada: quem trouxe gente nova ganha pontos",
+   "equipe": false,
+   "subcomandos": [
+    {
+     "nome": "quem-me-indicou",
+     "descricao": "Diga quem te convidou (vale até 14 dias depois de entrar)",
+     "opcoes": [
+      {
+       "nome": "membro",
+       "descricao": "Quem te convidou",
+       "obrigatoria": true
+      }
+     ]
+    },
+    {
+     "nome": "minhas",
+     "descricao": "Quem você indicou e o que já rendeu",
+     "opcoes": []
+    }
+   ],
+   "opcoes": []
+  },
+  {
+   "modulo": "extras",
+   "nome": "economia",
+   "descricao": "Staff: de onde os pontos vêm e para onde vão",
+   "equipe": true,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "dias",
+     "descricao": "Período (padrão 7)",
+     "obrigatoria": false
+    }
+   ]
+  },
+  {
+   "modulo": "extras",
+   "nome": "relatorio-mes",
+   "descricao": "Staff: crescimento, retenção e eventos de um mês",
+   "equipe": true,
+   "subcomandos": [],
+   "opcoes": [
+    {
+     "nome": "mes",
+     "descricao": "AAAA-MM (padrão: mês passado)",
+     "obrigatoria": false
+    }
+   ]
+  },
+  {
+   "modulo": "extras",
+   "nome": "equipe",
+   "descricao": "Administração: canais, prêmios, backup e times",
+   "equipe": true,
+   "subcomandos": [
+    {
+     "nome": "ver",
+     "descricao": "Mostra tudo o que está configurado",
+     "opcoes": []
+    },
+    {
+     "nome": "canais",
+     "descricao": "Canais da equipe (relatório e alertas), do backup e dos avisos ao vivo",
+     "opcoes": [
+      {
+       "nome": "equipe",
+       "descricao": "Relatório mensal e alertas",
+       "obrigatoria": false
+      },
+      {
+       "nome": "backup",
+       "descricao": "Recebe o arquivo do banco todo dia (canal PRIVADO)",
+       "obrigatoria": false
+      },
+      {
+       "nome": "ao-vivo",
+       "descricao": "Avisos de gol e fim de jogo",
+       "obrigatoria": false
+      },
+      {
+       "nome": "limpar",
+       "descricao": "Desliga os canais não informados",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "premios",
+     "descricao": "Prêmios das missões e da indicação, e o jogo coringa",
+     "opcoes": [
+      {
+       "nome": "missao",
+       "descricao": "Pontos por missão (0 = sem prêmio)",
+       "obrigatoria": false
+      },
+      {
+       "nome": "indicacao",
+       "descricao": "Pontos por indicação (0 = desligado)",
+       "obrigatoria": false
+      },
+      {
+       "nome": "coringa",
+       "descricao": "Jogo coringa ligado",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "zebra",
+     "descricao": "Bônus para quem ganha Pimentinhas apostando no resultado que pouca gente escolheu",
+     "opcoes": [
+      {
+       "nome": "limiar",
+       "descricao": "% máx. de palpites no resultado (ex.: 25). 0 = desligado",
+       "obrigatoria": true
+      },
+      {
+       "nome": "multiplicador",
+       "descricao": "Bônus = aposta × este número (padrão 1)",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "cargo-time",
+     "descricao": "Cargo dado a quem escolhe um time em /meu-time",
+     "opcoes": [
+      {
+       "nome": "time",
+       "descricao": "Time",
+       "obrigatoria": true
+      },
+      {
+       "nome": "cargo",
+       "descricao": "Cargo (vazio = remover)",
+       "obrigatoria": false
+      }
+     ]
+    },
+    {
+     "nome": "backup",
+     "descricao": "Faz um backup do banco agora",
+     "opcoes": []
+    }
+   ],
+   "opcoes": []
+  },
+  {
+   "modulo": "manutencao",
+   "nome": "modo-manutencao",
+   "descricao": "Liga ou desliga o modo manutenção do bot (apenas owner)",
+   "equipe": true,
+   "subcomandos": [
+    {
+     "nome": "ligar",
+     "descricao": "Pausa comandos, botões, mensagens automáticas e API",
+     "opcoes": []
+    },
+    {
+     "nome": "desligar",
+     "descricao": "Volta o bot ao funcionamento normal",
+     "opcoes": []
+    }
+   ],
+   "opcoes": []
+  }
+ ]
+}

@@ -167,3 +167,39 @@ async function marcarRodadaFechadaNoCanal(client, rodada, config) {
         // mensagem original pode ter sido apagada
     }
 }
+/**
+ * Reescreve o texto da mensagem da rodada aberta (oficial e servidores) com o modelo atual.
+ * Usado ao ligar o bot, para mensagens publicadas por uma versão anterior (ex.: texto de CHZ fora do servidor do CHZ).
+ */
+async function atualizarTextoRodada(client, rodada) {
+    if (!rodada || rodada.status !== 'aberta')
+        return 0;
+    const partidas = rodadaService_1.rodadaService.getPartidasRodada(rodada.id);
+    if (!partidas.length)
+        return 0;
+    const alvos = publicacoes(rodada.id).filter((p) => !p.fechada).map((p) => ({ guildId: p.guild_id, channelId: p.channel_id, messageId: p.message_id }));
+    if (rodada.message_id && rodada.channel_id)
+        alvos.push({ guildId: rodada.guild_id, channelId: rodada.channel_id, messageId: rodada.message_id });
+    let n = 0;
+    for (const a of alvos) {
+        try {
+            const config = configService_1.configService.getOrCreate(a.guildId);
+            const lotes = (0, builders_1.packEmbedsForDiscordMessages)((0, builders_1.buildRodadaEmbeds)(rodada, partidas, config));
+            if (lotes.length !== 1)
+                continue; // rodada em várias mensagens: deixa como está
+            const ch = await client.channels.fetch(a.channelId);
+            const m = await ch.messages.fetch(a.messageId);
+            const cargoId = a.guildId === liga_1.ligaId() ? configService_1.configService.getCargoPalpitesId(config) : config.cargo_palpites_id ?? null;
+            await m.edit({
+                content: (0, builders_1.buildMensagemAberturaRodada)(rodada, partidas.length, config, cargoId),
+                embeds: lotes[0],
+                components: (0, builders_1.buildRodadaComponents)(rodada.id, { chz: liga_1.ehChz(a.guildId) }),
+                allowedMentions: { parse: [] },
+            });
+            n++;
+        }
+        catch { /* mensagem apagada ou sem acesso */ }
+    }
+    return n;
+}
+exports.atualizarTextoRodada = atualizarTextoRodada;

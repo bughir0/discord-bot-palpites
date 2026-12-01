@@ -417,6 +417,16 @@ exports.servidoresModule = {
         catch (e) {
             logger_1.log.error('[palpito] Configuração inicial do servidor oficial falhou:', e);
         }
+        // Atualiza o texto da rodada aberta publicado por versões anteriores (ex.: CHZ fora do servidor do CHZ).
+        try {
+            const r = rodadaService_1.rodadaService.getRodadaAberta(L.ligaId());
+            const n = await (0, publicarRodada_1.atualizarTextoRodada)(client, r);
+            if (n)
+                logger_1.log.info(`[palpito] Texto da rodada aberta atualizado em ${n} mensagem(ns).`);
+        }
+        catch (e) {
+            logger_1.log.warn('[palpito] Não atualizei o texto da rodada:', e?.message ?? e);
+        }
         client.on(discord_js_1.Events.GuildCreate, async (guild) => {
             try {
                 const novo = !L.db().prepare(`SELECT 1 FROM servidores WHERE guild_id = ?`).get(guild.id);

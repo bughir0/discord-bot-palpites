@@ -41,7 +41,8 @@ function numeros(guildId) {
 /* ------------------------------------------------------------------ membros */
 function temasMembro(guildId) {
     const n = numeros(guildId);
-    const chz = n.chz;
+    const aquiChz = require("../../services/liga").ehChz(guildId);
+    const chz = aquiChz ? n.chz : null;
     return [
         {
             id: 'inicio',
@@ -52,7 +53,7 @@ function temasMembro(guildId) {
                 'O Palpito é o bot de palpites do Brasileirão do servidor. A cada rodada ele publica os jogos e você crava o placar antes do apito.',
                 '',
                 '**O que dá para fazer**',
-                '⚽ Palpitar nos jogos (grátis, com Pimentinhas ou com CHZ/Fan Token)',
+                aquiChz ? '⚽ Palpitar nos jogos (grátis, com Pimentinhas ou com CHZ/Fan Token)' : '⚽ Palpitar nos jogos (grátis ou com Pimentinhas)',
                 '🏆 Subir no ranking da rodada e da temporada',
                 '🛍️ Trocar pontos na loja · 🎟️ Jogar o bingo · 🎮 Participar de quizzes e eventos',
                 '🎮 **Sem comandos:** procure a mensagem **Central do Palpito** no servidor e use os botões.',
@@ -71,9 +72,9 @@ function temasMembro(guildId) {
             titulo: 'Como palpitar',
             resumo: 'Os três botões da rodada, passo a passo',
             texto: [
-                'Na mensagem **PALPITES — Nª RODADA** há três botões. O placar que você crava vale para os três.',
+                aquiChz ? 'Na mensagem **PALPITES — Nª RODADA** há três botões. O placar que você crava vale para os três.' : 'Na mensagem **PALPITES — Nª RODADA** há dois botões. O placar que você crava vale para os dois.',
                 '',
-                '**1.** Toque no modo: 💰 **Palpito CHZ/Fan Token**, 🌶️ **Palpito Pimentinhas** ou ⚽ **Palpito Grátis**.',
+                aquiChz ? '**1.** Toque no modo: 💰 **Palpito CHZ/Fan Token**, 🌶️ **Palpito Pimentinhas** ou ⚽ **Palpito Grátis**.' : '**1.** Toque no modo: 🌶️ **Palpito Pimentinhas** ou ⚽ **Palpito Grátis**.',
                 '**2.** Escolha o jogo na lista (só você vê a resposta).',
                 '**3.** Digite os gols de cada time e confirme.',
                 '',
@@ -365,7 +366,9 @@ function temasStaff(guildId) {
 }
 /* ------------------------------------------------------------------ resposta */
 function montar(tipo, guildId, temaId) {
-    const temas = tipo === 'staff' ? temasStaff(guildId) : temasMembro(guildId);
+    // CHZ só existe no servidor do CHZ: nos outros, o tema nem aparece.
+    const aquiChz = require("../../services/liga").ehChz(guildId);
+    const temas = (tipo === 'staff' ? temasStaff(guildId) : temasMembro(guildId)).filter((t) => aquiChz || t.id !== 'chz');
     const tema = temas.find((t) => t.id === temaId) ?? temas[0];
     const embed = new discord_js_1.EmbedBuilder()
         .setColor(COR)

@@ -347,7 +347,7 @@ function telaRodada() {
                 r ? `Rodada atual: **${r.numero_rodada}ª** (${r.status === 'aberta' ? 'palpites abertos' : 'palpites fechados'}).` : 'Ainda não há rodada aberta.',
                 '',
                 '**1.** Abra a mensagem da rodada no botão abaixo.',
-                '**2.** Toque em ⚽ **Palpito Grátis** (ou 🌶️ Pimentinhas / 💰 CHZ).',
+                require("../../services/liga").ehChz(require("../../services/liga").guildDoContexto()) ? '**2.** Toque em ⚽ **Palpito Grátis** (ou 🌶️ Pimentinhas / 💰 CHZ).' : '**2.** Toque em ⚽ **Palpito Grátis** (ou 🌶️ Pimentinhas).',
                 '**3.** Escolha o jogo, digite os gols e confirme.',
                 '',
                 'Cada jogo fecha no apito inicial. Dá para editar até lá.',

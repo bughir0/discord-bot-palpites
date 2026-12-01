@@ -53,13 +53,24 @@ function applyTeamBranding(embed, partida) {
     }
     return embed;
 }
+/** O servidor desta configuração é o do CHZ? (liga pública: CHZ só existe num servidor) */
+function temChz(config) {
+    try {
+        return require("../services/liga").ehChz(config?.guild_id);
+    }
+    catch {
+        return true;
+    }
+}
+exports.temChz = temChz;
 function buildRodadaIntro(partidas, config, _rodada) {
+    const chz = temChz(config);
     return (`**${partidas.length} jogos** abertos para palpite nesta rodada.\n\n` +
-        `> Clique em **Palpito CHZ/Fan Token**, **Palpito Pimentinhas** ou **Palpito Grátis**\n` +
+        (chz ? `> Clique em **Palpito CHZ/Fan Token**, **Palpito Pimentinhas** ou **Palpito Grátis**\n` : `> Clique em **Palpito Pimentinhas** ou **Palpito Grátis**\n`) +
         `> 🎯 Placar exato · **${config.pontos_exato} pts**\n` +
         `> ✅ Vencedor/empate · **${config.pontos_vencedor} pt**\n` +
         `> 🌶️ Pimentinhas · **${config.aposta_mult_exato ?? 3}x** exato · **${config.aposta_mult_vencedor ?? 2}x** vencedor\n` +
-        `> 💰 CHZ/Fan Token · aposta com saldo em CHZ da carteira\n\n` +
+        (chz ? `> 💰 CHZ/Fan Token · aposta com saldo em CHZ da carteira\n\n` : `\n`) +
         `_Palpites encerram no horário de cada partida. Dúvidas? Use \`/ajuda\`._\n\n`);
 }
 function buildPartidaLinhaCompact(partida) {
@@ -202,13 +213,16 @@ function buildMensagemAberturaRodada(rodada, totalJogos, config, cargoId) {
     const linhaResultados = canalResultadosId
         ? `📣 **Resultados** serão publicados em <#${canalResultadosId}>.\n\n`
         : '';
+    const chz = temChz(config);
     const linhaPalpites = `**Partidas abertas — vamos palpitar!** 👇\n` +
-        `_Use **Palpito CHZ/Fan Token**, **Palpito Pimentinhas**, **Palpito Grátis** ou \`/palpite\` / \`/pimentinhas\` / \`/chz apostar\`._\n\n`;
+        (chz
+            ? `_Use **Palpito CHZ/Fan Token**, **Palpito Pimentinhas**, **Palpito Grátis** ou \`/palpite\` / \`/pimentinhas\` / \`/chz apostar\`._\n\n`
+            : `_Use **Palpito Pimentinhas**, **Palpito Grátis** ou \`/palpite\` / \`/pimentinhas\`._\n\n`);
     return (`🏆 **${rodada.numero_rodada}ª RODADA ABERTA!**\n\n` +
         `⚽ **${totalJogos} partidas** liberadas para palpite!\n` +
         `🎯 Placar exato · **${config.pontos_exato} pts** · ✅ Vencedor/empate · **${config.pontos_vencedor} pt**\n` +
         `🌶️ Pimentinhas · **${config.aposta_mult_exato ?? 3}x** exato · **${config.aposta_mult_vencedor ?? 2}x** vencedor\n` +
-        `💰 CHZ/Fan Token · aposta com saldo em CHZ\n\n` +
+        (chz ? `💰 CHZ/Fan Token · aposta com saldo em CHZ\n\n` : `\n`) +
         linhaResultados +
         linhaPalpites +
         '❓ Primeira vez? Use `/ajuda` para ver o passo a passo.\n\n' +

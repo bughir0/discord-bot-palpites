@@ -457,6 +457,22 @@ async function clicar(nome, uid, opts) {
     conferir('Central publicada', enviadosOf.some((p) => JSON.stringify(p.embeds?.map((e) => (e.toJSON ? e.toJSON() : e))).includes('Central do Palpito')));
     conferir('roda uma vez só', (await servDono.configurarOficialInicial(clienteOf)) === null);
 
+    console.log('\nCHZ só no servidor do CHZ (texto da rodada e ajuda)');
+    const bld = req('embeds/builders');
+    const rodadaT = rs.getRodadaById(db.prepare(`SELECT MAX(id) AS id FROM rodadas`).get().id);
+    const partT = rs.getPartidasRodada(rodadaT.id);
+    const textoDe = (gid) => {
+        const cfgT = cfgS.getOrCreate(gid);
+        return bld.buildMensagemAberturaRodada(rodadaT, partT.length, cfgT, null) + JSON.stringify(bld.buildRodadaEmbeds(rodadaT, partT, cfgT).map((e) => e.toJSON()));
+    };
+    conferir('servidor oficial sem CHZ no texto da rodada', !/CHZ/.test(textoDe(OF)), L.chzId() === g ? 'CHZ fica na comunidade' : '');
+    conferir('servidor do CHZ com CHZ no texto da rodada', /CHZ/.test(textoDe(g)));
+    const ajudaMod = req('modules/ajuda/module');
+    const ajudaCmd = ajudaMod.ajudaModule.commands.find((c) => c.data.name === 'ajuda');
+    const respAjuda = async (gid) => { let r; await ajudaCmd.execute({ guildId: gid, options: { getString: () => null }, reply: async (p) => { r = p; } }); return JSON.stringify(r.components.map((c) => c.toJSON())) + JSON.stringify(r.embeds.map((e) => e.toJSON())); };
+    conferir('ajuda sem tema de CHZ fora do servidor do CHZ', !/CHZ/.test(await respAjuda(OF)));
+    conferir('ajuda com CHZ no servidor do CHZ', /CHZ/.test(await respAjuda(g)));
+
     console.log(`\n${passos - falhas}/${passos} passos ok${falhas ? `, ${falhas} falharam` : ''}.`);
     try {
         db.close();

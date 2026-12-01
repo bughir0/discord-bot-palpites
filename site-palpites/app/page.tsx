@@ -253,9 +253,6 @@ function Conteudo() {
 
       <footer className="gutter mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-linha py-8 text-sm text-giz-3" style={{ paddingBottom: 'calc(2rem + env(safe-area-inset-bottom, 0px))' }}>
         <span>{t.rodape}</span>
-        <a href="https://www.sapiensinteticos.com/" target="_blank" rel="noopener noreferrer" className="hover:text-giz">
-          sapiensinteticos.com
-        </a>
       </footer>
       <Toasts itens={toasts} />
     </MotionConfig>

@@ -49,13 +49,13 @@ export function Topo() {
   const t = TEXTOS[idiomaAtual()];
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#05110C]/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-5 sm:px-8">
-        <a href="/" className="flex items-center gap-2.5" aria-label={t.inicio}>
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-5 sm:px-8">
+        <a href="/" className="flex shrink-0 items-center gap-2.5" aria-label={t.inicio}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/palpito-icone.svg" alt="" className="h-8 w-8 rounded-full" />
           <span className="font-[family-name:var(--fonte-titulo)] text-2xl font-black tracking-tight">palpito</span>
         </a>
-        <nav className="hidden flex-1 items-center gap-5 whitespace-nowrap text-sm text-[#C0CAC3] xl:flex" aria-label={t.paginas}>
+        <nav className="hidden min-w-0 flex-1 items-center gap-4 whitespace-nowrap text-sm text-[#C0CAC3] xl:flex" aria-label={t.paginas}>
           {t.links.map((l) => (
             <a key={l.href} href={l.href} className="transition-colors hover:text-[#F2EFE6]">{l.rotulo}</a>
           ))}
@@ -91,9 +91,6 @@ export function Rodape() {
           <a href="/documentacao" className="hover:text-[#F2EFE6]">{t.links[7].rotulo}</a>
           <a href={SERVIDOR_OFICIAL} target="_blank" rel="noopener noreferrer" className="hover:text-[#F2EFE6]">{t.servidorOficial}</a>
         </nav>
-        <a href="https://www.sapiensinteticos.com/" target="_blank" rel="noopener noreferrer" className="hover:text-[#F2EFE6]">
-          sapiensinteticos.com
-        </a>
       </div>
     </footer>
   );

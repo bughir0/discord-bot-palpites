@@ -12,6 +12,29 @@ export type Atualizacao = { data: string; titulo: string; resumo: string; itens:
 
 export const ATUALIZACOES: Atualizacao[] = [
   {
+    data: "2026-12-01",
+    titulo: "Palpito CHZ/Fan Token agora é só no site",
+    resumo: "Tudo do CHZ saiu do Discord e foi para o site de palpites: apostar, depositar, ver saldo e histórico e sacar.",
+    itens: [
+      { titulo: "Conta CHZ no site", texto: "Nova área no site de palpites com saldo, endereço de depósito, confirmação pelo hash da transação, pedido de saque e histórico de apostas, depósitos e saques." },
+      { titulo: "Apostar em CHZ só pelo site", texto: "Escolha a aba CHZ/Fan Token nos jogos do site. O placar continua valendo para os três modos." },
+      { titulo: "Discord sem CHZ para os membros", texto: "A mensagem da rodada, a Central e o /ajuda mostram só o Palpito Grátis e o Palpito Pimentinhas. Os comandos de CHZ levam para o site." },
+      { titulo: "Nada muda no seu saldo", texto: "Saldo, apostas em aberto e saques na fila continuam os mesmos." },
+      { equipe: true, comando: "/chz admin saques", titulo: "Saques continuam com a equipe no Discord", texto: "O pedido feito no site chega no canal de logs do CHZ com os botões de pagar e recusar, como antes. O /chz painel agora mostra o link da Conta CHZ." },
+    ],
+    en: {
+      titulo: "Palpito CHZ/Fan Token is now site only",
+      resumo: "Everything CHZ moved from Discord to the predictions site: betting, deposits, balance and history, and withdrawals.",
+      itens: [
+        { titulo: "CHZ account on the site", texto: "A new area on the predictions site with your balance, the deposit address, confirmation by transaction hash, withdrawal requests and the history of bets, deposits and withdrawals." },
+        { titulo: "CHZ bets only on the site", texto: "Pick the CHZ/Fan Token tab in the site's games. The score you predict still counts for all three modes." },
+        { titulo: "No CHZ on Discord for members", texto: "The round message, the Hub and /ajuda show only Free and Pimentinhas. The CHZ commands point to the site." },
+        { titulo: "Nothing changes in your balance", texto: "Your balance, open bets and queued withdrawals stay the same." },
+        { titulo: "Withdrawals stay with the staff on Discord", texto: "A request made on the site reaches the CHZ log channel with the pay and reject buttons, as before. /chz painel now shows the CHZ account link." },
+      ],
+    },
+  },
+  {
     data: "2026-11-30",
     titulo: "Palpito em qualquer servidor",
     resumo: "O bot ficou público: qualquer servidor pode adicionar o Palpito e jogar a mesma liga.",

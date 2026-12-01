@@ -9,6 +9,7 @@ import { MeusPalpites, Regras, SecaoCarteira, SecaoRanking, Vazio } from '@/comp
 import { Toasts, type ToastMsg } from '@/components/Toast';
 import * as api from '@/lib/api';
 import { carteirasDemo, estadoDemo, rankingDemo } from '@/lib/demo';
+import { ContaChz } from '@/components/ContaChz';
 import { IdiomaProvider, useIdioma, useT } from '@/lib/i18n';
 import { TEXTOS, idiomaAtual } from '@/lib/textos';
 import type { Carteira, Estado, Modo } from '@/lib/types';
@@ -46,6 +47,7 @@ function Conteudo() {
   const [etapa, setEtapa] = useState<0 | 1 | 2 | 3>(0);
   const [toasts, setToasts] = useState<ToastMsg[]>([]);
   const [temMetamask, setTemMetamask] = useState(false);
+  const [versaoChz, setVersaoChz] = useState(0);
   const idToast = useRef(0);
 
   const avisar = useCallback((texto: string, erro = false) => {
@@ -117,6 +119,16 @@ function Conteudo() {
     })();
   }, [avisar, carregarCarteiras]);
 
+  /** Saldo mudou na Conta CHZ (depósito ou saque): atualiza o saldo mostrado nos jogos. */
+  const atualizarEstado = useCallback(async () => {
+    if (demo) return;
+    try {
+      setEstado(await api.carregarEstado());
+    } catch {
+      /* fica o estado anterior */
+    }
+  }, [demo]);
+
   const trocarModo = (m: Modo) => {
     setModo(m);
     api.lembrarModo(m);
@@ -160,6 +172,7 @@ function Conteudo() {
     try {
       const novo = await api.enviarPalpite({ modo, rodadaId: estado.rodada.id, partidaId: partida.partidaId, mandante, visitante, valor });
       setEstado(novo);
+      if (modo === 'chz') setVersaoChz((v) => v + 1);
       if (!silencioso) {
         acender([partida.partidaId]);
         avisar(t.cravado(placar));
@@ -199,6 +212,7 @@ function Conteudo() {
       const r = await api.verificarCarteira(conta, assinatura);
       setCarteiras(r.carteiras);
       setEtapa(3);
+      setVersaoChz((v) => v + 1);
       avisar(t.carteiraVerificada);
     } catch (e) {
       const err = e as { code?: number; message?: string };
@@ -247,6 +261,7 @@ function Conteudo() {
           <MeusPalpites estado={estado} />
           <SecaoRanking logado={Boolean(estado)} carregar={carregarRanking} />
           <SecaoCarteira logado={Boolean(estado)} carteiras={carteiras} etapa={etapa} temMetamask={temMetamask} onVerificar={verificar} onRemover={remover} />
+          <ContaChz logado={Boolean(estado)} demo={demo} versao={versaoChz} avisar={avisar} onSaldo={atualizarEstado} />
           <Regras estado={estado} />
         </div>
       </main>

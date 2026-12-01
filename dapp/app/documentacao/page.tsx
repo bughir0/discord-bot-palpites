@@ -137,7 +137,7 @@ function ConteudoPt() {
           linhas={[
             [<>⚽ Palpito Grátis</>, <>Só o placar. Acertou, ganha pontos. Comando: <C>/palpite</C>.</>],
             [<>🌶️ Palpito Pimentinhas</>, <>Você coloca pontos da carteira no palpite. Acertou, recebe multiplicado; errou, perde o que colocou. Comando: <C>/pimentinhas</C>.</>],
-            [<>💰 Palpito CHZ/Fan Token</>, <>Aposta em CHZ na Chiliz Chain, com carteira verificada. Comando: <C>/chz apostar</C>.</>],
+            [<>💰 Palpito CHZ/Fan Token</>, <>Aposta em CHZ na Chiliz Chain, com carteira verificada. <strong>Só no site de palpites</strong> (aba CHZ/Fan Token dos jogos).</>],
           ]}
         />
         <ul>
@@ -232,11 +232,12 @@ function ConteudoPt() {
       </Bloco>
 
       <Bloco id="chz" titulo="CHZ e carteira">
+        <p>Desde 01/12/2026 o CHZ/Fan Token fica <strong>só no site de palpites</strong>. No Discord não há mais botão nem comandos de CHZ para os membros.</p>
         <ol className="list-decimal space-y-2 pl-5">
           <li><strong>Verifique sua carteira (uma vez):</strong> no site de palpites, entre com o Discord, vá em Minha carteira, conecte a MetaMask e assine a mensagem. A assinatura não move fundos.</li>
-          <li><strong>Deposite</strong> CHZ da carteira verificada para o endereço mostrado no painel CHZ. Para acelerar, use Confirmar depósito com o hash da transação.</li>
-          <li><strong>Aposte</strong> pelo botão 💰 da rodada ou <C>/chz apostar</C>.</li>
-          <li><strong>Saque</strong> com <C>/chz sacar</C>. A equipe paga na sua carteira verificada e avisa por DM.</li>
+          <li><strong>Deposite</strong> CHZ da carteira verificada para o endereço mostrado em <strong>Conta CHZ</strong>, no site. Para acelerar, cole o hash da transação em Confirmar.</li>
+          <li><strong>Aposte</strong> na aba CHZ/Fan Token dos jogos, no site.</li>
+          <li><strong>Saque</strong> em Conta CHZ. A equipe paga na sua carteira verificada e avisa por DM.</li>
         </ol>
         <p>⚠️ Não envie de corretora nem do app Socios: o bot reconhece o depósito pela carteira de origem. Ninguém da equipe vai pedir senha ou frase de recuperação.</p>
       </Bloco>
@@ -363,7 +364,7 @@ function ConteudoEn() {
           linhas={[
             [<>⚽ Free</>, <>Just the score. Get it right, earn points. Command: <C>/palpite</C>.</>],
             [<>🌶️ Pimentinhas</>, <>You put points from your wallet on the prediction. Get it right and you get them back multiplied; get it wrong and you lose what you put in. Command: <C>/pimentinhas</C>.</>],
-            [<>💰 CHZ/Fan Token</>, <>A bet in CHZ on the Chiliz Chain, with a verified wallet. Command: <C>/chz apostar</C>.</>],
+            [<>💰 CHZ/Fan Token</>, <>A bet in CHZ on the Chiliz Chain, with a verified wallet. <strong>Only on the predictions site</strong> (the games&apos; CHZ/Fan Token tab).</>],
           ]}
         />
         <ul>
@@ -458,11 +459,12 @@ function ConteudoEn() {
       </Bloco>
 
       <Bloco id="chz" titulo="CHZ and wallet">
+        <p>Since 12/01/2026, CHZ/Fan Token lives <strong>only on the predictions site</strong>. On Discord there are no more CHZ buttons or commands for members.</p>
         <ol className="list-decimal space-y-2 pl-5">
           <li><strong>Verify your wallet (once):</strong> on the predictions site, log in with Discord, go to Minha carteira (My wallet), connect MetaMask and sign the message. Signing does not move any funds.</li>
-          <li><strong>Deposit</strong> CHZ from your verified wallet to the address shown in the CHZ panel. To speed things up, use Confirmar depósito (Confirm deposit) with the transaction hash.</li>
-          <li><strong>Bet</strong> with the round&apos;s 💰 button or <C>/chz apostar</C>.</li>
-          <li><strong>Withdraw</strong> with <C>/chz sacar</C>. The staff pays out to your verified wallet and lets you know by DM.</li>
+          <li><strong>Deposit</strong> CHZ from your verified wallet to the address shown in the <strong>CHZ account</strong> on the site. To speed things up, paste the transaction hash under Confirm.</li>
+          <li><strong>Bet</strong> in the games&apos; CHZ/Fan Token tab on the site.</li>
+          <li><strong>Withdraw</strong> in the CHZ account. The staff pays out to your verified wallet and lets you know by DM.</li>
         </ol>
         <p>⚠️ Don&apos;t send from an exchange or from the Socios app: the bot recognizes deposits by the sending wallet. Nobody on the staff will ever ask for your password or recovery phrase.</p>
       </Bloco>

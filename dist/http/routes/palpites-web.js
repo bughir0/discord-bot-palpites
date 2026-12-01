@@ -14,6 +14,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.registerPalpitesWebRoutes = registerPalpitesWebRoutes;
+exports._interno = { montarContaChz: (...x) => montarContaChz(...x) };
 const node_fs_1 = __importDefault(require("node:fs"));
 const node_path_1 = __importDefault(require("node:path"));
 const config_1 = require("../../config");
@@ -309,6 +310,48 @@ function montarPublico() {
     publicoCache = { dados, exp: Date.now() + 60 * 1000 };
     return dados;
 }
+const chz_service = () => require("../../modules/chz/service");
+/** Tudo da conta CHZ de um membro para o site: saldo, endereço de depósito, limites e histórico. */
+function montarContaChz(user) {
+    const S = chz_store_1;
+    const A = chz_amount_1;
+    const config = S.getConfig();
+    const nomes = new Map();
+    const nomeJogo = (rodadaId, partidaId) => {
+        const k = `${rodadaId}:${partidaId}`;
+        if (!nomes.has(k)) {
+            const p = (0, database_1.getDb)().prepare(`SELECT time_mandante, time_visitante FROM partidas_rodada WHERE rodada_id = ? AND partida_id = ?`).get(rodadaId, partidaId);
+            nomes.set(k, p ? `${p.time_mandante} x ${p.time_visitante}` : `Jogo ${partidaId}`);
+        }
+        return nomes.get(k);
+    };
+    return {
+        ok: true,
+        ativo: Boolean(config.enabled),
+        rede: config_1.env.chzNetworkName,
+        saldo: A.formatChz(S.getBalance(user.id)),
+        saldoLabel: A.formatChzLabel(S.getBalance(user.id)),
+        enderecoDeposito: S.depositAddress(config) ?? null,
+        depositoMin: A.formatChzLabel(config.min_deposit_wei ?? 0n),
+        saqueMin: A.formatChzLabel(config.withdraw_min_wei ?? 0n),
+        apostaMin: A.formatChz(config.bet_min_wei),
+        apostaMax: A.formatChz(config.bet_max_wei),
+        multExato: config.mult_exato,
+        multVencedor: config.mult_vencedor,
+        carteiras: S.listUserAddresses(user.id),
+        saquePendente: S.countPendingWithdrawals(user.id) > 0,
+        apostas: chz_bets_1.listUserBets(user.id, 10).map((b) => ({
+            id: b.id, jogo: nomeJogo(b.rodada_id, b.partida_id), valor: A.formatChzLabel(b.amount_wei),
+            premio: b.payout_wei ? A.formatChzLabel(b.payout_wei) : null, status: b.status, quando: b.created_at ?? null,
+        })),
+        depositos: S.listUserDeposits(user.id, 5).map((d) => ({
+            id: d.id, valor: A.formatChzLabel(d.amount_wei), status: d.status, hash: d.tx_hash, quando: d.created_at ?? null,
+        })),
+        saques: S.listUserWithdrawals(user.id, 5).map((w) => ({
+            id: w.id, valor: A.formatChzLabel(w.amount_wei), status: w.status, destino: w.to_address, hash: w.tx_hash ?? null, nota: w.note ?? null, quando: w.created_at ?? null,
+        })),
+    };
+}
 function placarValido(n) {
     return Number.isInteger(n) && n >= 0 && n <= 20;
 }
@@ -568,6 +611,57 @@ function registerPalpitesWebRoutes(fastify) {
             const r = (0, verify_1.verificarAssinatura)(user, request.body?.address, request.body?.signature);
             logger_1.log.info(`[site] carteira verificada por ${user.id}` + (r.removidosDeOutros.length ? ` (removida de ${r.removidosDeOutros.length} outro(s) perfil(is))` : ''));
             return { ok: true, carteiras: (0, verify_1.listarCarteiras)(user.id) };
+        }
+        catch (error) {
+            return responderErro(reply, error);
+        }
+    });
+    /* ---------- Conta CHZ: saldo, depósito, saque e histórico (o CHZ fica só no site) ---------- */
+    fastify.get('/api/chz', async (request, reply) => {
+        try {
+            limitar(`ip:${request.ip}:get`, 60);
+            const user = await usuarioDoToken(request);
+            await exigirMembro(user.id, true);
+            return montarContaChz(user);
+        }
+        catch (error) {
+            return responderErro(reply, error);
+        }
+    });
+    fastify.post('/api/chz/confirmar', async (request, reply) => {
+        try {
+            limitar(`ip:${request.ip}:post`, 40);
+            const user = await usuarioDoToken(request);
+            limitar(`user:${user.id}:chz`, 10);
+            await exigirMembro(user.id, true);
+            const client = (0, discord_client_1.getHttpDiscordClient)();
+            const r = await chz_service().confirmByHash(client, { hash: String(request.body?.hash ?? '').trim(), userId: user.id });
+            logger_1.log.info(`[site] depósito CHZ confirmado por ${user.id}`);
+            return { ...montarContaChz(user), creditado: (0, chz_amount_1.formatChzLabel)(r.amount ?? 0n) };
+        }
+        catch (error) {
+            return responderErro(reply, error);
+        }
+    });
+    fastify.post('/api/chz/sacar', async (request, reply) => {
+        try {
+            limitar(`ip:${request.ip}:post`, 40);
+            const user = await usuarioDoToken(request);
+            limitar(`user:${user.id}:chz`, 10);
+            await exigirMembro(user.id, true);
+            let amountWei;
+            try {
+                amountWei = (0, chz_amount_1.parseChz)(String(request.body?.valor ?? '').trim());
+            }
+            catch (error) {
+                throw new HttpError(400, 'valor_invalido', error instanceof Error ? error.message : 'Valor em CHZ inválido.');
+            }
+            if (amountWei <= 0n)
+                throw new HttpError(400, 'valor_invalido', 'O valor precisa ser maior que zero.');
+            const client = (0, discord_client_1.getHttpDiscordClient)();
+            const w = await chz_service().requestWithdrawal(client, { userId: user.id, username: user.username, amountWei, address: String(request.body?.endereco ?? '').trim() || null });
+            logger_1.log.info(`[site] saque CHZ #${w.id} pedido por ${user.id}`);
+            return { ...montarContaChz(user), saque: w.id };
         }
         catch (error) {
             return responderErro(reply, error);

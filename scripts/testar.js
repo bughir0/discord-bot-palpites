@@ -30,7 +30,7 @@ process.chdir(pasta);
 Object.assign(process.env, {
     DISCORD_TOKEN: 'teste', DISCORD_CLIENT_ID: 'teste', API_FUTEBOL_KEY: 'teste', DATABASE_PATH: banco,
     DISCORD_GUILD_ID: process.env.DISCORD_GUILD_ID || '841972703651954688', PUBLIC_SITE_URL: 'https://palpito-discord.vercel.app',
-    LOG_CONSOLE_LEVEL: 'error', BOT_API_PORT: '0',
+    LOG_CONSOLE_LEVEL: 'error', BOT_API_PORT: '0', CHZ_DISCORD: '1',
 });
 
 const DIST = path.join(__dirname, '..', 'dist');
@@ -472,6 +472,60 @@ async function clicar(nome, uid, opts) {
     const respAjuda = async (gid) => { let r; await ajudaCmd.execute({ guildId: gid, options: { getString: () => null }, reply: async (p) => { r = p; } }); return JSON.stringify(r.components.map((c) => c.toJSON())) + JSON.stringify(r.embeds.map((e) => e.toJSON())); };
     conferir('ajuda sem tema de CHZ fora do servidor do CHZ', !/CHZ/.test(await respAjuda(OF)));
     conferir('ajuda com CHZ no servidor do CHZ', /CHZ/.test(await respAjuda(g)));
+
+    console.log('\nCHZ só no site');
+    process.env.CHZ_DISCORD = '0';
+    const CS = req('services/chzSite');
+    const msgSite = CS.MSG();
+    conferir('CHZ fora do Discord', CS.soNoSite() === true && L.chzNoDiscord(g) === false && L.ehChz(g) === true);
+    conferir('/chz de membro leva para o site', ['apostar', 'depositar', 'carteira', 'confirmar', 'sacar', 'historico'].every((sub) => L.bloqueio(cmd(g, 'chz', sub)) === msgSite));
+    const cmdAdmin = (sub) => ({ ...cmd(g, 'chz', sub), options: { getSubcommand: () => sub, getSubcommandGroup: () => 'admin' } });
+    conferir('equipe segue com /chz admin e /chz painel', L.bloqueio(cmdAdmin('saques')) === null && L.bloqueio(cmdAdmin('pagar')) === null && L.bloqueio(cmd(g, 'chz', 'painel')) === null);
+    conferir('botões de membro levam para o site', ['apostar-chz:1', 'select-aposta-chz:1', 'modal-aposta-chz:1:2', 'chz:bet', 'chz:deposit', 'chz:balance', 'chz:withdraw', 'chz:history', 'chz:confirm', 'chz:withdraw-modal'].every((id) => L.bloqueio(btn(g, id)) === msgSite));
+    conferir('botões de pagar/recusar saque seguem', L.bloqueio(btn(g, 'chz:wd-pay:1')) === null && L.bloqueio(btn(g, 'chz:wd-reject-modal:1')) === null);
+    conferir('mensagem tem o link do site', msgSite.includes('/palpites#conta-chz'));
+    conferir('servidor do CHZ sem CHZ no texto da rodada', !/CHZ/.test(textoDe(g)));
+    const botoesSite = JSON.stringify(bld.buildRodadaComponents(rodadaT.id, { chz: L.chzNoDiscord(g) }).map((r) => r.toJSON()));
+    conferir('rodada sem botão de CHZ no Discord', !botoesSite.includes('apostar-chz') && botoesSite.includes('palpitar:'));
+    conferir('ajuda do membro sem CHZ', !/CHZ/.test(await respAjuda(g)));
+    const uiChz = req('modules/chz/ui');
+    const painelSite = JSON.stringify(uiChz.buildPanelComponents().map((r) => r.toJSON())) + JSON.stringify(uiChz.buildPanelEmbed({}).toJSON());
+    conferir('painel do CHZ vira link para o site', painelSite.includes('conta-chz') && !painelSite.includes('chz:bet') && !painelSite.includes('chz:deposit'));
+    // Pelo site a aposta em CHZ continua valendo.
+    const chzStore = req('modules/chz/store');
+    const uidS = '900000000000000002';
+    chzStore.updateConfig({ enabled: 1 });
+    chzStore.credit(uidS, 50n * 10n ** 18n, 'ajuste', 'teste:site', 'tsite');
+    const saldoAntes = BigInt(chzStore.getBalance(uidS));
+    const aberta = partT.find((p) => req('services/pontuacao').partidaAbertaParaPalpite(p.status, p.data_realizacao_iso, p.processada));
+    if (aberta && rodadaT.status === 'aberta') {
+        let erroAposta = null;
+        try {
+            req('modules/chz/bets').registrarPalpiteComChz({ rodadaId: rodadaT.id, partidaId: aberta.partida_id, userId: uidS, username: 'tsite', mandante: 2, visitante: 1, amountWei: 2n * 10n ** 18n });
+        }
+        catch (e) {
+            erroAposta = e.message;
+        }
+        conferir('aposta em CHZ pelo site continua valendo', !erroAposta && BigInt(chzStore.getBalance(uidS)) === saldoAntes - 2n * 10n ** 18n, erroAposta ?? '');
+    }
+    const conta = req('http/routes/palpites-web')._interno.montarContaChz({ id: uidS, username: 'tsite' });
+    conferir('conta CHZ do site tem saldo, limites e histórico', conta.ok && typeof conta.saldoLabel === 'string' && Array.isArray(conta.apostas) && Array.isArray(conta.depositos) && Array.isArray(conta.saques) && typeof conta.saqueMin === 'string' && (!aberta || rodadaT.status !== 'aberta' || conta.apostas.length >= 1), JSON.stringify(conta).slice(0, 160));
+    // Aviso único no servidor do CHZ, sem mexer em apostas.
+    const pendAntes = db.prepare(`SELECT COUNT(*) AS n FROM chz_bets WHERE status = 'pending'`).get().n;
+    const enviadosCanal = [];
+    const clienteSite = {
+        users: { fetch: async () => ({ send: async () => null }) },
+        channels: { fetch: async (id) => ({ isSendable: () => true, isTextBased: () => true, send: async (pl) => { enviadosCanal.push([id, pl]); return { id: 'm' }; } }) },
+    };
+    L.definir('chz_site_avisado', null);
+    await req('modules/chz/module').avisarChzNoSite(clienteSite);
+    const temCanal = enviadosCanal.length > 0;
+    conferir('aviso no servidor do CHZ com link do site', !temCanal || (!!L.defs().chz_site_avisado && JSON.stringify(enviadosCanal[0][1].embeds[0].toJSON()).includes('site')), temCanal ? '' : 'sem canal configurado nesta cópia do banco');
+    const qtd = enviadosCanal.length;
+    await req('modules/chz/module').avisarChzNoSite(clienteSite);
+    conferir('não repete o aviso ao religar', enviadosCanal.length === qtd);
+    conferir('apostas em aberto não foram mexidas', db.prepare(`SELECT COUNT(*) AS n FROM chz_bets WHERE status = 'pending'`).get().n === pendAntes);
+    process.env.CHZ_DISCORD = '1';
 
     console.log(`\n${passos - falhas}/${passos} passos ok${falhas ? `, ${falhas} falharam` : ''}.`);
     try {

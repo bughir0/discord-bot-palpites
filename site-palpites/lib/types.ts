@@ -62,3 +62,24 @@ export interface Ranking {
   top: LinhaRanking[];
   voce: LinhaRanking | null;
 }
+
+/** Conta CHZ no site (o CHZ fica só no site). */
+export type ContaChz = {
+  ok: true;
+  ativo: boolean;
+  rede: string;
+  saldo: string;
+  saldoLabel: string;
+  enderecoDeposito: string | null;
+  depositoMin: string;
+  saqueMin: string;
+  apostaMin: string;
+  apostaMax: string;
+  multExato: number;
+  multVencedor: number;
+  carteiras: string[];
+  saquePendente: boolean;
+  apostas: { id: number; jogo: string; valor: string; premio: string | null; status: string; quando: string | null }[];
+  depositos: { id: number; valor: string; status: string; hash: string; quando: string | null }[];
+  saques: { id: number; valor: string; status: string; destino: string; hash: string | null; nota: string | null; quando: string | null }[];
+};

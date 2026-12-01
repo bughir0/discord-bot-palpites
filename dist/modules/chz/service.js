@@ -310,7 +310,7 @@ async function confirmByHash(client, { hash, userId, isAdminCall = false, forced
             fail('O CHZ dessa transação saiu de `' +
                 from +
                 '`, que não é uma carteira verificada no seu perfil.\n' +
-                'Verifique esse endereço no site do Palpito (passo a passo em `/minhas-wallets`) e confirme de novo — ou peça ajuda à equipe.');
+                'Verifique esse endereço em Minha carteira, no site de palpites, e confirme de novo — ou peça ajuda à equipe.');
         }
     }
     // Fora de chamada de admin nunca forçamos o dono: a atribuição passa pelo
@@ -366,7 +366,7 @@ async function requestWithdrawal(client, { userId, username, amountWei, address 
         fail(`O saque mínimo é **${formatChzLabel(min)}**.`);
     const wallets = store.listUserAddresses(userId);
     if (wallets.length === 0) {
-        fail('Verifique sua carteira no site do Palpito antes de sacar — é para ela que o pagamento vai (passo a passo em `/minhas-wallets`).');
+        fail('Verifique sua carteira em Minha carteira, no site de palpites, antes de sacar: é para ela que o pagamento vai.');
     }
     if (!address && wallets.length > 1) {
         fail('Você tem mais de uma carteira verificada. Diga para qual quer sacar na opção `endereco`:\n' +

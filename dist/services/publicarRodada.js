@@ -22,7 +22,7 @@ async function publicarEmbedRodada(client, rodada, partidas, config, canalId) {
     const cargoId = configService_1.configService.getCargoPalpitesId(config);
     const content = (0, builders_1.buildMensagemAberturaRodada)(rodada, partidas.length, config, cargoId);
     const embedBatches = (0, builders_1.packEmbedsForDiscordMessages)((0, builders_1.buildRodadaEmbeds)(rodada, partidas, config));
-    const components = (0, builders_1.buildRodadaComponents)(rodada.id, { chz: liga_1.ehChz(liga_1.ligaId()) });
+    const components = (0, builders_1.buildRodadaComponents)(rodada.id, { chz: liga_1.chzNoDiscord(liga_1.ligaId()) });
     const mentions = cargoId ? { roles: [cargoId] } : { parse: [] };
     const msg = await channel.send({
         content,
@@ -49,7 +49,7 @@ async function publicarRodadaNoServidor(client, rodada, partidas, guildId) {
     const msg = await channel.send({
         content: (0, builders_1.buildMensagemAberturaRodada)(rodada, partidas.length, config, cargoId),
         embeds: embedBatches[0],
-        components: (0, builders_1.buildRodadaComponents)(rodada.id, { chz: liga_1.ehChz(guildId) }),
+        components: (0, builders_1.buildRodadaComponents)(rodada.id, { chz: liga_1.chzNoDiscord(guildId) }),
         allowedMentions: cargoId ? { roles: [cargoId] } : { parse: [] },
     });
     for (let i = 1; i < embedBatches.length; i++)
@@ -119,7 +119,7 @@ async function sincronizarBotoesRodada(client, rodada) {
         try {
             const ch = await client.channels.fetch(p.channel_id);
             const m = await ch.messages.fetch(p.message_id);
-            await m.edit({ components: (0, builders_1.buildRodadaComponents)(rodada.id, { chz: liga_1.ehChz(p.guild_id) }) });
+            await m.edit({ components: (0, builders_1.buildRodadaComponents)(rodada.id, { chz: liga_1.chzNoDiscord(p.guild_id) }) });
         }
         catch { /* mensagem apagada */ }
     }
@@ -131,7 +131,7 @@ async function sincronizarBotoesRodada(client, rodada) {
             return;
         const msg = await channel.messages.fetch(rodada.message_id);
         await msg.edit({
-            components: (0, builders_1.buildRodadaComponents)(rodada.id, { chz: liga_1.ehChz(liga_1.ligaId()) }),
+            components: (0, builders_1.buildRodadaComponents)(rodada.id, { chz: liga_1.chzNoDiscord(liga_1.ligaId()) }),
         });
     }
     catch {
@@ -193,7 +193,7 @@ async function atualizarTextoRodada(client, rodada) {
             await m.edit({
                 content: (0, builders_1.buildMensagemAberturaRodada)(rodada, partidas.length, config, cargoId),
                 embeds: lotes[0],
-                components: (0, builders_1.buildRodadaComponents)(rodada.id, { chz: liga_1.ehChz(a.guildId) }),
+                components: (0, builders_1.buildRodadaComponents)(rodada.id, { chz: liga_1.chzNoDiscord(a.guildId) }),
                 allowedMentions: { parse: [] },
             });
             n++;

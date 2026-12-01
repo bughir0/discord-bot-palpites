@@ -25,7 +25,8 @@ criadas e migradas sozinhas ao iniciar (`dist/db/*` e, para os recursos novos, d
 - Comandos da liga (abrir/fechar rodada, pontos manuais, `/equipe`, `/config-jogos`, `/parceiros`...) são registrados só no servidor oficial, e os de CHZ (`/chz`, `/setup-wallets`, `/admin-wallets`) só no servidor do CHZ; `services/liga.js` também bloqueia esses comandos, subcomandos (`/copa criar`, `/bolao-temporada abrir`...) e os botões de CHZ fora do oficial.
 - **Parceiros:** pontos criados pela equipe de um servidor (evento, quiz, relâmpago, prêmio de bingo, ajustes) só valem se o servidor for parceiro (`/parceiros`). O controle é feito em `addSaldo` pelo contexto da interação (`AsyncLocalStorage`).
 - Anúncios da liga (rei, divisões, copa, resumo semanal) e gols ao vivo vão para o canal do oficial e para os canais de anúncios/ao vivo de cada servidor (tabela `servidores`). Cargo do rei: `/config-jogos rei` no oficial e `/servidor cargos rei` nos outros. Cargos de time e cores de nome existem só no oficial.
-- Site: qualquer conta do Discord com 7+ dias palpita (Grátis e Pimentinhas); CHZ e carteira exigem ser membro do oficial. `GET /api/convite` devolve o link para adicionar o bot (permissões 268823632).
+- Site: qualquer conta do Discord com 7+ dias palpita (Grátis e Pimentinhas); CHZ e carteira exigem ser membro do oficial.
+- **CHZ só no site (01/12/2026):** `services/chzSite.js` (`soNoSite()`; `CHZ_DISCORD=1` no .env traz de volta). No Discord, `liga.bloqueio` manda para o site todo `/chz` de membro (só `/chz admin` e `/chz painel` seguem) e os botões `apostar-chz`/`chz:*` de membro; `liga.chzNoDiscord(g)` decide se a rodada, a Central e o `/ajuda` mostram CHZ. O painel do CHZ vira um link para `/palpites#conta-chz`, e ao ligar o bot avisa uma vez no servidor do CHZ (`chz_site_avisado` em `liga_definicoes`). No site: `GET /api/chz` (conta), `POST /api/chz/confirmar` (hash) e `POST /api/chz/sacar` (valor, endereço); o saque cai no canal de logs do CHZ com os botões de pagar/recusar, como antes. `GET /api/convite` devolve o link para adicionar o bot (permissões 268823632).
 - Intents privilegiadas (Server Members e Message Content): com mais de 100 servidores, o Discord exige verificar o bot e justificar essas intents.
 
 ## Estrutura do bot (`dist/`)
@@ -118,7 +119,7 @@ Obrigatórias: `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `API_FUTEBOL_KEY`, `DISCORD
 | Painel | `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_PASSWORD_RESET`, `ADMIN_ROLE_IDS`, `STAFF_ROLE_IDS` |
 | Rotinas | `ABRIR_RODADA_CRON`, `ATUALIZAR_JOGOS_CRON`, `VERIFICAR_RESULTADOS_CRON`, `API_DAILY_LIMIT`, `CAMPEONATO_ID`, `AUTO_REGISTER_COMMANDS`, `DISCORD_GLOBAL_COMMANDS` |
 | Pontos e apostas | `POINTS_*`, `APOSTA_MIN`, `APOSTA_MAX`, `APOSTA_MULT_EXATO`, `APOSTA_MULT_VENCEDOR` |
-| CHZ | `CHZ_NETWORK`, `CHZ_RPC_URL`, `CHZ_CHAIN_ID`, `CHZ_DEPOSIT_ADDRESS`, `CHZ_MIN_CONFIRMATIONS`, `CHZ_SCAN_BLOCKS_PER_CYCLE`, `CHZ_WATCHER_CRON`, `CHZ_EXPLORER_BASE_URL`, `CHZ_ADMIN_ROLE_IDS` |
+| CHZ | `CHZ_DISCORD` (1 = CHZ também no Discord), `CHZ_NETWORK`, `CHZ_RPC_URL`, `CHZ_CHAIN_ID`, `CHZ_DEPOSIT_ADDRESS`, `CHZ_MIN_CONFIRMATIONS`, `CHZ_SCAN_BLOCKS_PER_CYCLE`, `CHZ_WATCHER_CRON`, `CHZ_EXPLORER_BASE_URL`, `CHZ_ADMIN_ROLE_IDS` |
 | Logs | `LOG_LEVEL`, `LOG_CONSOLE_LEVEL`, `LOG_WEBHOOK_URL`, `LOG_WEBHOOK_MIN_LEVEL`, `LOG_WEBHOOK_MIRROR_CONSOLE`, `ADMIN_LOG_CHANNEL_ID`, `CO_LOG_CHANNEL_ID`, `CO_RANKING_CHANNEL_ID` |
 | Outros | `DATABASE_PATH`, `MAINTENANCE_OWNER_ID`, `DISCORD_CARGO_PALPITES_ID`, `EMOJIS_TIMES`, `LEAGUE_LOGO_URL`, `TICKET_TRANSCRIPT_BASE_URL`, `GOOGLE_SHEETS_*`, `GOOGLE_SERVICE_ACCOUNT_KEY_PATH` |
 

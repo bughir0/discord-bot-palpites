@@ -134,7 +134,7 @@ function registrarPalpiteComChz({ rodadaId, partidaId, userId, username, mandant
     }
     catch (error) {
         if (error?.code === 'CHZ_INSUFFICIENT') {
-            throw new Error(`${error.message}\nUse **/chz depositar** para adicionar saldo.`);
+            throw new Error(`${error.message}\nDeposite em **Conta CHZ**, no site de palpites, para adicionar saldo.`);
         }
         throw error;
     }

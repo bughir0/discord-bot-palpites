@@ -1,5 +1,5 @@
 'use client';
-import type { Carteira, Estado, Modo, Ranking } from './types';
+import type { Carteira, Estado, Modo, Ranking, ContaChz } from './types';
 import { textosAgora, traduzirErro } from './textos';
 
 /**
@@ -131,6 +131,12 @@ export const enviarPalpite = (b: { modo: Modo; rodadaId: number; partidaId: numb
 export const carregarRanking = (tipo: 'rodada' | 'geral') => api<Ranking>(`/api/palpites/ranking?tipo=${tipo}`);
 
 export const listarCarteiras = () => api<{ carteiras: Carteira[] }>('/api/carteira');
+/* Conta CHZ (o CHZ fica só no site) */
+export const carregarContaChz = () => api<ContaChz>('/api/chz');
+export const confirmarDepositoChz = (hash: string) =>
+  api<ContaChz & { creditado: string }>('/api/chz/confirmar', { method: 'POST', body: JSON.stringify({ hash }) });
+export const sacarChz = (valor: string, endereco?: string) =>
+  api<ContaChz & { saque: number }>('/api/chz/sacar', { method: 'POST', body: JSON.stringify({ valor, endereco }) });
 export const pedirDesafio = (address: string) =>
   api<{ message: string; address: string }>('/api/carteira/desafio', { method: 'POST', body: JSON.stringify({ address }) });
 export const verificarCarteira = (address: string, signature: string) =>

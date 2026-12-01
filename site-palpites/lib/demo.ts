@@ -1,4 +1,4 @@
-import type { Carteira, Estado, LinhaRanking, Ranking } from './types';
+import type { Carteira, ContaChz, Estado, LinhaRanking, Ranking } from './types';
 import { TEXTOS, type Idioma } from './textos';
 
 /** Dados de exemplo para a prévia (quando o site não está rodando dentro do bot). */
@@ -30,6 +30,31 @@ export function estadoDemo(idioma: Idioma = 'pt'): Estado {
 }
 
 export const carteirasDemo = (): Carteira[] => [{ address: '0x2c7536e3605d9c16a7a3d7b1898e529396a65c23', verifiedAt: '2026-11-24' }];
+
+/** Conta CHZ de exemplo para a prévia. */
+export const contaChzDemo = (): ContaChz => ({
+  ok: true,
+  ativo: true,
+  rede: 'Chiliz Chain',
+  saldo: '184.5',
+  saldoLabel: '184.5 CHZ',
+  enderecoDeposito: '0x0fb0dd3da872ff02c697a90504c3a038738f4ccf',
+  depositoMin: '10 CHZ',
+  saqueMin: '50 CHZ',
+  apostaMin: '1',
+  apostaMax: '500',
+  multExato: 5,
+  multVencedor: 1.8,
+  carteiras: ['0x2c7536e3605d9c16a7a3d7b1898e529396a65c23'],
+  saquePendente: false,
+  apostas: [
+    { id: 3, jogo: 'Palmeiras x Flamengo', valor: '20 CHZ', premio: null, status: 'pending', quando: null },
+    { id: 2, jogo: 'Bahia x Grêmio', valor: '10 CHZ', premio: '50 CHZ', status: 'won', quando: null },
+    { id: 1, jogo: 'Santos x Vasco', valor: '15 CHZ', premio: null, status: 'lost', quando: null },
+  ],
+  depositos: [{ id: 1, valor: '200 CHZ', status: 'credited', hash: '0x8f2a61c0d4e7b3a9', quando: null }],
+  saques: [{ id: 1, valor: '50 CHZ', status: 'paid', destino: '0x2c7536e3605d9c16a7a3d7b1898e529396a65c23', hash: null, nota: null, quando: null }],
+});
 
 const NOMES = ['zeca_do_verdao', 'mengao1981', 'tricolor.raiz', 'galo_doido', 'vovo_do_bahia', null, 'peixe_eterno', 'colorado_rs', 'furacao.cwb', 'fogao_nilton', 'timao_sempre', 'leao_da_ilha'];
 export function rankingDemo(tipo: 'rodada' | 'geral', idioma: Idioma = 'pt'): Ranking {

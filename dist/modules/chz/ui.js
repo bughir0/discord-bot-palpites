@@ -87,6 +87,8 @@ function buildWalletEmbed({ user, balanceRow, addresses, deposits, withdrawals, 
     return embed;
 }
 function buildPanelEmbed(config) {
+    if (require("../../services/chzSite").soNoSite())
+        return buildSiteEmbed();
     const isTestnet = env.chzNetwork === 'spicy';
     return new EmbedBuilder()
         .setColor(isTestnet ? COLOR_WARN : COLOR)
@@ -101,7 +103,24 @@ function buildPanelEmbed(config) {
         .addFields({ name: '🎯 Placar exato paga', value: `${config.mult_exato}x`, inline: true }, { name: '✅ Só o vencedor paga', value: `${config.mult_vencedor}x`, inline: true }, { name: '📉 Aposta mínima', value: formatChzLabel(config.bet_min_wei), inline: true })
         .setFooter({ text: 'Aposta com CHZ envolve dinheiro real. Aposte com responsabilidade.' });
 }
+function buildSiteEmbed() {
+    const url = require("../../services/chzSite").urlSite();
+    return new EmbedBuilder()
+        .setColor(COLOR)
+        .setTitle('💰 Palpito CHZ/Fan Token agora é no site')
+        .setDescription('Tudo do CHZ/Fan Token fica no **site de palpites**, entrando com a mesma conta do Discord:\n\n' +
+        '• **Apostar** nos jogos da rodada com CHZ.\n' +
+        '• **Depositar** e confirmar depósito pelo hash da transação.\n' +
+        '• **Ver saldo e histórico** de apostas, depósitos e saques.\n' +
+        '• **Sacar** para a sua carteira verificada (a equipe paga e avisa por DM).\n\n' +
+        'Seu saldo e suas apostas continuam os mesmos. Aqui no Discord seguem o Palpito Grátis e o Palpito Pimentinhas.' +
+        (url ? '' : '\n\n_Link do site ainda não configurado (PUBLIC_SITE_URL)._'));
+}
 function buildPanelComponents() {
+    if (require("../../services/chzSite").soNoSite()) {
+        const url = require("../../services/chzSite").urlSite();
+        return url ? [new ActionRowBuilder().addComponents(new ButtonBuilder().setLabel('Abrir minha conta CHZ no site').setStyle(ButtonStyle.Link).setURL(url).setEmoji('💰'))] : [];
+    }
     return [
         new ActionRowBuilder().addComponents(new ButtonBuilder()
             .setCustomId('chz:deposit')

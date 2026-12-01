@@ -41,7 +41,9 @@ const oficialSalvo = () => defs().oficial ?? null;
 /** Servidor onde o CHZ/Fan Token funciona (só um). Padrão: CHZ_GUILD_ID ou o servidor oficial. */
 const chzId = () => defs().chz ?? process.env.CHZ_GUILD_ID ?? ligaId();
 const ehChz = (guildId) => !!guildId && guildId === chzId();
-Object.assign(exports, { ligaId, ehOficial, oficialSalvo, chzId, ehChz, definir, defs });
+/** O CHZ aparece no Discord deste servidor? (servidor do CHZ e CHZ não é "só no site") */
+const chzNoDiscord = (guildId) => ehChz(guildId) && !require("./chzSite").soNoSite();
+Object.assign(exports, { ligaId, ehOficial, oficialSalvo, chzId, ehChz, chzNoDiscord, definir, defs });
 
 let pronto = false;
 function db() {
@@ -210,6 +212,16 @@ function bloqueio(i) {
         catch { /* sem subcomando */ }
         if (COMANDOS_DO_CHZ.has(nome) && !ehChz(g))
             return MSG_CHZ;
+        // CHZ só no site: no Discord ficam só as ferramentas da equipe (/chz admin e /chz painel).
+        if (nome === 'chz' && require("./chzSite").soNoSite()) {
+            let grupo = null;
+            try {
+                grupo = i.options.getSubcommandGroup?.(false) ?? null;
+            }
+            catch { /* sem grupo */ }
+            if (grupo !== 'admin' && sub !== 'painel')
+                return require("./chzSite").MSG();
+        }
         if (!ehOficial(g)) {
             if (SO_OFICIAL.has(nome) || (sub && SUB_SO_OFICIAL[nome]?.has(sub)))
                 return MSG_OFICIAL;
@@ -221,6 +233,11 @@ function bloqueio(i) {
     const id = typeof i.customId === 'string' ? i.customId : '';
     if (!ehChz(g) && /^(apostar-chz|select-aposta-chz|modal-aposta-chz|chz):/.test(id))
         return MSG_CHZ;
+    // CHZ só no site: botões e formulários de membro levam para o site; pagar/recusar saque (equipe) seguem.
+    if (/^(apostar-chz|select-aposta-chz|modal-aposta-chz):/.test(id) || /^chz:(deposit|confirm|balance|bet|withdraw|history|confirm-modal|withdraw-modal)$/.test(id)) {
+        if (require("./chzSite").soNoSite())
+            return require("./chzSite").MSG();
+    }
     return null;
 }
 Object.assign(exports, { bloqueio, MSG_OFICIAL, MSG_CHZ, MSG_PARCEIRO });

@@ -56,7 +56,7 @@ function applyTeamBranding(embed, partida) {
 /** O servidor desta configuração é o do CHZ? (liga pública: CHZ só existe num servidor) */
 function temChz(config) {
     try {
-        return require("../services/liga").ehChz(config?.guild_id);
+        return require("../services/liga").chzNoDiscord(config?.guild_id);
     }
     catch {
         return true;

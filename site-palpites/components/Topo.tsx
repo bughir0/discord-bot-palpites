@@ -10,6 +10,7 @@ const LINKS = [
   { href: '#meus', chave: 'meus' },
   { href: '#ranking', chave: 'ranking' },
   { href: '#carteira', chave: 'carteira' },
+  { href: '#conta-chz', chave: 'contaChz' },
   { href: '#regras', chave: 'regras' },
 ] as const;
 

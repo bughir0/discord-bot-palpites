@@ -41,7 +41,7 @@ function numeros(guildId) {
 /* ------------------------------------------------------------------ membros */
 function temasMembro(guildId) {
     const n = numeros(guildId);
-    const aquiChz = require("../../services/liga").ehChz(guildId);
+    const aquiChz = require("../../services/liga").chzNoDiscord(guildId);
     const chz = aquiChz ? n.chz : null;
     return [
         {
@@ -367,7 +367,9 @@ function temasStaff(guildId) {
 /* ------------------------------------------------------------------ resposta */
 function montar(tipo, guildId, temaId) {
     // CHZ só existe no servidor do CHZ: nos outros, o tema nem aparece.
-    const aquiChz = require("../../services/liga").ehChz(guildId);
+    // Membros só veem o tema com CHZ no Discord; a equipe do servidor do CHZ mantém o tema (saques continuam).
+    const L = require("../../services/liga");
+    const aquiChz = tipo === 'staff' ? L.ehChz(guildId) : L.chzNoDiscord(guildId);
     const temas = (tipo === 'staff' ? temasStaff(guildId) : temasMembro(guildId)).filter((t) => aquiChz || t.id !== 'chz');
     const tema = temas.find((t) => t.id === temaId) ?? temas[0];
     const embed = new discord_js_1.EmbedBuilder()
